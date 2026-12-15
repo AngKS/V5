@@ -359,7 +359,7 @@ h2 {
 }
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   margin-bottom: 35px;
 }
@@ -401,36 +401,48 @@ h2 {
   flex: 1;
   flex-direction: column;
 }
-.project-body .eyebrow {
-  font-size: 9px;
-  letter-spacing: 0.8px;
-}
 .project h3 {
-  font-size: 35px;
-  line-height: 1.03;
-  margin: 16px 0;
-}
-.project h3 a:hover {
-  text-decoration: underline;
+  font-size: clamp(32px, 3.5vw, 46px);
+  line-height: 1.05;
+  margin: 0 0 16px;
+  text-wrap: balance;
 }
 .project-body p {
-  font-size: 13px;
-  line-height: 1.7;
-  color: #464640;
-  margin-bottom: 26px;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin: 0 0 16px;
 }
 .project-footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
   margin-top: auto;
-  border-top: 1px solid #aaa;
-  padding-top: 16px;
-  font-size: 9px;
-  letter-spacing: 0.2px;
+  border-top: 1px solid currentColor;
+  padding-top: 14px;
 }
-.portfolio > .wrap > .text-link:hover {
-  color: var(--paper);
+.project-footer p {
+  margin-bottom: 0;
+  font-weight: 500;
+}
+.project-footer a {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.project-archive {
+  border-top: 1px solid currentColor;
+}
+.project-archive > summary {
+  padding-block: 14px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+.project-archive > :is(summary, .text-link):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+.project-archive > .text-link {
+  margin-top: 20px;
 }
 .writing-grid {
   display: grid;
@@ -540,9 +552,6 @@ footer .eyebrow {
   }
   .project-body {
     padding: 20px 14px;
-  }
-  .project-footer {
-    flex-direction: column;
   }
   .editorial {
     font-size: 29px;
@@ -693,10 +702,6 @@ footer .eyebrow {
   }
   .project h3 {
     font-size: 36px;
-  }
-  .project-footer {
-    flex-direction: row;
-    font-size: 10px;
   }
   .contact h2 {
     font-size: 14vw;
@@ -1005,11 +1010,6 @@ footer .eyebrow {
   .portrait-star {
     font-size: 48px;
   }
-}
-
-/* Match the existing dark portfolio band for this external link focus ring. */
-.portfolio > .wrap > .text-link:focus-visible {
-  outline-color: var(--paper);
 }
 
 /* Inline SVG glyphs stay monochrome across mobile and desktop platforms. */

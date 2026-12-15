@@ -13,7 +13,7 @@ import { TerminalHatch } from "@/components/terminal-hatch";
 import { Header } from "@/components/header";
 import { ProjectsCarousel } from "@/components/projects-carousel";
 import { WritingCarousel } from "@/components/writing-carousel";
-import { profile } from "@/content/profile";
+import { profile, selectedWork } from "@/content/profile";
 import { getWriting } from "@/lib/content";
 import { getRankedProjects, paginateProjects } from "@/lib/projects";
 export const revalidate = 3600;
@@ -80,6 +80,49 @@ export default function Home() {
           </div>
         </section>
         <InterestsMarquee />
+        <section
+          id="portfolio"
+          className="portfolio section"
+          aria-labelledby="portfolio-title"
+        >
+          <div className="wrap">
+            <div className="section-heading">
+              <h2 id="portfolio-title" className="comic-heading">
+                <ComicInk>Selected work</ComicInk>
+                <span className="glitch-dot" aria-hidden="true">
+                  .
+                </span>
+              </h2>
+            </div>
+            <div className="project-grid">
+              {selectedWork.map(
+                ({ name, description, contribution, outcome, link }) => (
+                  <article className="project project-body" key={name}>
+                    <h3>{name}</h3>
+                    <p>{description}</p>
+                    <p>{contribution}</p>
+                    <div className="project-footer">
+                      <p>{outcome}</p>
+                      {link && <a href={link.href}>{link.label}</a>}
+                    </div>
+                  </article>
+                ),
+              )}
+            </div>
+            <details className="project-archive">
+              <summary>GitHub archive</summary>
+              <Suspense>
+                <ProjectsFeed />
+              </Suspense>
+              <a
+                className="text-link"
+                href={`${profile.github}?tab=repositories`}
+              >
+                View all repositories on GitHub <Icon name="arrow-up-right" />
+              </a>
+            </details>
+          </div>
+        </section>
         <section id="about" className="about section">
           <div className="wrap">
             <div className="about-grid">
@@ -123,27 +166,6 @@ export default function Home() {
             <CareerOverview />
           </div>
           <PagePeel />
-        </section>
-        <section id="portfolio" className="portfolio section">
-          <div className="wrap">
-            <div className="section-heading">
-              <h2 className="comic-heading">
-                <ComicInk>My Projects</ComicInk>
-                <span className="glitch-dot">.</span>
-              </h2>
-            </div>
-            <Suspense>
-              <ProjectsFeed />
-            </Suspense>
-            <a
-              className="text-link"
-              href={profile.github}
-              target="_blank"
-              rel="noreferrer"
-            >
-              MORE EXPERIMENTS ON GITHUB <Icon name="arrow-up-right" />
-            </a>
-          </div>
         </section>
         <section
           id="writing"

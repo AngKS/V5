@@ -49,6 +49,41 @@ export const education = [
     description: "Entered through the Early Admissions Exercise in Information Technology, then specialised in Data Science and Analytics. Participated in the Polytechnic Technology Programme with FWD Group Innovations for an internship and final-year project.",
   },
 ] as const;
+export const selectedWork: ReadonlyArray<{
+  name: string;
+  description: string;
+  contribution: string;
+  outcome: string;
+  link?: { label: string; href: string };
+}> = [
+  {
+    name: "Lychee AI",
+    description: "A Chrome side-panel assistant that can work with the page you’re browsing.",
+    contribution:
+      "I built the runtime to support multiple AI providers, recover interrupted sessions, and ask for approval before using tools that need it.",
+    outcome: "Published on the Chrome Web Store.",
+    link: {
+      label: "View Lychee AI on the Chrome Web Store",
+      href: "https://chromewebstore.google.com/detail/lychee-ai/jijmdjncddemapjkbidjdbfbjmonagpn",
+    },
+  },
+  {
+    name: "Sundown",
+    description:
+      "A prototype that uses Bluetooth beacons to show indoor locations on a nursing-home floor plan.",
+    contribution:
+      "I conducted on-site research and built the dashboard and serverless pipeline that delivered location updates.",
+    outcome: "Measured under 3 seconds from signal to dashboard in project tests.",
+  },
+  {
+    name: "Mocha Docs",
+    description: "A search tool for teams working with scanned and digital documents.",
+    contribution:
+      "As co-founder and CTO, I built the document processing and combined keyword and semantic search.",
+    outcome: "The enterprise client acquired the platform after a three-month pilot.",
+  },
+];
+
 export const featuredProjects = [
   {
     repo: "Parkinsons_Disease_Experiment",
