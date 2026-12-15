@@ -1,0 +1,323 @@
+"use client";
+import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createLibrary,
+  defineComponent,
+  Renderer,
+  useRenderNode,
+} from "@openuidev/react-lang";
+import { z } from "zod/v4";
+import { timing } from "./motion";
+import { motion, useReducedMotion } from "motion/react";
+import { useChat } from "@ai-sdk/react";
+import { DefaultChatTransport } from "ai";
+import {
+  ArrowUpRight,
+  BookOpen,
+  Layers,
+  AudioLines,
+  Newspaper,
+  Braces,
+} from "lucide-react";
+import { type Sections, useGuideLayout } from "./adaptive-page";
+import { selectedWork } from "@/content/profile";
+import {
+  type RepoMessage,
+  defaultSource,
+  sources,
+  urlFor,
+  pageProgram,
+} from "@/lib/view-plan";
+import {
+  analyticsAttributes,
+  trackPortfolioEvent,
+} from "@/lib/portfolio-analytics";
+import "./page-renderer.css";
+
+const Slots = createContext<Sections | null>(null);
+function Projects() {
+  const { layout, focus } = useGuideLayout();
+  const [selected, setSelected] = useState(
+    focus >= 0 ? focus : defaultSource[layout],
+  );
+  const source = sources[selected];
+  const { messages, sendMessage, status, stop } = useChat<RepoMessage>({
+    transport: new DefaultChatTransport({
+      api: "/api/guide-projects",
+      prepareSendMessagesRequest: () => ({ body: {} }),
+    }),
+    onError: () => trackPortfolioEvent("guide_step", "context_unavailable"),
+  });
+  useEffect(() => {
+    // Defer until mounted, including under Strict Mode. Never transmit input.
+    const start = setTimeout(() => {
+      void sendMessage({ text: "catalog" });
+    }, 0);
+    return () => {
+      clearTimeout(start);
+      void stop();
+    };
+  }, [sendMessage, stop]);
+  const data = messages
+    .flatMap((m) => m.parts)
+    .filter((p) => p.type === "data-repository")
+    .find((p) => p.data.repo === source.repo)?.data;
+  const sections = layout === 1 ? data?.implementation : data?.features;
+  const fetching = status === "streaming" || status === "submitted";
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    if (data)
+      trackPortfolioEvent(
+        "guide_step",
+        "repo_loaded",
+        data.source.toLowerCase(),
+      );
+  }, [data]);
+  return (
+    <section
+      id="projects"
+      className="guide-projects wrap"
+      data-portfolio-view="repository_explorer"
+    >
+      <h2 className="comic-heading">
+        {
+          [
+            "Project portfolio",
+            "Inside the code",
+            "Product examples",
+            "Side projects",
+          ][layout]
+        }
+        <span>.</span>
+      </h2>
+      <div className="repo-desk">
+        <div
+          role="group"
+          aria-label="Choose a GitHub project"
+          className="repo-choices"
+        >
+          {sources.map((item, i) => {
+            const Icon = [AudioLines, Layers, Newspaper, Braces][i];
+            return (
+              <button
+                key={item.repo}
+                aria-pressed={selected === i}
+                {...analyticsAttributes(
+                  "guide_action",
+                  item.repo.toLowerCase(),
+                  "repo_switch",
+                )}
+                onClick={() => setSelected(i)}
+              >
+                <Icon size={21} />
+                <span>
+                  {item.name}
+                  <small>{item.area}</small>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <motion.article
+          aria-live="polite"
+          key={source.repo}
+          initial={reduced ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: reduced ? 0 : timing.switch }}
+        >
+          <h3>{source.name}</h3>
+          <p>{source.summary}</p>
+          <div className="project-readme">
+            <strong>
+              <BookOpen size={16} />{" "}
+              {data && data.source !== "Portfolio"
+                ? "From the README"
+                : "Project notes"}
+            </strong>
+            {sections?.length ? (
+              <ul>
+                {sections.slice(0, 2).map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>{source.detail}</p>
+            )}
+            {data && data.headings.length > 0 && (
+              <details data-portfolio-disclosure="readme">
+                <summary>More from the README</summary>
+                <p>{data.summary}</p>
+                <ul>
+                  {(layout === 1 ? data.features : data.implementation)
+                    .slice(0, 3)
+                    .map((line, i) => (
+                      <li key={i}>{line}</li>
+                    ))}
+                </ul>
+                <div className="readme-links">
+                  {data.headings.map((h) => (
+                    <a
+                      key={h}
+                      href={
+                        urlFor(source) +
+                        "#" +
+                        encodeURIComponent(
+                          h
+                            .toLowerCase()
+                            .replace(/[^a-z0-9 -]/g, "")
+                            .replaceAll(" ", "-"),
+                        )
+                      }
+                      {...analyticsAttributes(
+                        "outbound_clicked",
+                        source.repo.toLowerCase(),
+                        "readme",
+                      )}
+                    >
+                      {h} ↗
+                    </a>
+                  ))}
+                </div>
+              </details>
+            )}
+          </div>
+          <a
+            href={urlFor(source) + "#readme"}
+            {...analyticsAttributes(
+              "outbound_clicked",
+              source.repo.toLowerCase(),
+              "repo_detail",
+            )}
+          >
+            Open GitHub <ArrowUpRight size={18} />
+          </a>
+          {fetching && !data && <small>Loading README…</small>}
+        </motion.article>
+      </div>
+    </section>
+  );
+}
+function Outcomes() {
+  const { layout, project, pick } = useGuideLayout();
+  const order = [project, ...[0, 1, 2].filter((i) => i !== project)];
+  return (
+    <section
+      id="results"
+      className="guide-results"
+      data-portfolio-view="outcomes"
+    >
+      <div className="wrap">
+        <h2 className="comic-heading">
+          {
+            ["What I delivered", "Implementation notes", "Client results"][
+              layout
+            ]
+          }
+          <span>.</span>
+        </h2>
+        <div className="result-grid">
+          {order.map((i) => {
+            const item = selectedWork[i];
+            return (
+              <article key={item.id}>
+                <h3>{item.name}</h3>
+                <strong>
+                  {layout === 1 ? item.contribution : item.outcome}
+                </strong>
+                <p>{layout === 1 ? item.outcome : item.contribution}</p>
+                <a
+                  href="#portfolio"
+                  onClick={() => pick(i)}
+                  {...analyticsAttributes("guide_action", item.id, "evidence")}
+                >
+                  See project <ArrowUpRight size={16} />
+                </a>
+              </article>
+            );
+          })}
+        </div>
+        {layout === 2 && (
+          <a
+            href="#contact"
+            className="proposal"
+            {...analyticsAttributes("guide_action", "contact", "cases")}
+          >
+            Discuss a project <ArrowUpRight size={19} />
+          </a>
+        )}
+      </div>
+    </section>
+  );
+}
+const slot = (name: string, key: keyof Sections) =>
+  defineComponent({
+    name,
+    description: name,
+    props: z.object({}),
+    component: () => useContext(Slots)?.[key] ?? null,
+  });
+const Work = slot("Work", "work"),
+  Bio = slot("Bio", "about"),
+  Writing = slot("Writing", "writing");
+const Career = defineComponent({
+  name: "Career",
+  description: "Employment history",
+  props: z.object({}),
+  component: () => (
+    <section className="wrap guide-career">{useContext(Slots)?.career}</section>
+  ),
+});
+const Repos = defineComponent({
+  name: "Repos",
+  description: "GitHub repository explorer",
+  props: z.object({}),
+  component: Projects,
+});
+const Evidence = defineComponent({
+  name: "Evidence",
+  description: "Project results",
+  props: z.object({}),
+  component: Outcomes,
+});
+const Page = defineComponent({
+  name: "Page",
+  description: "Portfolio sections in reading order",
+  props: z.object({
+    sections: z.array(
+      z.union([
+        Work.ref,
+        Bio.ref,
+        Writing.ref,
+        Career.ref,
+        Repos.ref,
+        Evidence.ref,
+      ]),
+    ),
+  }),
+  component: ({ props }) => {
+    const render = useRenderNode();
+    return <>{render(props.sections)}</>;
+  },
+});
+const library = createLibrary({
+  components: [Page, Work, Bio, Writing, Career, Repos, Evidence],
+  root: "Page",
+});
+export default function PageRenderer({ sections }: { sections: Sections }) {
+  const view = useGuideLayout();
+  const program = pageProgram(view);
+  return (
+    <Slots.Provider value={sections}>
+      <Renderer
+        key={view.layout + ":" + view.focus}
+        response={program}
+        library={library}
+        isStreaming={false}
+        onError={(errors) => {
+          if (errors.length)
+            trackPortfolioEvent("guide_step", "renderer_error");
+        }}
+      />
+    </Slots.Provider>
+  );
+}

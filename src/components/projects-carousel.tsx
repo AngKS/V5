@@ -1,4 +1,5 @@
 "use client";
+import { timing } from "./motion";
 import "./projects-carousel.css";
 import {
   analyticsAttributes,
@@ -293,7 +294,10 @@ export function ProjectsCarousel() {
               initial="enter"
               animate="visible"
               exit="exit"
-              transition={{ duration: reduced ? 0 : 0.22, ease: "easeOut" }}
+              transition={{
+                duration: reduced ? 0 : timing.switch,
+                ease: "easeOut",
+              }}
             >
               {featured.map(
                 ({ id, name, description, contribution, outcome, link }) => (

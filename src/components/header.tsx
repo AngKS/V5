@@ -1,5 +1,8 @@
 "use client";
+import { timing } from "./motion";
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
+import { useGuideLayout } from "./adaptive-page";
+import { blocks } from "@/lib/view-plan";
 import { Icon } from "@/components/icon";
 import { profile } from "@/content/profile";
 
@@ -94,12 +97,29 @@ export function Header() {
       document.removeEventListener("keydown", dismissOnEscape);
     };
   }, [open]);
-  const links = [
-    ["Work", "portfolio"],
-    ["About", "about"],
-    ["Writing", "writing"],
-    ["Contact", "contact"],
-  ];
+  const view = useGuideLayout();
+  const names = {
+    Career: ["Experience", "experience"],
+    Work: ["Work", "portfolio"],
+    Repos: ["Projects", "projects"],
+    Evidence: ["Results", "results"],
+    Bio: ["About", "about"],
+    Writing: ["Writing", "writing"],
+  };
+  const links =
+    view.layout >= 0
+      ? [
+          ...blocks(view)
+            .slice(0, 3)
+            .map((k) => names[k]),
+          ["Contact", "contact"],
+        ]
+      : [
+          ["Work", "portfolio"],
+          ["About", "about"],
+          ["Writing", "writing"],
+          ["Contact", "contact"],
+        ];
   return (
     <div className="header-slot">
       <motion.header
@@ -108,11 +128,7 @@ export function Header() {
         data-compact={compact}
         initial={false}
         animate={{ y: concealed ? "-110%" : "0%" }}
-        transition={
-          reduced
-            ? { duration: 0 }
-            : { type: "spring", stiffness: 320, damping: 26, mass: 0.85 }
-        }
+        transition={reduced ? { duration: 0 } : timing.header}
         onFocusCapture={(event) => {
           if (event.target.matches(":focus-visible")) setKeyboardFocus(true);
         }}

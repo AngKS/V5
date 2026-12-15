@@ -1,10 +1,12 @@
 "use client";
+import { timing } from "./motion";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   trackPortfolioEvent as track,
   guideTiming,
 } from "@/lib/portfolio-analytics";
+import { original, repoIndex } from "@/lib/view-plan";
 import { useGuideLayout } from "./adaptive-page";
 import { pandaPaths } from "@/content/panda";
 import {
@@ -37,10 +39,11 @@ export function PortfolioGuide() {
   const [history, setHistory] = useState<Signal[] | null>(null);
 
   const requestedProject = useRef(-1);
-  const { layout, setLayout, pick } = useGuideLayout();
+  const focus = useRef(-1);
+  const { layout, apply, accepted, acknowledge: remember } = useGuideLayout();
   const sheet = useRef<HTMLDivElement>(null);
   const [personalise, setPersonalise] = useState(false);
-  const [accepted, accept] = useState(false);
+
   const [loading, setLoading] = useState(false);
   const [target, setTarget] = useState(-1);
   const [message, setMessage] = useState("");
@@ -59,24 +62,27 @@ export function PortfolioGuide() {
       else sessionStorage.removeItem(key);
     } catch {}
   }
+  function toggleSuggestions(on: boolean) {
+    const source = on ? referral(document.referrer) : undefined;
+    save(on ? (source ? [source] : []) : null);
+  }
+  useEffect(() => {
+    if (!accepted) return;
+    try {
+      const data = JSON.parse(sessionStorage.getItem(key) ?? "null");
+      if (Array.isArray(data))
+        setHistory(
+          data.filter(
+            (s) => typeof s === "string" && Object.hasOwn(signals, s),
+          ),
+        );
+    } catch {}
+  }, [accepted]);
   function acknowledge() {
     track("guide_step", "acknowledge");
     track("guide_step", personalise ? "suggestions_on" : "suggestions_off");
-    if (personalise) {
-      let previous: Signal[] = [];
-      try {
-        const data = JSON.parse(sessionStorage.getItem(key) ?? "null");
-        if (Array.isArray(data))
-          previous = data.filter(
-            (s) => typeof s === "string" && Object.hasOwn(signals, s),
-          );
-      } catch {}
-      const source = referral(document.referrer);
-      save(
-        source && !previous.includes(source) ? [...previous, source] : previous,
-      );
-    } else save(null);
-    accept(true);
+    toggleSuggestions(personalise);
+    remember();
     start();
   }
   useEffect(() => {
@@ -227,14 +233,16 @@ export function PortfolioGuide() {
     setMessage("");
     setLoading(true);
     setTarget(i);
-    pick(
-      source !== "button" && requestedProject.current >= 0
-        ? requestedProject.current
-        : i === 2
-          ? 2
-          : 0,
-    );
-    setLayout(i);
+    apply({
+      layout: i,
+      focus: source === "button" ? -1 : focus.current,
+      project:
+        source !== "button" && requestedProject.current >= 0
+          ? requestedProject.current
+          : i === 2
+            ? 2
+            : 0,
+    });
     window.scrollTo({ top: 0, behavior: "instant" });
     clearTimeout(reveal.current);
     reveal.current = window.setTimeout(
@@ -242,16 +250,23 @@ export function PortfolioGuide() {
         dialog.current?.close();
         document.getElementById("main")?.focus({ preventScroll: true });
       },
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 1450,
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? timing.reducedMs
+        : timing.guideMs,
     );
   }
   function ask(q: string) {
     if (!q) return;
     track("guide_step", "search");
     requestedProject.current = projectMatch(q);
+    focus.current = repoIndex(q);
     const i = match(q);
     if (i >= 0) {
       arrange(i, "shortcut");
+      return;
+    }
+    if (focus.current >= 0) {
+      arrange(1, "repository");
       return;
     }
     const w = start();
@@ -352,12 +367,16 @@ export function PortfolioGuide() {
             <div className="guide-terms">
               <p>
                 This guide rearranges projects, experience and links to match
-                your choice or search. Switch views or reset at any time.
+                your choice or search. Your browser remembers this
+                acknowledgement. Your view lasts for this tab. Reset restores
+                the page without asking again.
               </p>
               <h3>On your device</h3>
               <p>
                 Acknowledging loads Needle 3 (about 37 MB on first use). The
-                site receives file requests, including your IP address.
+                site receives file requests, including your IP address. The
+                server fetches public project descriptions from GitHub or
+                Firecrawl without sending your search or profile.
               </p>
               <p>
                 Your search runs locally. The guide doesn’t send your text or
@@ -477,6 +496,21 @@ export function PortfolioGuide() {
               </form>
               <small role="status">{message || phase}</small>
               <footer>
+                <button
+                  className="guide-reset"
+                  onClick={() => {
+                    track(
+                      "guide_step",
+                      history ? "suggestions_off" : "suggestions_on",
+                    );
+                    toggleSuggestions(!history);
+                  }}
+                >
+                  {history
+                    ? "Turn off suggestions"
+                    : "Use activity in this tab"}
+                </button>
+
                 {history && (
                   <details>
                     <summary>How this works</summary>
@@ -505,9 +539,9 @@ export function PortfolioGuide() {
                     track("guide_step", "reset");
                     stop();
                     save(null);
-                    setLayout(-1);
+                    apply(original);
                     setPersonalise(false);
-                    accept(false);
+                    dialog.current?.close();
                     setMessage("");
                     dialog.current?.querySelector("form")?.reset();
                   }}

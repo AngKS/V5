@@ -1,5 +1,6 @@
 import {
   AdaptivePage,
+  AdaptiveVisual,
   AdaptiveIntro,
   AdaptiveSections,
   AdaptiveBio,
@@ -37,8 +38,7 @@ export default function Home() {
         Skip to content
       </a>
       <div id="home" />
-      <Header />
-      <AdaptivePage>
+      <AdaptivePage header={<Header />}>
         <section className="intro-hero wrap" aria-labelledby="hero-title">
           <div className="intro-grid">
             <div className="intro-copy">
@@ -92,26 +92,29 @@ export default function Home() {
               </AdaptiveIntro>
               <PortfolioGuide />
             </div>
-            <figure className="portrait-panel">
-              <div className="portrait-stage">
-                <span className="portrait-star" aria-hidden="true">
-                  <Icon name="starburst" />
-                </span>
-                <Image
-                  className="intro-portrait"
-                  src="/face.png"
-                  alt="Illustrated portrait of Kah Shin wearing glasses and a hoodie"
-                  width={1460}
-                  height={1099}
-                  sizes="(max-width: 700px) 365px, (max-width: 1200px) 60vw, 700px"
-                  preload
-                />
-              </div>
-            </figure>
+            <AdaptiveVisual>
+              <figure className="portrait-panel">
+                <div className="portrait-stage">
+                  <span className="portrait-star" aria-hidden="true">
+                    <Icon name="starburst" />
+                  </span>
+                  <Image
+                    className="intro-portrait"
+                    src="/face.png"
+                    alt="Illustrated portrait of Kah Shin wearing glasses and a hoodie"
+                    width={1460}
+                    height={1099}
+                    sizes="(max-width: 700px) 365px, (max-width: 1200px) 60vw, 700px"
+                    preload
+                  />
+                </div>
+              </figure>
+            </AdaptiveVisual>
           </div>
         </section>
         <InterestsMarquee />
         <AdaptiveSections
+          career={<CareerOverview />}
           work={
             <section
               id="portfolio"

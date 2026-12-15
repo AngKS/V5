@@ -42,3 +42,79 @@ test("project choice and layout intent can vary independently", () => {
   assert.equal(match("Mocha Docs architecture"), 1);
   assert.equal(projectMatch("Compare Lychee and Sundown"), -1);
 });
+
+import {
+  blocks,
+  original,
+  pageProgram,
+  repoIndex,
+  restoreView,
+  sources,
+} from "../src/lib/view-plan";
+import { extract, readRepository } from "../src/lib/repository-context";
+test("only valid local plans can rebuild the page", () => {
+  for (const bad of [
+    "{",
+    null,
+    '{"layout":9}',
+    '{"layout":1,"project":0,"focus":"Layer"}',
+  ])
+    assert.deepEqual(restoreView(bad), original);
+  for (let layout = 0; layout < 4; layout++) {
+    const v = { layout, project: 0, focus: repoIndex("Show me Layer") };
+    assert.deepEqual(
+      restoreView(JSON.stringify({ ...v, query: "private" })),
+      v,
+    );
+    assert.equal(blocks(v)[0], "Repos");
+    assert.equal(blocks(v).length, new Set(blocks(v)).size);
+    assert(!pageProgram(v).includes("Layer"));
+  }
+});
+test("repository summaries are bounded plain text", () => {
+  const doc =
+    "# Title\n\nA sufficiently long introduction about a public project maintained for this website.\n\n## Architecture\n\n- A useful description of the local application.\n\n## Features\n\n- [Reading](https://example.com/) works even without a network connection.";
+  const data = extract(sources[0], doc, "GitHub");
+  assert.deepEqual(data?.implementation, [
+    "A useful description of the local application.",
+  ]);
+  assert.equal(data?.features.length, 1);
+  assert(!JSON.stringify(data).includes("https://"));
+});
+test("Firecrawl can only fetch the selected public page and authentication never follows a fallback", async () => {
+  const url = process.env.FIRECRAWL_API_URL,
+    key = process.env.FIRECRAWL_API_KEY;
+  const fetcher = global.fetch;
+  const calls: { url: string; init?: RequestInit }[] = [];
+  try {
+    process.env.FIRECRAWL_API_URL = "https://example.test";
+    process.env.FIRECRAWL_API_KEY = "test";
+    global.fetch = async (url, init) => {
+      calls.push({ url: String(url), init });
+      return new Response(null, { status: 401 });
+    };
+    assert.equal((await readRepository(sources[1])).source, "Portfolio");
+    assert.equal(calls[0].url, "https://example.test/v2/scrape");
+    assert.equal(
+      JSON.parse(String(calls[0].init?.body)).url,
+      "https://github.com/AngKS/Layer",
+    );
+    assert.equal(calls[0].init?.redirect, "error");
+    assert.equal(calls[1].init?.headers, undefined);
+    global.fetch = async () =>
+      Response.json({
+        success: true,
+        data: {
+          markdown:
+            "# Layer\n\nAn editable canvas with enough room to design a prototype for a mobile app.",
+        },
+      });
+    assert.equal((await readRepository(sources[1])).source, "Firecrawl");
+  } finally {
+    global.fetch = fetcher;
+    if (url === undefined) delete process.env.FIRECRAWL_API_URL;
+    else process.env.FIRECRAWL_API_URL = url;
+    if (key === undefined) delete process.env.FIRECRAWL_API_KEY;
+    else process.env.FIRECRAWL_API_KEY = key;
+  }
+});

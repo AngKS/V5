@@ -1,0 +1,105 @@
+import type { UIMessage } from "ai";
+
+export const sources = [
+  {
+    repo: "melonspeak",
+    name: "MelonSpeak",
+    area: "On-device AI",
+    summary:
+      "A Chrome and Firefox extension that reads articles or highlighted text aloud on the device.",
+    detail:
+      "A browser side panel handles playback, voice selection and reading speed. Speech runs locally after the first model download.",
+    keywords: /\b(melonspeak|speech|voice|tts|on.device|accessibility)\b/i,
+  },
+  {
+    repo: "Layer",
+    name: "Layer",
+    area: "Design tools",
+    summary:
+      "An iPad canvas that turns Apple Pencil sketches into editable interfaces and SwiftUI code.",
+    detail:
+      "A rectangle sets the phone frame. Gestures inside it become titles, images, text and buttons that can be edited.",
+    keywords: /\b(layer|ipad|swiftui|sketch|design tools?)\b/i,
+  },
+  {
+    repo: "HackOMania-2026",
+    name: "TruthStake",
+    area: "News literacy",
+    summary:
+      "A prediction market where people use virtual credits to assess the credibility of news stories.",
+    detail:
+      "The publication is hidden while readers decide how much they trust an article. Built for HackOMania 2026.",
+    keywords: /\b(truthstake|hackomania|news|prediction market)\b/i,
+  },
+  {
+    repo: "V5",
+    name: "This portfolio",
+    area: "Web engineering",
+    summary:
+      "A comic-inspired portfolio built with Next.js, TypeScript and Motion on Vercel.",
+    detail:
+      "The Engine Room shows how the site renders, collects project information and supports AI interactions.",
+    keywords:
+      /\b(v5|vercel|next\.?js|this (site|portfolio|website)|engine room)\b/i,
+  },
+] as const;
+export type Source = (typeof sources)[number];
+export type RepoInfo = {
+  repo: string;
+  summary: string;
+  headings: string[];
+  implementation: string[];
+  features: string[];
+  excerpt: string;
+  source: "Firecrawl" | "GitHub" | "Portfolio";
+};
+export type RepoMessage = UIMessage<unknown, { repository: RepoInfo }>;
+export const urlFor = (s: Source) => "https://github.com/AngKS/" + s.repo;
+export function repoIndex(text: string) {
+  return sources.findIndex((s) => s.keywords.test(text));
+}
+export const defaultSource = [3, 0, 1, 2];
+export type View = { layout: number; project: number; focus: number };
+export const original: View = { layout: -1, project: 0, focus: -1 };
+export function restoreView(saved: string | null): View {
+  try {
+    const v = JSON.parse(saved ?? "null");
+    if (
+      v &&
+      [0, 1, 2, 3].includes(v.layout) &&
+      [0, 1, 2].includes(v.project) &&
+      Number.isInteger(v.focus) &&
+      v.focus >= -1 &&
+      v.focus < sources.length
+    )
+      return { layout: v.layout, project: v.project, focus: v.focus };
+  } catch {}
+  return original;
+}
+const plans = [
+  ["Career", "Evidence", "Work", "Repos", "Bio", "Writing"],
+  ["Repos", "Work", "Evidence", "Writing", "Career", "Bio"],
+  ["Evidence", "Work", "Repos", "Bio", "Career", "Writing"],
+  ["Writing", "Repos", "Bio", "Work", "Career"],
+] as const;
+export type Block = (typeof plans)[number][number];
+export function blocks(view: View): Block[] {
+  const base: Block[] = [...(plans[view.layout] ?? [])];
+  if (!base.length) return [];
+  const priority =
+    view.focus >= 0
+      ? "Repos"
+      : view.layout === 1 && view.project !== 0
+        ? "Work"
+        : base[0];
+  return [priority, ...base.filter((b) => b !== priority)];
+}
+export function pageProgram(view: View) {
+  return (
+    "root = Page([" +
+    blocks(view)
+      .map((name) => name + "()")
+      .join(", ") +
+    "])"
+  );
+}

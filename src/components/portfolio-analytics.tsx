@@ -75,9 +75,9 @@ function observeViews() {
     }
   };
   addTargets(document);
-  const carousel = document.querySelector(".repo-window");
-  const carouselObserver =
-    carousel &&
+  const content = document.querySelector("#main");
+  const contentObserver =
+    content &&
     new MutationObserver(() => {
       for (const element of remaining) {
         if (element.isConnected) continue;
@@ -85,10 +85,10 @@ function observeViews() {
         cancel(element);
         remaining.delete(element);
       }
-      addTargets(carousel);
+      addTargets(content);
     });
-  if (carousel && carouselObserver)
-    carouselObserver.observe(carousel, { childList: true, subtree: true });
+  if (content && contentObserver)
+    contentObserver.observe(content, { childList: true, subtree: true });
   const intro = document.querySelector(".intro-content");
   const introObserver = intro && new MutationObserver(observeRemaining);
   if (intro && introObserver)
@@ -101,7 +101,7 @@ function observeViews() {
   return () => {
     observer.disconnect();
     introObserver?.disconnect();
-    carouselObserver?.disconnect();
+    contentObserver?.disconnect();
     for (const element of timers.keys()) cancel(element);
     document.removeEventListener("visibilitychange", observeRemaining);
   };

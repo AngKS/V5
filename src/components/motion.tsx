@@ -1,8 +1,22 @@
 "use client";
 import { motion, MotionConfig } from "motion/react";
 import type { ReactNode } from "react";
+export const timing = {
+  switch: 0.22,
+  reveal: 0.48,
+  guideMs: 1450,
+  reducedMs: 250,
+  header: { type: "spring", stiffness: 320, damping: 26, mass: 0.85 },
+} as const;
 export function MotionProvider({ children }: { children: ReactNode }) {
-  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+  return (
+    <MotionConfig
+      reducedMotion="user"
+      transition={{ duration: timing.switch, ease: "easeOut" }}
+    >
+      {children}
+    </MotionConfig>
+  );
 }
 export function Panel({
   children,
