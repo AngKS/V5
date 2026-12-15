@@ -1,3 +1,5 @@
+import { contractFor } from "@/lib/agent-tool-contracts";
+import { portfolioTools } from "@/lib/webmcp";
 import { agentResources } from "@/content/agent-info";
 import { site } from "@/content/site";
 import { getWriting } from "@/lib/content";
@@ -7,7 +9,19 @@ export async function GET(request: Request) {
   let data: unknown;
   if (!resource) {
     data = {
-      schemaVersion: 1,
+      schemaVersion: 2,
+      tools: portfolioTools().map((tool) => ({
+        name: tool.name,
+        title: tool.title,
+        description: tool.description,
+        inputSchema: tool.inputSchema,
+        outputSchema: tool.outputSchema,
+        annotations: tool.annotations,
+        example: contractFor(tool.name)?.example ?? {},
+        endpoint: contractFor(tool.name)
+          ? `${site.url}/api/agent-tools?tool=${tool.name}`
+          : undefined,
+      })),
       owner: "Kah Shin Ang",
       website: site.url,
       scope:

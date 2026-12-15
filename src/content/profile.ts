@@ -3,7 +3,8 @@ export const profile = {
   email: "hellokahshin@gmail.com",
   linkedin: "https://www.linkedin.com/in/kahshinang",
   github: "https://github.com/AngKS",
-  resume: "/files/resume.pdf",
+  medium: "https://medium.com/@bleb",
+  resume: "/resume.pdf",
 };
 export type Experience = {
   role: string;

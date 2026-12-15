@@ -1,0 +1,384 @@
+{
+  "asset": "engine-room.glb",
+  "version": "1.0.0",
+  "generator": "build_engine_room.py / Blender 5.3.0 / Khronos glTF Blender I/O v5.3.43",
+  "coordinates": {
+    "system": "glTF 2.0, right-handed, +Y up, floor top at Y = 0",
+    "fromBlender": "Blender (x, y, z) -> glTF (x, z, -y)",
+    "front": "+Z (Blender -Y); back row of stations is at negative Z",
+    "units": "arbitrary design units (1 unit is not a claimed real-world length)"
+  },
+  "boundingBox": {
+    "min": [
+      -7.51,
+      -0.62,
+      -6.01
+    ],
+    "max": [
+      7.51,
+      3.338,
+      6.01
+    ]
+  },
+  "defaultView": {
+    "projection": "orthographic",
+    "position": [
+      16.0,
+      14.0,
+      18.0
+    ],
+    "target": [
+      0.0,
+      0.8,
+      0.0
+    ],
+    "note": "Blender preview camera; fit the orthographic frustum to boundingBox in the app"
+  },
+  "root": "engine_room",
+  "environment": {
+    "group": "environment",
+    "nodes": [
+      "cable_tray",
+      "floor",
+      "floor_markings",
+      "floor_props",
+      "rails",
+      "shared_conveyor",
+      "shared_pipes",
+      "trench_grates"
+    ]
+  },
+  "stations": [
+    {
+      "id": "design",
+      "number": "01",
+      "machine": "Design bench",
+      "group": "station_design",
+      "anchor": "anchor_design",
+      "anchorPosition": [
+        -5.15,
+        1.95,
+        -3.85
+      ],
+      "groupPosition": [
+        -4.3,
+        0.0,
+        -3.4
+      ],
+      "boundingBox": {
+        "min": [
+          -5.9,
+          0.06,
+          -4.7095
+        ],
+        "max": [
+          -2.7,
+          1.7325,
+          -2.1878
+        ]
+      },
+      "meshes": [
+        "design_bench"
+      ]
+    },
+    {
+      "id": "render",
+      "number": "02",
+      "machine": "Render press",
+      "group": "station_render",
+      "anchor": "anchor_render",
+      "anchorPosition": [
+        0.0,
+        3.75,
+        -3.4
+      ],
+      "groupPosition": [
+        0.0,
+        0.0,
+        -3.4
+      ],
+      "boundingBox": {
+        "min": [
+          -1.6,
+          0.06,
+          -4.67
+        ],
+        "max": [
+          1.6,
+          3.338,
+          -2.1678
+        ]
+      },
+      "meshes": [
+        "render_press"
+      ]
+    },
+    {
+      "id": "delivery",
+      "number": "03",
+      "machine": "Dispatch racks",
+      "group": "station_delivery",
+      "anchor": "anchor_delivery",
+      "anchorPosition": [
+        4.2,
+        3.2,
+        -3.55
+      ],
+      "groupPosition": [
+        4.3,
+        0.0,
+        -3.4
+      ],
+      "boundingBox": {
+        "min": [
+          3.16,
+          0.06,
+          -4.1563
+        ],
+        "max": [
+          5.93,
+          3.12,
+          -2.1878
+        ]
+      },
+      "meshes": [
+        "delivery_fan_a",
+        "delivery_fan_b",
+        "dispatch_racks"
+      ]
+    },
+    {
+      "id": "writing",
+      "number": "04",
+      "machine": "Story mill",
+      "group": "station_writing",
+      "anchor": "anchor_writing",
+      "anchorPosition": [
+        -4.55,
+        2.75,
+        -0.12
+      ],
+      "groupPosition": [
+        -4.3,
+        0.0,
+        0.2
+      ],
+      "boundingBox": {
+        "min": [
+          -5.88,
+          0.06,
+          -0.85
+        ],
+        "max": [
+          -2.7,
+          2.4245,
+          1.4122
+        ]
+      },
+      "meshes": [
+        "story_mill"
+      ]
+    },
+    {
+      "id": "archive",
+      "number": "05",
+      "machine": "Evidence store",
+      "group": "station_archive",
+      "anchor": "anchor_archive",
+      "anchorPosition": [
+        -0.35,
+        1.8,
+        -0.1
+      ],
+      "groupPosition": [
+        0.0,
+        0.0,
+        0.2
+      ],
+      "boundingBox": {
+        "min": [
+          -1.32,
+          0.06,
+          -0.52
+        ],
+        "max": [
+          1.5,
+          1.53,
+          1.3122
+        ]
+      },
+      "meshes": [
+        "evidence_store"
+      ]
+    },
+    {
+      "id": "security",
+      "number": "06",
+      "machine": "Perimeter gate",
+      "group": "station_security",
+      "anchor": "anchor_security",
+      "anchorPosition": [
+        4.5,
+        2.5,
+        0.05
+      ],
+      "groupPosition": [
+        4.3,
+        0.0,
+        0.2
+      ],
+      "boundingBox": {
+        "min": [
+          2.7,
+          0.06,
+          -0.72
+        ],
+        "max": [
+          5.7176,
+          2.175,
+          1.4122
+        ]
+      },
+      "meshes": [
+        "perimeter_gate"
+      ]
+    },
+    {
+      "id": "github",
+      "number": "07",
+      "machine": "Repository belt",
+      "group": "station_github",
+      "anchor": "anchor_github",
+      "anchorPosition": [
+        -3.98,
+        1.85,
+        3.5
+      ],
+      "groupPosition": [
+        -4.3,
+        0.0,
+        3.8
+      ],
+      "boundingBox": {
+        "min": [
+          -5.87,
+          0.06,
+          2.5786
+        ],
+        "max": [
+          -2.66,
+          1.4182,
+          5.0122
+        ]
+      },
+      "meshes": [
+        "repository_belt"
+      ]
+    },
+    {
+      "id": "ai",
+      "number": "08",
+      "machine": "Question reactor",
+      "group": "station_ai",
+      "anchor": "anchor_ai",
+      "anchorPosition": [
+        -0.2,
+        2.45,
+        3.68
+      ],
+      "groupPosition": [
+        0.0,
+        0.0,
+        3.8
+      ],
+      "boundingBox": {
+        "min": [
+          -1.3425,
+          0.06,
+          2.7175
+        ],
+        "max": [
+          1.5,
+          2.09,
+          4.9122
+        ]
+      },
+      "meshes": [
+        "ai_rotor",
+        "question_reactor"
+      ]
+    },
+    {
+      "id": "tools",
+      "number": "09",
+      "machine": "Tool switchboard",
+      "group": "station_tools",
+      "anchor": "anchor_tools",
+      "anchorPosition": [
+        4.6,
+        1.95,
+        3.75
+      ],
+      "groupPosition": [
+        4.3,
+        0.0,
+        3.8
+      ],
+      "boundingBox": {
+        "min": [
+          2.65,
+          0.06,
+          2.6
+        ],
+        "max": [
+          5.68,
+          1.77,
+          4.9122
+        ]
+      },
+      "meshes": [
+        "tool_switchboard"
+      ]
+    }
+  ],
+  "counts": {
+    "triangles": 60747,
+    "meshNodes": 20,
+    "nodes": 40,
+    "materials": 13,
+    "drawCalls": 93,
+    "glbBytes": 2075072,
+    "textures": 0
+  },
+  "materials": [
+    "charcoal_metal",
+    "rubber_black",
+    "concrete_dark",
+    "concrete",
+    "ochre_paint",
+    "teal_paint",
+    "ivory_enamel",
+    "vermilion_paint",
+    "steel",
+    "lamp_green",
+    "paper",
+    "cobalt_enamel",
+    "lamp_amber"
+  ],
+  "animations": [
+    {
+      "name": "FactoryIdle",
+      "durationSeconds": 4,
+      "channels": 3,
+      "keysPerChannel": 13,
+      "targets": [
+        "ai_rotor",
+        "delivery_fan_a",
+        "delivery_fan_b"
+      ],
+      "paths": [
+        "rotation"
+      ]
+    }
+  ]
+}

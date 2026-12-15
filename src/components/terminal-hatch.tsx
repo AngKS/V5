@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { awardStamp, readStamps, BREACH_REPLAY_EVENT } from "@/lib/discoveries";
+import { setBreachMode, useBreachMode } from "@/lib/breach-mode";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 
 import "./terminal-hatch.css";
@@ -16,7 +17,7 @@ const THRESHOLD = 720;
 export function TerminalHatch() {
   const [open, setOpen] = useState(false);
   const [primed, setPrimed] = useState(false);
-  const [breached, setBreached] = useState(false);
+  const breached = useBreachMode();
   const [transition, setTransition] = useState<"breach" | "restore" | null>(
     null,
   );
@@ -26,20 +27,20 @@ export function TerminalHatch() {
   const [atHatch, setAtHatch] = useState(false);
   const cooldown = useRef(0);
   const applyMode = useCallback((mode: "breach" | "restore") => {
-    setBreached(mode === "breach");
+    setBreachMode(mode === "breach");
     if (mode === "breach") awardStamp("breach");
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    try {
-      sessionStorage.setItem(
-        "v5:cyber-breach",
-        mode === "breach" ? "on" : "off",
-      );
-    } catch {}
+    if (!document.querySelector(".engine-page"))
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   }, []);
   const beginTransition = useCallback(
     (mode: "breach" | "restore") => {
       if (transitioning.current) return;
       cooldown.current = Date.now() + 2500;
+      // Retheme the live canvas without moving the page or interrupting controls.
+      if (document.querySelector(".engine-page")) {
+        applyMode(mode);
+        return;
+      }
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         applyMode(mode);
@@ -96,13 +97,6 @@ export function TerminalHatch() {
   useEffect(() => {
     if (open) awardStamp("terminal");
   }, [open]);
-
-  useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem("v5:cyber-breach");
-      setBreached(saved === "on");
-    } catch {}
-  }, []);
 
   useEffect(() => {
     const element = trigger.current;

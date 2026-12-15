@@ -1,4 +1,6 @@
-html:has(.terminal-hatch) {
+/* The factory is an interactive viewport. A lone footer snap target traps
+   upward trackpad gestures there, so keep snapping on the portfolio only. */
+html:has(.terminal-hatch):not(:has(.engine-page)) {
   scroll-snap-type: y proximity;
 }
 

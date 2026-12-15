@@ -13,6 +13,9 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 32px;
 }
+html:has(.header) {
+  scroll-padding-top: 112px;
+}
 body {
   margin: 0;
   background: var(--paper);
@@ -41,14 +44,51 @@ button:focus-visible {
   margin: auto;
   padding-inline: 6%;
 }
+.header-slot {
+  --header-expanded-height: 94px;
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  height: var(--header-expanded-height);
+  pointer-events: none;
+}
 .header {
+  --header-current-height: var(--header-expanded-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 26px 6%;
+  height: var(--header-current-height);
+  padding: 0 6%;
   border-bottom: 1px solid var(--ink);
   position: relative;
-  z-index: 3;
+  background: var(--paper);
+  pointer-events: auto;
+  will-change: transform;
+  transition: height 180ms ease-out;
+}
+/* Reserve the expanded height in document flow; shrinking the painted bar
+   must not move content or trigger another scroll-direction change. */
+.header[data-compact="true"] {
+  --header-current-height: 64px;
+}
+.header[data-compact="true"] .wordmark {
+  font-size: 30px;
+  min-height: 44px;
+  padding-block: 10px;
+}
+.header[data-compact="true"] .header-note {
+  padding: 9px 14px;
+}
+.cyber-breach .header[data-compact="true"] .wordmark {
+  font-size: 24px;
+}
+.header[data-hidden="true"] {
+  pointer-events: none;
+}
+/* Keyboard users can reach a concealed link without scrolling back to the top. */
+.header:has(:focus-visible) {
+  transform: none !important;
+  pointer-events: auto;
 }
 .wordmark {
   font:
@@ -450,7 +490,7 @@ h2 {
     sans-serif;
   border-bottom: 3px solid;
 }
-.contact-link span {
+.contact-link > .contact-arrow {
   margin-left: 50px;
 }
 .contact-link:hover {
@@ -477,8 +517,11 @@ footer .eyebrow {
   display: none;
 }
 @media (max-width: 800px) {
-  .header {
-    padding-block: 23px;
+  .header-slot {
+    --header-expanded-height: 76px;
+  }
+  .header[data-compact="true"] {
+    --header-current-height: 60px;
   }
   .desktop-nav {
     gap: 18px;
@@ -517,11 +560,22 @@ footer .eyebrow {
   .contact-link {
     font-size: 45px;
   }
-  .contact-link span {
+  .contact-link > .contact-arrow {
     margin-left: 20px;
   }
 }
 @media (max-width: 560px) {
+  .header-slot {
+    --header-expanded-height: 88px;
+  }
+  .header[data-compact="true"] {
+    --header-current-height: 58px;
+  }
+  .header[data-compact="true"] .menu-button {
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 16px;
+  }
   .desktop-nav {
     display: none;
   }
@@ -538,6 +592,9 @@ footer .eyebrow {
     display: flex;
     position: absolute;
     top: 100%;
+    max-height: calc(100dvh - var(--header-current-height) - 8px);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
     left: 0;
     right: 0;
     background: var(--paper);
@@ -674,6 +731,13 @@ footer .eyebrow {
   html {
     scroll-behavior: auto;
   }
+  /* Also react immediately when the preference changes after hydration. */
+  .header {
+    transform: none !important;
+  }
+  .header[data-hidden="true"]:not(:has(:focus-visible)) {
+    transform: translateY(-110%) !important;
+  }
   *,
   *::before,
   *::after {
@@ -769,7 +833,7 @@ footer .eyebrow {
   white-space: nowrap;
   letter-spacing: -0.035em;
 }
-.intro-copy h1 span {
+.intro-copy h1 > .glitch-dot {
   color: var(--accent);
 }
 .intro-statement {
@@ -1035,4 +1099,38 @@ footer .eyebrow {
     6% 10%,
     38% 24%
   );
+}
+
+/* Keep writing a short interlude between projects and contact. */
+.writing.section {
+  padding-block: 48px;
+}
+.writing .writing-grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  align-items: center;
+}
+.writing #writing-title {
+  font-size: clamp(40px, 4.5vw, 60px);
+}
+.writing .writing-intro {
+  border: 0;
+  padding-top: 0;
+}
+.writing .writing-grid .editorial {
+  font-size: 22px;
+  line-height: 1.3;
+  margin: 0 0 14px;
+}
+@media (max-width: 700px) {
+  .writing.section {
+    padding-block: 32px;
+  }
+  .writing .writing-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .writing .writing-grid .editorial {
+    font-size: 19px;
+  }
 }

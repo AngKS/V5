@@ -2,9 +2,11 @@
 import { Icon } from "@/components/icon";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import "@fontsource-variable/oxanium";
 import "./cyber-bleed.css";
 import "./panda-mobile.css";
-import { createPortal, preload } from "react-dom";
+import "./breach-routes.css";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { CyberPanda } from "./cyber-panda";
 import { SectionRain } from "./section-rain";
@@ -36,19 +38,15 @@ export default function CyberBleed({
     serverMotion,
   );
   useEffect(() => {
-    document.documentElement.classList.toggle("cyber-breach", active);
-    return () => document.documentElement.classList.remove("cyber-breach");
-  }, [active]);
-  useEffect(() => {
-    preload("/media/comic-transition.webp", { as: "image" });
-    ["observe", "collaborate", "experiment", "focus", "create"].forEach(
-      (scene) => preload(`/comics/${scene}.webp`, { as: "image" }),
-    );
     setPortrait(document.querySelector<HTMLElement>(".portrait-stage"));
     setHeroCopy(document.querySelector<HTMLElement>(".intro-copy"));
     setAboutTitle(document.querySelector<HTMLElement>(".about-title"));
     setSections(
-      Array.from(document.querySelectorAll<HTMLElement>("main > section")),
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          "main > section:not(.engine-floor)",
+        ),
+      ),
     );
   }, []);
   return (

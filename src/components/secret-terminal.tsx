@@ -44,6 +44,8 @@ export default function SecretTerminal({
     return () => document.removeEventListener("pointerdown", dismiss, true);
   }, [privacyOpen, isOpen]);
   const input = useRef<HTMLInputElement>(null);
+  const caretContext = useRef<CanvasRenderingContext2D | null>(null);
+  const streamUpdate = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [caretX, setCaretX] = useState<number | null>(0);
   const measureCaret = useCallback(() => {
     const element = input.current;
@@ -51,7 +53,9 @@ export default function SecretTerminal({
       setCaretX(null);
       return;
     }
-    const context = document.createElement("canvas").getContext("2d");
+    const context = (caretContext.current ??= document
+      .createElement("canvas")
+      .getContext("2d"));
     if (!context) return;
     const style = getComputedStyle(element);
     context.font = style.font;
@@ -87,7 +91,9 @@ export default function SecretTerminal({
     const observer = new ResizeObserver(measureCaret);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [command, booting, measureCaret]);
+  }, [booting, measureCaret]);
+
+  useEffect(measureCaret, [command, measureCaret]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -96,6 +102,8 @@ export default function SecretTerminal({
     document.body.style.overflow = "hidden";
     return () => {
       controller.current?.abort();
+      if (streamUpdate.current !== null) clearTimeout(streamUpdate.current);
+      streamUpdate.current = null;
       document.body.style.overflow = overflow;
     };
   }, [isOpen]);
@@ -219,6 +227,15 @@ export default function SecretTerminal({
           i === items.length - 1 ? { ...item, text: answer } : item,
         ),
       );
+    const flush = () => {
+      if (streamUpdate.current !== null) clearTimeout(streamUpdate.current);
+      streamUpdate.current = null;
+      update();
+    };
+    const queueUpdate = () => {
+      if (streamUpdate.current === null)
+        streamUpdate.current = setTimeout(flush, 50);
+    };
     try {
       const response = await fetch("/api/terminal", {
         method: "POST",
@@ -228,7 +245,7 @@ export default function SecretTerminal({
       });
       if (!response.ok) {
         answer = await response.text();
-        update();
+        flush();
         return;
       }
       if (!response.body) throw new Error("No stream");
@@ -238,17 +255,17 @@ export default function SecretTerminal({
         const { done, value } = await reader.read();
         if (done) break;
         answer += decoder.decode(value, { stream: true });
-        update();
+        queueUpdate();
       }
       answer += decoder.decode();
       if (!answer.trim())
         answer = "No reply from the uplink. Please try again.";
-      update();
+      flush();
     } catch {
       answer += abort.signal.aborted
         ? "\n[Transmission stopped.]"
         : "\n[Connection lost. Please try again.]";
-      update();
+      flush();
     } finally {
       setBusy(false);
       setAnnouncement(answer);
@@ -481,8 +498,12 @@ export default function SecretTerminal({
                     <strong>Privacy &amp; AI</strong>
                     <p>
                       Local commands stay here. <strong>qn</strong> sends your
-                      question + public bio to OpenAI. AI answers may be
-                      imperfect.
+                      question + public portfolio facts to Anthropic. No chat
+                      history is sent. AI answers may be imperfect.
+                    </p>
+                    <p>
+                      Vercel Firewall counts requests by network to limit abuse.
+                      Questions are not sent to the rate limiter.
                     </p>
                   </div>
                 )}

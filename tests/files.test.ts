@@ -27,25 +27,26 @@ test("file routes use safe local fallbacks and read configured Blob text", async
   try {
     delete process.env.PORTFOLIO_BLOB_URL;
     assert.equal((await get(".env")).status, 404);
-    assert.match(
-      (await get("resume.pdf")).headers.get("location")!,
-      /drive.google.com/,
+    assert.equal(
+      (await get("resume.pdf")).headers.get("location"),
+      "http://localhost/resume.pdf",
     );
     assert.match(await (await get("hello.txt")).text(), /Kah Shin/);
     globalThis.fetch = async () => new Response(null, { status: 200 });
     process.env.PORTFOLIO_BLOB_URL =
       "https://example.public.blob.vercel-storage.com";
-    assert.match(
-      (await get("resume.pdf")).headers.get("location")!,
-      /portfolio\/resume.pdf/,
+    assert.match(await (await get("USER_MANUAL.md")).text(), /Anthropic/);
+    assert.equal(
+      (await get("resume.pdf")).headers.get("location"),
+      "http://localhost/resume.pdf",
     );
     globalThis.fetch = async () => new Response("Published hello");
     assert.equal(await (await get("hello.txt")).text(), "Published hello");
     globalThis.fetch = async () => new Response("Missing", { status: 404 });
     assert.match(await (await get("hello.txt")).text(), /Kah Shin/);
-    assert.match(
-      (await get("resume.pdf")).headers.get("location")!,
-      /drive.google.com/,
+    assert.equal(
+      (await get("resume.pdf")).headers.get("location"),
+      "http://localhost/resume.pdf",
     );
   } finally {
     globalThis.fetch = originalFetch;

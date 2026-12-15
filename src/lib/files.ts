@@ -4,8 +4,6 @@ export const FILE_NAMES = [
   "hello.txt",
 ] as const;
 export type PortfolioFile = (typeof FILE_NAMES)[number];
-export const LEGACY_RESUME =
-  "https://drive.google.com/file/d/1FGJF03knWlGFdvS7HdlUm8NSfGoe7Ls2/view";
 export function isPortfolioFile(name: string): name is PortfolioFile {
   return FILE_NAMES.some((file) => file === name);
 }

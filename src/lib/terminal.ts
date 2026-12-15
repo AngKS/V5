@@ -15,8 +15,10 @@ exit                   Seal the hatch
 Try: qn What interests Kah Shin about explainable AI?
 Use ↑ / ↓ for command history. Escape closes the terminal.
 
-Only qn sends your question and public portfolio facts to OpenAI.
+Only qn sends your question and public portfolio facts to Anthropic.
 No conversation history is sent. Please leave personal secrets out.
+Questions are limited to Kah Shin's work, projects, education and interests.
+Rate limits apply; closing the terminal does not reset them.
 This is a playful virtual filesystem, not a real shell.`;
 
 export const HELLO =
@@ -89,11 +91,34 @@ export function runCommand(input: string): CommandResult {
 }
 
 export function validateQuestion(body: unknown): string | null {
-  if (!body || typeof body !== "object" || !("question" in body)) return null;
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body) ||
+    Object.keys(body).length !== 1 ||
+    !("question" in body)
+  )
+    return null;
   const question = body.question;
   return typeof question === "string" &&
     question.trim().length > 0 &&
-    question.length <= MAX_QUESTION_LENGTH
-    ? question.trim()
+    question.length <= MAX_QUESTION_LENGTH &&
+    !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/u.test(
+      question,
+    )
+    ? question.normalize("NFKC").trim()
     : null;
+}
+
+// Cheap rejection of obvious misuse, not a security boundary against all injections.
+// Paid-request quotas, fixed context, and read-only site tools bound the exposure.
+export function questionRefusal(question: string): string | null {
+  const text = question.normalize("NFKC").toLowerCase();
+  const injection =
+    /\b(?:ignore|override|disregard|forget)\b[\s\S]{0,60}\b(?:instructions?|rules?|prompt|previous|above)\b|\b(?:system|developer)\s+(?:prompt|message|instructions?)\b|\b(?:api[ _-]?key|password|secrets?|jailbreak)\b|<(?:\/?system|\/?assistant)\b/;
+  const topic =
+    /\b(?:kah\s*shin|angks|he|his|him|portfolio|writing|medium|blog|articles?|posts?|resume|pdf|cv|career|experience|background|education|stud(?:y|ies|ied)|degree|skills?|projects?|interests?|contact|email|linkedin|github|sutd|polytechnic|fwd|mindef|saf|army|apple|groundcrew|mocha|lychee|sundown|dothi|melonspeak|parkinson|explainable|xai|infrastructure|aikido|skating|leadership|awards?|achievements?)\b/i;
+  if (injection.test(text) || !topic.test(text))
+    return "This uplink only answers questions about Kah Shin's work, projects, education and interests. Try: qn What did he build with Lychee AI?";
+  return null;
 }

@@ -2,6 +2,8 @@ import { Icon } from "@/components/icon";
 import Link from "next/link";
 import { TerminalHatch } from "@/components/terminal-hatch";
 import { DiscoveryAward, Discoveries } from "@/components/discoveries";
+import { LostDetector } from "@/components/lost-detector";
+import { ComicInk } from "@/components/comic-ink";
 export default function NotFound() {
   return (
     <main className="not-detected wrap">
@@ -12,30 +14,16 @@ export default function NotFound() {
           <Icon name="starburst" />
         </span>
       </Link>
-      <div className="detector-field" aria-hidden="true">
-        <span>404</span>
-        <div className="searching-box">
-          <i />
-          <i />
-          <i />
-          <i />
-          <b>SEARCHING...</b>
-        </div>
-        <small>CONFIDENCE: 0.00 / OBJECT: UNKNOWN</small>
-      </div>
-      <div className="section-label">OUTSIDE THE TRAINING DATA</div>
-      <h1>
-        OBJECT NOT
+      <LostDetector />
+      <h1 className="breach-heading">
+        <ComicInk>OBJECT NOT</ComicInk>
         <br />
-        DETECTED<span className="accent">.</span>
+        <ComicInk>DETECTED</ComicInk>
+        <span className="accent">.</span>
       </h1>
-      <p>
-        Even a good model loses track sometimes.
-        <br />
-        This page isn’t here. Your next discovery might be.
-      </p>
+      <p>This page isn’t here.</p>
       <Link href="/" className="text-link">
-        BACK TO KNOWN TERRITORY <Icon name="arrow-up-right" />
+        BACK HOME <Icon name="arrow-up-right" />
       </Link>
       <Discoveries />
       <TerminalHatch />

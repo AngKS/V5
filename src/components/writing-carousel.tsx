@@ -12,6 +12,7 @@ export function WritingCarousel({ articles }: { articles: Article[] }) {
     first: 0,
     last: 0,
     atEnd: articles.length <= 1,
+    hasOverflow: false,
   });
 
   useEffect(() => {
@@ -34,12 +35,15 @@ export function WritingCarousel({ articles }: { articles: Article[] }) {
         ),
       );
       const atEnd = right >= element.scrollWidth - 4;
+      const hasOverflow =
+        articles.length > 1 && element.scrollWidth > element.clientWidth + 4;
       setRange((previous) =>
         previous.first === first &&
         previous.last === last &&
-        previous.atEnd === atEnd
+        previous.atEnd === atEnd &&
+        previous.hasOverflow === hasOverflow
           ? previous
-          : { first, last, atEnd },
+          : { first, last, atEnd, hasOverflow },
       );
     };
     update();
@@ -159,29 +163,30 @@ export function WritingCarousel({ articles }: { articles: Article[] }) {
           </article>
         ))}
       </div>
-      <div className="writing-navigation">
-        <p>Fresh thoughts. Straight from the notebook.</p>
-        <div className="writing-arrows">
-          <button
-            type="button"
-            aria-label="Previous story"
-            aria-controls={id}
-            disabled={range.first === 0}
-            onClick={() => go(-1)}
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            aria-label="Next story"
-            aria-controls={id}
-            disabled={range.atEnd}
-            onClick={() => go(1)}
-          >
-            →
-          </button>
+      {range.hasOverflow && (
+        <div className="writing-navigation">
+          <div className="writing-arrows">
+            <button
+              type="button"
+              aria-label="Previous story"
+              aria-controls={id}
+              disabled={range.first === 0}
+              onClick={() => go(-1)}
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              aria-label="Next story"
+              aria-controls={id}
+              disabled={range.atEnd}
+              onClick={() => go(1)}
+            >
+              →
+            </button>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

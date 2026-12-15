@@ -10,6 +10,10 @@ import {
 } from "motion/react";
 import { formatProjectDate } from "@/lib/project-date";
 import type { ProjectPage } from "@/lib/projects";
+import {
+  createProjectBuffer,
+  type ProjectPageSize,
+} from "@/lib/project-buffer";
 
 export function ProjectsCarousel({
   initialData,
@@ -23,31 +27,15 @@ export function ProjectsCarousel({
   const visible = useInView(region, { once: true, margin: "200px" });
   const reduced = useReducedMotion();
   const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(3);
+  const [pageSize, setPageSize] = useState<ProjectPageSize>(3);
   const [data, setData] = useState<ProjectPage | null>(initialData);
   const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [cache] = useState(
-    () =>
-      new Map<string, ProjectPage>(
-        initialData
-          ? [
-              ["3:0", initialData],
-              [
-                "1:0",
-                {
-                  ...initialData,
-                  items: initialData.items.slice(0, 1),
-                  pageSize: 1,
-                },
-              ],
-            ]
-          : [],
-      ),
-  );
+  const [buffer] = useState(() => createProjectBuffer(initialData));
   const touch = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => () => buffer.cancel(), [buffer]);
   useEffect(() => {
     const media = matchMedia("(max-width: 700px)");
     const resize = () => {
@@ -60,41 +48,37 @@ export function ProjectsCarousel({
     return () => media.removeEventListener("change", resize);
   }, []);
   useEffect(() => {
-    const key = `${pageSize}:${page}`;
-    const cached = cache.get(key);
+    const cached = buffer.read(page, pageSize);
     setError("");
     if (cached) {
       setData(cached);
       setLoading(false);
+      if (visible) void buffer.prefetch(page, pageSize);
       return;
     }
     if (!visible) return;
-    const controller = new AbortController();
+    let active = true;
     setLoading(true);
-    fetch(`/api/projects?page=${page}&pageSize=${pageSize}`, {
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        if (!response.ok)
-          throw new Error("Couldn’t load these projects. Give it another try.");
-        return response.json() as Promise<ProjectPage>;
-      })
+    buffer
+      .load(page, pageSize)
       .then((result) => {
-        if (!controller.signal.aborted) {
-          cache.set(key, result);
+        if (active) {
           setData(result);
           setLoading(false);
+          void buffer.prefetch(page, pageSize);
         }
       })
-      .catch((reason) => {
-        if (!controller.signal.aborted) {
+      .catch(() => {
+        if (active) {
           navigating.current = false;
-          setError(reason.message);
+          setError("Couldn’t load these projects. Give it another try.");
           setLoading(false);
         }
       });
-    return () => controller.abort();
-  }, [cache, visible, page, pageSize, retry]);
+    return () => {
+      active = false;
+    };
+  }, [buffer, visible, page, pageSize, retry]);
   const totalPages = data ? Math.ceil(data.total / pageSize) : 0;
   const go = useCallback(
     (next: number) => {
@@ -281,12 +265,21 @@ export function ProjectsCarousel({
                     </span>
                   </div>
                   <div className="repo-details">
-                    <h3>
-                      <a href={project.url} target="_blank" rel="noreferrer">
-                        {project.repo.replaceAll("_", " ").replaceAll("-", " ")}
-                      </a>
-                    </h3>
-                    <p>{project.description}</p>
+                    <div
+                      className="repo-copy"
+                      role="region"
+                      aria-label={`About ${project.repo}`}
+                      tabIndex={0}
+                    >
+                      <h3>
+                        <a href={project.url} target="_blank" rel="noreferrer">
+                          {project.repo
+                            .replaceAll("_", " ")
+                            .replaceAll("-", " ")}
+                        </a>
+                      </h3>
+                      <p>{project.description}</p>
+                    </div>
                     <div className="repo-card-bottom">
                       <span className="repo-label">
                         {project.language || "Open source"}

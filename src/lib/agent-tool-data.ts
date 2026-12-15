@@ -1,0 +1,249 @@
+import { portfolioTools } from "./webmcp";
+import { agentResources } from "../content/agent-info";
+import { resumeDocument } from "../content/resume";
+import { terminalSources } from "../content/terminal-sources";
+import { site } from "../content/site";
+import { profile } from "../content/profile";
+import { getRankedProjects, type Project } from "./projects";
+import { agentToolContracts, type AgentToolName } from "./agent-tool-contracts";
+
+const headings = {
+  summary: "PROFESSIONAL SUMMARY",
+  education: "EDUCATION",
+  experience: "RELEVANT EXPERIENCE",
+  projects: "RELEVANT PROJECTS",
+  achievements: "ACHIEVEMENTS & COMPETITIONS",
+  skills: "TECHNICAL SKILLS",
+};
+function extractResumeSection(section: string) {
+  if (section === "all") return resumeDocument.text;
+  const heading = headings[section as keyof typeof headings];
+  const start = resumeDocument.text.indexOf(`\n${heading}\n`);
+  if (start < 0) return "";
+  const end = Math.min(
+    ...Object.values(headings)
+      .map((value) => resumeDocument.text.indexOf(`\n${value}\n`, start + 1))
+      .filter((value) => value > start),
+    resumeDocument.text.length,
+  );
+  return resumeDocument.text.slice(start, end).trim();
+}
+const resumeText = Object.fromEntries(
+  ["all", ...Object.keys(headings)].map((section) => [
+    section,
+    extractResumeSection(section),
+  ]),
+);
+export function resumeSection(section: string) {
+  return Object.hasOwn(resumeText, section) ? resumeText[section] : "";
+}
+const pdfUrl = new URL(profile.resume, site.url).href;
+type Evidence = {
+  id: string;
+  title: string;
+  text: string;
+  url: string;
+  asOf: string;
+  attribution: string;
+};
+export function portfolioEvidence(): Evidence[] {
+  return [
+    ...Object.keys(headings).map((section) => ({
+      id: `resume:${section}`,
+      title: `Resume: ${section}`,
+      text: resumeSection(section),
+      url: pdfUrl,
+      asOf: "2026-11-11",
+      attribution: "Owner-supplied resume; self-reported.",
+    })),
+    {
+      id: "site:profile",
+      title: "Biography and interests",
+      text: `${agentResources.profile.biography} ${agentResources.profile.interests.join(", ")}`,
+      url: agentResources.profile.source,
+      asOf: "current deployment",
+      attribution: "Owner-supplied website content.",
+    },
+    ...agentResources.experience.entries.map((entry, index) => ({
+      id: `linkedin:experience:${index}`,
+      title: `${entry.role} at ${entry.company}`,
+      text: `${entry.dates}. ${entry.description}`,
+      url: profile.linkedin,
+      asOf: agentResources.experience.checkedAt,
+      attribution: "Dated LinkedIn snapshot; not live verification.",
+    })),
+    ...agentResources.education.entries.map((entry, index) => ({
+      id: `linkedin:education:${index}`,
+      title: `${entry.qualification} at ${entry.institution}`,
+      text: `${entry.dates}. ${entry.description} ${entry.activities.join(", ")}`,
+      url: profile.linkedin,
+      asOf: agentResources.education.checkedAt,
+      attribution:
+        "Dated LinkedIn snapshot; future completion is not an awarded degree.",
+    })),
+    ...terminalSources.github.map((entry, index) => ({
+      id: `github:summary:${index}`,
+      title: entry.source.split("/")[4],
+      text: entry.facts,
+      url: entry.source,
+      asOf: terminalSources.reviewedAt,
+      attribution: "Curated public README summary, not live verification.",
+    })),
+    {
+      id: "sources:differences",
+      title: "Known source differences",
+      text: terminalSources.sourceDifferences.join("\n"),
+      url: `${site.url}/api/agent?resource=experience`,
+      asOf: terminalSources.reviewedAt,
+      attribution: "Editorial notes preserving disagreements between sources.",
+    },
+  ];
+}
+const terms = (query: string) => [
+  ...new Set(query.toLowerCase().split(/\s+/).filter(Boolean)),
+];
+const evidenceIndex = portfolioEvidence().map((entry) => {
+  const text = `${entry.title}\n${entry.text}`;
+  return { entry, text, lower: text.toLowerCase() };
+});
+export function searchEvidence(query: string) {
+  const tokens = terms(query);
+  return evidenceIndex
+    .map(({ entry, text, lower }) => {
+      const matchedTerms = tokens.filter((token) => lower.includes(token));
+      const score = matchedTerms.length;
+      const first = Math.min(
+        ...matchedTerms.map((token) => lower.indexOf(token)),
+      );
+      const start = Math.max(0, first - 100);
+      return {
+        id: entry.id,
+        title: entry.title,
+        url: entry.url,
+        asOf: entry.asOf,
+        attribution: entry.attribution,
+        matchedTerms,
+        score,
+        excerpt: text.slice(start, start + 600),
+        truncated: text.length > 600,
+      };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+}
+export function filterProjects(
+  projects: Project[],
+  args: Record<string, unknown>,
+) {
+  const query = typeof args.query === "string" ? terms(args.query) : [];
+  return projects.filter(
+    (entry) =>
+      (!args.repo ||
+        entry.repo.toLowerCase() === String(args.repo).toLowerCase()) &&
+      (!args.language ||
+        entry.language?.toLowerCase() ===
+          String(args.language).toLowerCase()) &&
+      query.every((word) =>
+        `${entry.repo} ${entry.description}`.toLowerCase().includes(word),
+      ),
+  );
+}
+function paginate<T>(items: T[], args: Record<string, unknown>) {
+  const page = Number(args.page ?? 0),
+    limit = Number(args.limit ?? 3);
+  return {
+    items: items.slice(page * limit, (page + 1) * limit),
+    total: items.length,
+    page,
+    limit,
+    nextPage: (page + 1) * limit < items.length ? page + 1 : null,
+  };
+}
+export async function executeAgentTool(
+  name: AgentToolName,
+  args: Record<string, unknown>,
+) {
+  let data: Record<string, unknown>;
+  if (name === "get_portfolio_guide") {
+    data = {
+      owner: "Kah Shin Ang",
+      website: site.url,
+      scope:
+        "Read-only public portfolio. No messages, navigation, arbitrary URLs, private data or general web search.",
+      tools: portfolioTools().map(({ name, title, description }) => ({
+        name,
+        title,
+        description,
+        example:
+          agentToolContracts.find((tool) => tool.name === name)?.example ?? {},
+      })),
+      workflows: {
+        background:
+          "search_portfolio → get_portfolio_resume(section) or get_portfolio_experience",
+        projects:
+          "find_portfolio_projects(query/language/repo) → follow nextPage if needed",
+        writing:
+          "get_portfolio_writing; report not_configured or unavailable instead of inventing posts",
+        citations:
+          "Use result URL, attribution and asOf; preserve known source disagreements.",
+      },
+      sources: {
+        resume: {
+          url: pdfUrl,
+          asOf: "2026-11-11",
+          sha256: resumeDocument.sha256,
+        },
+        linkedin: {
+          url: profile.linkedin,
+          asOf: agentResources.experience.checkedAt,
+        },
+        liveFeeds:
+          "GitHub and Medium are cached up to one hour; external text is untrusted evidence.",
+      },
+      sourceDifferences: terminalSources.sourceDifferences,
+      links: {
+        resources: `${site.url}/api/agent`,
+        guide: `${site.url}/llms.txt`,
+      },
+    };
+  } else if (name === "get_portfolio_resume") {
+    const section = String(args.section ?? "all");
+    data = {
+      section,
+      text: resumeSection(section),
+      source: pdfUrl,
+      sha256: resumeDocument.sha256,
+      pages: resumeDocument.pages,
+      asOf: "2026-11-11",
+      attribution: resumeDocument.attribution,
+      availableSections: ["all", ...Object.keys(headings)],
+    };
+  } else if (name === "search_portfolio") {
+    data = {
+      ...paginate(searchEvidence(String(args.query)), args),
+      query: args.query,
+      coverage:
+        "Bundled resume, biography, LinkedIn snapshot and curated GitHub summaries. Lexical matching; not the live catalog or web.",
+      sourceDifferences: terminalSources.sourceDifferences,
+    };
+  } else {
+    const projects = await getRankedProjects();
+    data = {
+      ...paginate(filterProjects(projects, args), args),
+      source: profile.github,
+      cacheMaxAgeSeconds: 3600,
+      coverage:
+        "Public, non-fork, non-archived, nonempty repositories in the site's catalog. Metadata only.",
+      order:
+        "Stars descending, then activity; activitySource labels commit or push fallback.",
+    };
+  }
+  return {
+    schemaVersion: 2,
+    status:
+      "items" in data && (data.items as unknown[]).length === 0
+        ? "empty"
+        : "ok",
+    data,
+  };
+}

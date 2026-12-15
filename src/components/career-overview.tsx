@@ -1,3 +1,4 @@
+import { ComicInk } from "./comic-ink";
 import { experience, profile } from "@/content/profile";
 import { Icon } from "./icon";
 import "./career-overview.css";
@@ -29,8 +30,9 @@ export function CareerOverview() {
   return (
     <div className="career-overview">
       <div className="career-heading">
-        <h3>
-          A few chapters<span className="glitch-dot">.</span>
+        <h3 className="comic-heading">
+          <ComicInk>Experience</ComicInk>
+          <span className="glitch-dot">.</span>
         </h3>
       </div>
       <div className="career-list">

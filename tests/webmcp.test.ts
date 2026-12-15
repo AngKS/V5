@@ -9,9 +9,9 @@ test("portfolio tools validate arguments and only read bounded public endpoints"
     assert.equal(init?.credentials, "omit");
     return Response.json({ public: true });
   }) as typeof fetch);
-  assert.equal(tools.length, 6);
+  assert.equal(tools.length, 10);
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint));
-  for (const tool of tools) await tool.execute({});
+  for (const tool of tools.slice(0, 6)) await tool.execute({});
   assert.deepEqual(calls, [
     "/api/agent?resource=profile",
     "/api/agent?resource=experience",
@@ -20,7 +20,9 @@ test("portfolio tools validate arguments and only read bounded public endpoints"
     "/api/agent?resource=writing",
     "/api/projects?page=0&pageSize=3",
   ]);
-  const projects = tools.at(-1)!;
+  const projects = tools.find(
+    (tool) => tool.name === "list_portfolio_projects",
+  )!;
   for (const args of [
     { page: -1 },
     { page: 2.5 },
@@ -40,7 +42,7 @@ test("registration cleanup aborts every tool and API failures return structured 
       signals.push(options.signal);
     },
   });
-  assert.equal(signals.length, 6);
+  assert.equal(signals.length, 10);
   assert.ok(signals.every((signal) => !signal.aborted));
   dispose();
   assert.ok(signals.every((signal) => signal.aborted));

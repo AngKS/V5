@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Icon } from "@/components/icon";
 
 import { useEffect, useState } from "react";
@@ -42,11 +43,10 @@ export function Discoveries() {
   }, []);
   return (
     <div className="discovery-desk">
-      <a
+      <Link
         className="engine-room"
-        href="https://github.com/AngKS/V5"
-        target="_blank"
-        rel="noreferrer"
+        href="/engine"
+        prefetch={false}
         onClick={() => awardStamp("engine")}
       >
         <span aria-hidden="true">
@@ -56,7 +56,7 @@ export function Discoveries() {
         <span aria-hidden="true">
           <Icon name="arrow-up-right" />
         </span>
-      </a>
+      </Link>
       <details className="discovery-passport">
         <summary>
           Discovery passport{" "}

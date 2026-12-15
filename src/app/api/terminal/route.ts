@@ -1,125 +1,170 @@
-import { openai } from "@ai-sdk/openai";
-import { streamText } from "ai";
+import { anthropic } from "@ai-sdk/anthropic";
+import { isStepCount, streamText } from "ai";
 import { terminalInstructions } from "@/content/terminal-knowledge";
-import { validateQuestion } from "@/lib/terminal";
+import { questionRefusal, validateQuestion } from "@/lib/terminal";
+import { reserveQuestion } from "@/lib/terminal-guard";
+import { terminalTools } from "@/lib/terminal-tools";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
-// A small per-instance circuit breaker, not a distributed rate limiter.
-let windowStart = 0;
-let requests = 0;
+const MODEL = "claude-haiku-5-5";
 const headers = {
   "Cache-Control": "no-store",
   "Content-Type": "text/plain; charset=utf-8",
+  "X-Content-Type-Options": "nosniff",
 };
-const fail = (text: string, status: number) =>
-  new Response(text, { status, headers });
+const fail = (text: string, status: number, retryAfter?: number) =>
+  new Response(text, {
+    status,
+    headers: {
+      ...headers,
+      ...(retryAfter ? { "Retry-After": String(retryAfter) } : {}),
+    },
+  });
 
 export async function POST(request: Request) {
+  // Browser-origin checks reduce cross-site abuse; they are not authentication.
   const origin = request.headers.get("origin");
-  if (origin && origin !== new URL(request.url).origin)
+  if (
+    !origin ||
+    origin !== new URL(request.url).origin ||
+    ["cross-site", "same-site"].includes(
+      request.headers.get("sec-fetch-site") ?? "",
+    )
+  )
     return fail("This terminal only accepts questions from its own site.", 403);
-  if (!request.headers.get("content-type")?.includes("application/json"))
+  if (
+    request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  )
     return fail("Send a JSON question.", 415);
-  // Limit bytes while reading, including chunked requests without Content-Length.
-  let body = "";
+  if (Number(request.headers.get("content-length")) > 4096)
+    return fail("Question too long.", 413);
+
+  let question: string | null;
+  const reader = request.body?.getReader();
+  if (!reader) return fail("A question is required.", 400);
+  const readSignal = AbortSignal.any([
+    request.signal,
+    AbortSignal.timeout(3000),
+  ]);
+  const cancelRead = () => {
+    void reader.cancel().catch(() => {});
+  };
+  readSignal.addEventListener("abort", cancelRead, { once: true });
   try {
-    const reader = request.body?.getReader();
-    if (!reader) return fail("A question is required.", 400);
-    const decoder = new TextDecoder();
-    let bytes = 0;
+    readSignal.throwIfAborted();
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    let body = "",
+      bytes = 0;
     while (true) {
       const { done, value } = await reader.read();
+      readSignal.throwIfAborted();
       if (done) break;
       bytes += value.byteLength;
       if (bytes > 4096) {
-        await reader.cancel();
+        void reader.cancel().catch(() => {});
         return fail("Question too long.", 413);
       }
       body += decoder.decode(value, { stream: true });
     }
-    body += decoder.decode();
+    question = validateQuestion(JSON.parse(body + decoder.decode()));
   } catch {
-    return fail("Could not read that question.", 400);
-  }
-  let question: string | null;
-  try {
-    question = validateQuestion(JSON.parse(body));
-  } catch {
-    return fail("Invalid question.", 400);
-  }
-  if (!question) return fail("Ask a question of 1–600 characters.", 400);
-  if (!process.env.OPENAI_API_KEY)
     return fail(
-      "The Q&A uplink isn't connected yet. Kah Shin is setting it up. Meanwhile, try cat hello.txt or cat resume.pdf.",
+      "Invalid question. Send one plain-text question of 1–600 characters.",
+      400,
+    );
+  } finally {
+    readSignal.removeEventListener("abort", cancelRead);
+    reader.releaseLock();
+  }
+  if (!question || question.length > 600)
+    return fail("Ask a question of 1–600 characters.", 400);
+  const refusal = questionRefusal(question);
+  if (refusal) return fail(refusal, 422);
+  if (!process.env.ANTHROPIC_API_KEY)
+    return fail(
+      "The Q&A uplink isn't connected yet. Meanwhile, try cat hello.txt or cat resume.pdf.",
       503,
     );
-  if (Date.now() - windowStart > 60_000) {
-    windowStart = Date.now();
-    requests = 0;
-  }
-  if (++requests > 20)
-    return fail("The uplink needs a breather. Try again in a minute.", 429);
+
+  const permit = await reserveQuestion(request);
+  if (!permit.allowed)
+    return fail(
+      permit.status === 429
+        ? `The uplink has reached its limit. Try again in ${permit.retryAfter} seconds. Local commands still work.`
+        : "The Q&A uplink is temporarily unavailable. Please try again later; local commands still work.",
+      permit.status,
+      permit.retryAfter,
+    );
 
   const abort = new AbortController();
   const signal = AbortSignal.any([
     request.signal,
     abort.signal,
-    AbortSignal.timeout(25_000),
+    AbortSignal.timeout(20_000),
   ]);
-  const model = process.env.OPENAI_MODEL || "gpt-5-nano";
-  const result = streamText({
-    model: openai(model),
-    system: terminalInstructions,
-    prompt: question,
-    maxOutputTokens: 1200,
-    maxRetries: 0,
-    // Errors are handled below; do not log provider payloads or visitor questions.
-    onError: () => {},
-    abortSignal: signal,
-    providerOptions: {
-      openai: {
-        store: false,
-        reasoningSummary: null,
-        ...(model.startsWith("gpt-5-nano")
-          ? { reasoningEffort: "minimal" }
-          : {}),
-      },
-    },
-  });
   const encoder = new TextEncoder();
-  const stream = new ReadableStream({
+  let cancelled = false;
+  const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       let hasText = false;
-      let failed = false;
+      let characters = 0;
+      const send = (text: string) => {
+        if (!cancelled) controller.enqueue(encoder.encode(text));
+      };
       try {
+        signal.throwIfAborted();
+        const result = streamText({
+          model: anthropic(MODEL),
+          system: terminalInstructions,
+          prompt: question,
+          tools: terminalTools(),
+          stopWhen: isStepCount(3),
+          // Two bounded read-only lookup rounds, then an answer with tools disabled.
+          prepareStep: ({ stepNumber }) =>
+            stepNumber > 1 ? { toolChoice: "none" } : {},
+          toolCallConcurrency: 2,
+          maxOutputTokens: 400,
+          maxRetries: 0,
+          onError: () => {},
+          abortSignal: signal,
+          providerOptions: {
+            anthropic: { thinking: { type: "disabled" }, effort: "low" },
+          },
+        });
         for await (const part of result.stream) {
+          if (cancelled) break;
+          if (part.type === "error" || part.type === "abort")
+            throw new Error("Uplink interrupted");
+          if (part.type === "finish") {
+            if (["error", "interrupted"].includes(part.finishReason))
+              throw new Error("Uplink interrupted");
+            if (part.finishReason === "length")
+              send("\n[Answer length limit reached.]");
+          }
           if (part.type === "text-delta") {
             hasText = true;
-            controller.enqueue(encoder.encode(part.text));
-          }
-          if (part.type === "error" || part.type === "abort") {
-            failed = true;
-            break;
+            const text = part.text.slice(0, 2400 - characters);
+            characters += text.length;
+            send(text);
+            if (characters >= 2400) {
+              abort.abort();
+              send("\n[Answer length limit reached.]");
+              break;
+            }
           }
         }
-        if (failed || !hasText)
-          controller.enqueue(
-            encoder.encode(
-              "\n[Uplink interrupted. Please try again shortly. You can also reach Kah Shin via the contact links.]",
-            ),
-          );
-        controller.close();
+        if (!hasText && !cancelled) throw new Error("Empty reply");
       } catch {
-        if (!abort.signal.aborted) {
-          controller.enqueue(
-            encoder.encode("\n[Uplink interrupted. Please try again shortly.]"),
-          );
-          controller.close();
-        }
+        send("\n[Uplink interrupted. Please try again shortly.]");
+      } finally {
+        abort.abort();
+        if (!cancelled) controller.close();
       }
     },
     cancel() {
+      cancelled = true;
       abort.abort();
     },
   });

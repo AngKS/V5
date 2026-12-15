@@ -1,3 +1,4 @@
+import { ComicInk } from "@/components/comic-ink";
 import { CareerOverview } from "@/components/career-overview";
 import { PortfolioWebMCP } from "@/components/portfolio-webmcp";
 import type { Metadata } from "next";
@@ -6,7 +7,7 @@ import { PagePeel } from "@/components/page-peel";
 import { InterestsMarquee } from "@/components/interests-marquee";
 import { Icon } from "@/components/icon";
 import Image from "next/image";
-import { Discoveries } from "@/components/discoveries";
+import { SiteFooter } from "@/components/site-footer";
 import { TerminalHatch } from "@/components/terminal-hatch";
 import { Header } from "@/components/header";
 import { ProjectsCarousel } from "@/components/projects-carousel";
@@ -60,8 +61,9 @@ export default async function Home() {
             </figure>
             <div className="intro-copy">
               <p className="intro-greeting">Hey, I’m</p>
-              <h1 id="hero-title">
-                KAH SHIN<span className="glitch-dot">.</span>
+              <h1 id="hero-title" className="comic-heading">
+                <ComicInk>KAH SHIN</ComicInk>
+                <span className="glitch-dot">.</span>
               </h1>
               <p className="intro-statement">
                 Curious about intelligence.
@@ -94,10 +96,11 @@ export default async function Home() {
           <div className="wrap">
             <div className="about-grid">
               <div className="about-title">
-                <h2>
-                  A LITTLE
+                <h2 className="comic-heading">
+                  <ComicInk>A LITTLE</ComicInk>
                   <br />
-                  CONTEXT<span className="accent glitch-dot">.</span>
+                  <ComicInk>CONTEXT</ComicInk>
+                  <span className="accent glitch-dot">.</span>
                 </h2>
               </div>
               <div>
@@ -136,8 +139,9 @@ export default async function Home() {
         <section id="portfolio" className="portfolio section">
           <div className="wrap">
             <div className="section-heading">
-              <h2>
-                My Projects<span className="glitch-dot">.</span>
+              <h2 className="comic-heading">
+                <ComicInk>My Projects</ComicInk>
+                <span className="glitch-dot">.</span>
               </h2>
             </div>
             <ProjectsCarousel initialData={initialProjects} />
@@ -157,130 +161,44 @@ export default async function Home() {
           aria-labelledby="writing-title"
         >
           <div className="writing-grid">
-            <h2 id="writing-title">
-              THINKING
+            <h2 id="writing-title" className="comic-heading">
+              <ComicInk>THINKING</ComicInk>
               <br />
-              OUT LOUD<span className="comic-exclamation">!</span>
+              <ComicInk>OUT LOUD</ComicInk>
+              <span className="comic-exclamation">!</span>
             </h2>
-            <div>
-              {writing.articles.length ? (
-                <div className="writing-intro">
-                  <p className="editorial">
-                    Questions, experiments,
-                    <br />
-                    and the occasional
-                    <br />
-                    <em>“oh, that’s interesting”.</em>
-                  </p>
-                  {writing.url && (
-                    <a
-                      className="text-link"
-                      href={writing.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      ALL STORIES ON MEDIUM <Icon name="arrow-up-right" />
-                    </a>
-                  )}
-                </div>
-              ) : (
-                <div className="coming-soon">
-                  <p className="editorial">
-                    A place for the questions,
-                    <br />
-                    the experiments, and the
-                    <br />
-                    <em>“oh, that’s interesting”s.</em>
-                  </p>
-                  <p>
-                    {writing.url
-                      ? "Read my latest stories on Medium."
-                      : "My writing corner is coming soon. Good things take a little tinkering."}
-                  </p>
-                  {writing.url && (
-                    <a
-                      className="text-link"
-                      href={writing.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      READ ON MEDIUM <Icon name="arrow-up-right" />
-                    </a>
-                  )}
-                </div>
-              )}
-            </div>
+            {writing.articles.length === 0 && (
+              <div className="coming-soon">
+                <p className="editorial">
+                  A place for the questions,
+                  <br />
+                  the experiments, and the
+                  <br />
+                  <em>“oh, that’s interesting”s.</em>
+                </p>
+                <p>
+                  {writing.url
+                    ? "Read my latest stories on Medium."
+                    : "My writing corner is coming soon. Good things take a little tinkering."}
+                </p>
+                {writing.url && (
+                  <a
+                    className="text-link"
+                    href={writing.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    READ ON MEDIUM <Icon name="arrow-up-right" />
+                  </a>
+                )}
+              </div>
+            )}
           </div>
           {writing.articles.length > 0 && (
             <WritingCarousel articles={writing.articles} />
           )}
         </section>
-        <section id="contact" className="contact section">
-          <div className="wrap">
-            <h2>
-              LET’S MAKE
-              <br />
-              SOMETHING{" "}
-              <em>
-                CLICK<span className="glitch-dot">.</span>
-              </em>
-            </h2>
-            <div className="contact-bottom">
-              <p>
-                Have an interesting problem?
-                <br />
-                An idea? A really good question?
-                <br />
-                My inbox is open.
-              </p>
-              <a className="contact-link" href={`mailto:${profile.email}`}>
-                SAY HELLO{" "}
-                <span>
-                  <Icon name="arrow-up-right" />
-                </span>
-              </a>
-            </div>
-            <footer>
-              <a className="wordmark" href="#home">
-                ANGKS
-                <span>
-                  <Icon name="starburst" />
-                </span>
-              </a>
-              <nav aria-label="Social and resume links">
-                <a href={`mailto:${profile.email}`}>
-                  Email <Icon name="arrow-up-right" />
-                </a>
-                <a href={profile.linkedin} target="_blank" rel="noreferrer">
-                  LinkedIn <Icon name="arrow-up-right" />
-                </a>
-                <a href={profile.github} target="_blank" rel="noreferrer">
-                  GitHub <Icon name="arrow-up-right" />
-                </a>
-                <a href={profile.resume} target="_blank" rel="noreferrer">
-                  Resume <Icon name="arrow-up-right" />
-                </a>
-              </nav>
-            </footer>
-            <Discoveries />
-            <div
-              hidden
-              dangerouslySetInnerHTML={{
-                __html: `<!--
-  H   H  IIIII  N   N  TTTTT
-  H   H    I    NN  N    T
-  HHHHH    I    N N N    T
-  H   H    I    N  NN    T
-  H   H  IIIII  N   N    T
-
-  🕵️ Discovery passport: one last stamp? 🧩
-  🧭 Try getting lost. Invent a path in the address bar;
-  sometimes a page that isn't here has something to find. ✨
--->`,
-              }}
-            />
-          </div>
-        </section>
+        <SiteFooter />
       </main>
       <TerminalHatch />
     </>

@@ -1,13 +1,19 @@
-import { blobFileUrl, isPortfolioFile, LEGACY_RESUME } from "@/lib/files";
+import { blobFileUrl, isPortfolioFile } from "@/lib/files";
+import { profile } from "@/content/profile";
 import { HELLO, MANUAL } from "@/lib/terminal";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ name: string }> },
 ) {
   const { name } = await context.params;
   if (!isPortfolioFile(name))
     return new Response("File not found", { status: 404 });
+  // Preserve old links; the PDF itself is a static asset served by Vercel.
+  if (name === "resume.pdf")
+    return Response.redirect(new URL(profile.resume, request.url), 307);
+  // Provider/privacy guidance must track the deployed code, not an old Blob copy.
+  if (name === "USER_MANUAL.md") return textResponse(MANUAL);
   let url: string | null;
   try {
     url = blobFileUrl(name);
@@ -16,23 +22,7 @@ export async function GET(
       status: 503,
     });
   }
-  if (name === "resume.pdf") {
-    if (url) {
-      try {
-        const exists = await fetch(url, {
-          method: "HEAD",
-          signal: AbortSignal.timeout(5000),
-          next: { revalidate: 300 },
-          redirect: "error",
-        });
-        if (exists.ok) return Response.redirect(url, 307);
-      } catch {
-        /* Keep the existing resume available until the PDF is uploaded. */
-      }
-    }
-    return Response.redirect(LEGACY_RESUME, 307);
-  }
-  const fallback = name === "USER_MANUAL.md" ? MANUAL : HELLO;
+  const fallback = HELLO;
   if (url) {
     try {
       const response = await fetch(url, {

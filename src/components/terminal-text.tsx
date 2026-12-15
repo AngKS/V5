@@ -1,5 +1,11 @@
+import { memo } from "react";
+
 /** Small, text-only lexer: never interprets command output or AI replies as HTML. */
-export function TerminalText({ text }: { text: string }) {
+export const TerminalText = memo(function TerminalText({
+  text,
+}: {
+  text: string;
+}) {
   const lines = text.split("\n");
   return lines.map((line, index) => (
     <span className="terminal-line" key={index}>
@@ -30,4 +36,4 @@ export function TerminalText({ text }: { text: string }) {
       {index < lines.length - 1 ? "\n" : null}
     </span>
   ));
-}
+});

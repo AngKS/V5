@@ -15,6 +15,7 @@
   --repo-display: var(--font-display), sans-serif;
 }
 .repo-carousel {
+  --repo-card-height: 480px;
   margin-bottom: 36px;
   font-family: var(--repo-body);
 }
@@ -34,10 +35,12 @@
 .repo-window {
   overflow: clip;
   touch-action: pan-y;
-  min-height: 380px;
+  height: var(--repo-card-height);
+  overflow-anchor: none;
 }
 .repo-cards {
   display: grid;
+  height: 100%;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
@@ -46,7 +49,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  min-height: 380px;
+  height: var(--repo-card-height);
+  overflow: hidden;
   padding: 24px 28px;
   background: var(--repo-paper);
   color: var(--repo-ink);
@@ -59,6 +63,7 @@
 }
 .repo-card-top {
   display: flex;
+  flex-shrink: 0;
   justify-content: space-between;
   align-items: baseline;
   padding: 0 0 24px;
@@ -77,7 +82,21 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  min-height: 0;
   padding-top: 24px;
+}
+.repo-copy {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  margin-bottom: 20px;
+  padding-right: 4px;
+}
+.repo-copy:focus-visible {
+  outline: 2px solid var(--repo-accent);
+  outline-offset: -2px;
 }
 .repo-details > .repo-label {
   color: var(--repo-muted);
@@ -103,13 +122,10 @@
   font-size: 16px;
   line-height: 1.55;
   color: var(--repo-muted);
-  margin: 0 0 32px;
-  display: -webkit-box;
-  -webkit-line-clamp: 4;
-  -webkit-box-orient: vertical;
-  overflow: clip;
+  margin: 0;
 }
 .repo-card-bottom {
+  flex-shrink: 0;
   margin-top: auto;
   padding-top: 20px;
   border-top: 1px solid var(--repo-rule);
@@ -194,7 +210,8 @@
   max-width: 65ch;
 }
 .repo-message {
-  min-height: 380px;
+  height: var(--repo-card-height);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -241,10 +258,6 @@
   }
   .repo-card {
     padding: 24px;
-    min-height: 370px;
-  }
-  .repo-window {
-    min-height: 370px;
   }
   .repo-toolbar {
     flex-wrap: wrap;

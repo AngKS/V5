@@ -1,14 +1,74 @@
 "use client";
 import { Icon } from "@/components/icon";
-import { LEGACY_RESUME } from "@/lib/files";
+import { profile } from "@/content/profile";
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 export function Header() {
   const [open, setOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [compact, setCompact] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
   const reduced = useReducedMotion();
   const menuRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const concealed = hidden && !open && !keyboardFocus;
+
+  useEffect(() => {
+    setHidden(false);
+    // Clamp Safari's elastic overscroll so an edge bounce cannot reverse the
+    // intended direction. Accumulate small deltas without reacting to jitter.
+    const position = () =>
+      Math.max(
+        0,
+        Math.min(
+          window.scrollY,
+          document.documentElement.scrollHeight - window.innerHeight,
+        ),
+      );
+    let last = position();
+    let isCompact = last > 96;
+    setCompact(isCompact);
+    let distance = 0;
+    let isHidden = false;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const current = position();
+      const delta = current - last;
+      last = current;
+      const nextCompact = isCompact ? current > 32 : current > 96;
+      if (nextCompact !== isCompact) {
+        isCompact = nextCompact;
+        setCompact(nextCompact);
+      }
+      if (open || keyboardFocus) return;
+      if (Math.sign(delta) !== Math.sign(distance)) distance = 0;
+      distance += delta;
+      const next =
+        current <= 96
+          ? false
+          : distance >= 32
+            ? true
+            : distance <= -10
+              ? false
+              : isHidden;
+      if (current <= 96) distance = 0;
+      if (next !== isHidden) {
+        isHidden = next;
+        distance = 0;
+        setHidden(next);
+      }
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [open, keyboardFocus]);
   useEffect(() => {
     if (!open) return;
     const dismissOutside = (event: PointerEvent) => {
@@ -23,7 +83,7 @@ export function Header() {
     const dismissOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
-        toggleRef.current?.focus();
+        toggleRef.current?.focus({ preventScroll: true });
       }
     };
     document.addEventListener("pointerdown", dismissOutside, true);
@@ -40,69 +100,89 @@ export function Header() {
     ["Contact", "contact"],
   ];
   return (
-    <header className="header">
-      <a
-        className="wordmark"
-        data-cyber="ANGKS"
-        href="#home"
-        aria-label="Kah Shin, home"
+    <div className="header-slot">
+      <motion.header
+        className="header"
+        data-hidden={concealed}
+        data-compact={compact}
+        initial={false}
+        animate={{ y: concealed ? "-110%" : "0%" }}
+        transition={
+          reduced
+            ? { duration: 0 }
+            : { type: "spring", stiffness: 320, damping: 26, mass: 0.85 }
+        }
+        onFocusCapture={(event) => {
+          if (event.target.matches(":focus-visible")) setKeyboardFocus(true);
+        }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget))
+            setKeyboardFocus(false);
+        }}
       >
-        ANGKS
-        <span>
-          <Icon name="starburst" />
-        </span>
-      </a>
-      <nav className="desktop-nav" aria-label="Main navigation">
-        {links.map(([label, id]) => (
-          <a key={id} href={`#${id}`} data-cyber={label}>
-            {label}
-          </a>
-        ))}
-      </nav>
-      <a className="header-note" href="#contact">
-        LET’S TALK{" "}
-        <span>
-          <Icon name="arrow-up-right" />
-        </span>
-      </a>
-      <button
-        ref={toggleRef}
-        className="menu-button"
-        aria-expanded={open}
-        aria-controls="mobile-menu"
-        onClick={() => setOpen(!open)}
-      >
-        {open ? "CLOSE" : "MENU"} <Icon name={open ? "minus" : "plus"} />
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            ref={menuRef}
-            id="mobile-menu"
-            className="mobile-nav"
-            aria-label="Mobile navigation"
-            initial={{ opacity: 0, y: reduced ? 0 : -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-          >
-            {links.map(([label, id]) => (
-              <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
-                {label} <Icon name="arrow-up-right" />
-              </a>
-            ))}
-            <a
-              className="mobile-resume-button"
-              href={LEGACY_RESUME}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setOpen(false)}
-              aria-label="My Resume (PDF on Google Drive, opens in a new tab)"
-            >
-              My Resume <Icon name="arrow-up-right" />
+        <a
+          className="wordmark"
+          data-cyber="ANGKS"
+          href="#home"
+          aria-label="Kah Shin, home"
+        >
+          ANGKS
+          <span>
+            <Icon name="starburst" />
+          </span>
+        </a>
+        <nav className="desktop-nav" aria-label="Main navigation">
+          {links.map(([label, id]) => (
+            <a key={id} href={`#${id}`} data-cyber={label}>
+              {label}
             </a>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </header>
+          ))}
+        </nav>
+        <a className="header-note" href="#contact">
+          LET’S TALK{" "}
+          <span>
+            <Icon name="arrow-up-right" />
+          </span>
+        </a>
+        <button
+          ref={toggleRef}
+          className="menu-button"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? "CLOSE" : "MENU"} <Icon name={open ? "minus" : "plus"} />
+        </button>
+        <AnimatePresence>
+          {open && (
+            <motion.nav
+              ref={menuRef}
+              id="mobile-menu"
+              className="mobile-nav"
+              aria-label="Mobile navigation"
+              initial={{ opacity: 0, y: reduced ? 0 : -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+            >
+              {links.map(([label, id]) => (
+                <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
+                  {label} <Icon name="arrow-up-right" />
+                </a>
+              ))}
+              <a
+                className="mobile-resume-button"
+                href={profile.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+                aria-label="My Resume (PDF on Google Drive, opens in a new tab)"
+              >
+                My Resume <Icon name="arrow-up-right" />
+              </a>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </motion.header>
+    </div>
   );
 }

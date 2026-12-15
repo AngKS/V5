@@ -1,0 +1,269 @@
+/* The factory owns its canvas effects; keep the global overlay off its controls. */
+.cyber-breach:has(.engine-page) .cyber-atmosphere {
+  display: none;
+}
+.cyber-breach .engine-floor {
+  background: #080f1b;
+}
+.cyber-breach .engine-stage {
+  background-image:
+    radial-gradient(#69e4ff24 0.8px, transparent 0.8px),
+    radial-gradient(ellipse at 45% 42%, #19364b, #080f1b 75%);
+  background-size:
+    24px 24px,
+    100% 100%;
+}
+.cyber-breach .engine-title h1 {
+  font-size: 24px;
+  letter-spacing: -0.04em;
+}
+.cyber-breach .engine-detail h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.cyber-breach .engine-detail,
+.cyber-breach .engine-view-controls,
+.cyber-breach .ui-dropdown-content,
+.cyber-breach .engine-page .ui-button--outline {
+  background: #101e2d;
+  color: #dceef4;
+  border-color: #69e4ff55;
+  box-shadow: 0 4px 22px #0005;
+}
+.cyber-breach .engine-page .ui-button,
+.cyber-breach .ui-dropdown-item {
+  color: #dceef4;
+}
+.cyber-breach .engine-page .ui-button:hover,
+.cyber-breach .engine-page .ui-button[data-state="open"],
+.cyber-breach .ui-dropdown-item[data-highlighted] {
+  background: #244052;
+}
+.cyber-breach .engine-page .ui-button[aria-pressed="true"],
+.cyber-breach .ui-dropdown-item[data-state="checked"] {
+  color: #8becff;
+  background: #1c384b;
+}
+.cyber-breach .engine-station-number {
+  color: #92abb8;
+}
+.cyber-breach .engine-control-divider,
+.cyber-breach .ui-dropdown-separator {
+  background: #69e4ff33;
+}
+.cyber-breach .engine-detail p {
+  color: #b9ccd8;
+}
+.cyber-breach .engine-detail p:first-of-type {
+  color: #e0f1f7;
+}
+.cyber-breach .engine-marker {
+  background: #102938;
+  color: #9af1ff;
+  border-color: #69e4ffa0;
+  box-shadow: 0 0 12px #69e4ff25;
+}
+.cyber-breach .engine-marker::after {
+  border-color: #69e4ff88;
+}
+.cyber-breach .engine-marker:hover,
+.cyber-breach .engine-marker[aria-pressed="true"] {
+  background: #91edff;
+  color: #08121e;
+  box-shadow: 0 0 18px #69e4ff55;
+}
+.cyber-breach .engine-marker-name {
+  background: #112938;
+  color: #dceef4;
+}
+.cyber-breach .engine-page :is(button, a):focus-visible {
+  outline-color: #ff91d4;
+}
+/* Route typography must stay compact even when global display styles load last. */
+@media (max-width: 899px) {
+  .cyber-breach .engine-title h1 {
+    font-size: 16px;
+  }
+  .cyber-breach .engine-detail h2 {
+    font-size: 25px;
+  }
+  .cyber-breach:has(.engine-page) .cyber-switch {
+    top: auto;
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+}
+
+.cyber-breach .not-detected h1 {
+  font-size: clamp(32px, 7.8vw, 88px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+.cyber-breach .not-detected .detector-field {
+  isolation: isolate;
+  border-color: #69e4ff66;
+  background:
+    linear-gradient(90deg, #69e4ff0b 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(#69e4ff0b 1px, transparent 1px) 0 0 / 28px 28px,
+    radial-gradient(ellipse at 75% 50%, #153647, #0a1421 70%);
+  box-shadow: inset 0 0 45px #0006;
+}
+.cyber-breach .detector-field .lost-digits {
+  right: 26%;
+  color: #142c3c;
+  font-family: var(--font-cyber-display) !important;
+  -webkit-text-stroke: 1px #69e4ffa0;
+  text-shadow:
+    3px 0 #ff70ce33,
+    0 0 24px #69e4ff33;
+}
+.cyber-breach .lost-digits::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #69e4ff;
+  clip-path: inset(42% 0 52%);
+  transform: translateX(4px);
+  pointer-events: none;
+}
+.cyber-breach .detector-field::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 60%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #69e4ff77,
+    transparent 63%,
+    #ff70ce55,
+    transparent
+  );
+}
+.cyber-breach .detector-field .searching-box {
+  left: 66%;
+  top: 18%;
+  width: 23%;
+  height: 65%;
+  z-index: 2;
+  color: #69e4ff;
+  transform: translate(var(--track-x, 0px), var(--track-y, 0px));
+  animation: none;
+}
+.cyber-breach .searching-box i {
+  width: 14px;
+  height: 14px;
+  border-width: 1px;
+}
+.lost-panda {
+  position: absolute;
+  left: 64%;
+  top: 15%;
+  width: 27%;
+  height: 70%;
+  opacity: 0.35;
+  transition: opacity 180ms;
+  transform: translate(var(--track-x, 0px), var(--track-y, 0px));
+}
+.lost-panda .cyber-panda {
+  z-index: 0;
+  inset: 0;
+  opacity: 1;
+  animation: none;
+}
+.lost-panda .cyber-panda * {
+  animation: none;
+}
+.lost-reveal {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #69e4ff55;
+  border-radius: 5px;
+  color: #69e4ff;
+  background: #102332;
+  cursor: pointer;
+}
+.lost-reveal svg {
+  width: 26px;
+  height: 26px;
+}
+.lost-reveal:hover,
+.lost-reveal[aria-pressed="true"] {
+  color: #ff91d4;
+  border-color: currentColor;
+}
+.detector-field[data-found="true"] .lost-panda {
+  opacity: 1;
+}
+.cyber-breach .detector-field[data-found="true"] .searching-box {
+  color: #ff91d4;
+}
+.detector-field .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cyber-breach .detector-field .searching-box {
+    animation: breach-track 2.6s ease-out;
+  }
+  .cyber-breach .lost-panda {
+    animation: breach-signal 2.6s ease-out;
+  }
+}
+@keyframes breach-track {
+  0% {
+    transform: translateX(-160%) scaleX(1.25);
+  }
+  45% {
+    transform: translateX(0);
+  }
+  65% {
+    transform: translateX(-20%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes breach-signal {
+  0%,
+  25% {
+    opacity: 0.1;
+  }
+  45% {
+    opacity: 0.8;
+  }
+  65% {
+    opacity: 0.15;
+  }
+  100% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lost-panda {
+    transition: none;
+  }
+  .cyber-breach .detector-field .searching-box,
+  .cyber-breach .lost-panda {
+    transform: none;
+  }
+}

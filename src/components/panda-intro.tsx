@@ -25,7 +25,13 @@ export function PandaIntro({ children }: { children: ReactNode }) {
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     // Deep links and return visits go straight to the content.
-    if (preference.matches || window.location.hash || document.hidden) return;
+    if (
+      window.location.pathname !== "/" ||
+      preference.matches ||
+      window.location.hash ||
+      document.hidden
+    )
+      return;
     try {
       if (sessionStorage.getItem(SESSION_KEY)) return;
       sessionStorage.setItem(SESSION_KEY, "1");

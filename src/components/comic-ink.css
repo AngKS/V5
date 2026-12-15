@@ -1,0 +1,22 @@
+.comic-ink {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+  isolation: isolate;
+}
+/* Normal headings stay still. Breach mode enables its own glitch layer. */
+.comic-ink__film {
+  display: none;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  color: inherit;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+}
+@media (forced-colors: active) {
+  .comic-ink__film {
+    display: none !important;
+  }
+}

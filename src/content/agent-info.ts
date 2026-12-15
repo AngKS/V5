@@ -1,5 +1,12 @@
-import { education, experience, featuredProjects, linkedinSnapshot, profile } from "./profile";
+import {
+  education,
+  experience,
+  featuredProjects,
+  linkedinSnapshot,
+  profile,
+} from "./profile";
 import { site } from "./site";
+import { resumeDocument } from "./resume";
 
 export const agentResources = {
   profile: {
@@ -34,7 +41,10 @@ export const agentResources = {
     linkedin: profile.linkedin,
     github: profile.github,
     resume: new URL(profile.resume, site.url).href,
-    resumeContents: "not_supplied",
+    resumeContents: {
+      ...resumeDocument,
+      source: new URL(profile.resume, site.url).href,
+    },
     sourceCode: "https://github.com/AngKS/V5",
     source: `${site.url}/#contact`,
   },

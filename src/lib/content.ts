@@ -1,4 +1,6 @@
 import Parser from "rss-parser";
+import { writingSnapshot } from "../content/writing-snapshot";
+import { profile as portfolioProfile } from "../content/profile";
 export type Article = {
   title: string;
   url: string;
@@ -73,12 +75,23 @@ export async function parseWritingFeed(xml: string): Promise<Article[]> {
     })
     .slice(0, 10);
 }
-export async function getWriting(): Promise<{
+export type Writing = {
   url: string | null;
   articles: Article[];
-}> {
-  const configured = process.env.MEDIUM_PROFILE_URL;
-  if (!configured) return { url: null, articles: [] };
+  snapshotAsOf?: string;
+  availability:
+    | "not_configured"
+    | "invalid_configuration"
+    | "available"
+    | "empty"
+    | "unavailable";
+};
+
+export async function fetchWriting(
+  configured = process.env.MEDIUM_PROFILE_URL ?? portfolioProfile.medium,
+): Promise<Writing> {
+  if (!configured)
+    return { url: null, articles: [], availability: "not_configured" };
   let profile: URL;
   try {
     profile = new URL(configured);
@@ -92,7 +105,7 @@ export async function getWriting(): Promise<{
     )
       throw new Error("Invalid Medium URL");
   } catch {
-    return { url: null, articles: [] };
+    return { url: null, articles: [], availability: "invalid_configuration" };
   }
   const url = profile.origin + profile.pathname;
   const feedUrl =
@@ -107,8 +120,51 @@ export async function getWriting(): Promise<{
     });
     if (!response.ok) throw new Error("Feed unavailable");
     const articles = await parseWritingFeed(await response.text());
-    return { url, articles };
+    return {
+      url,
+      articles,
+      availability: articles.length ? "available" : "empty",
+    };
   } catch {
-    return { url, articles: [] };
+    // A transient RSS failure must not erase already-verified published stories.
+    // Never use this owner's snapshot for a different configured profile.
+    if (url.replace(/\/$/, "") === writingSnapshot.profile)
+      return {
+        url,
+        articles: writingSnapshot.articles,
+        availability: "unavailable",
+        snapshotAsOf: writingSnapshot.checkedAt,
+      };
+    return { url, articles: [], availability: "unavailable" };
   }
+}
+
+// One public feed per process: coalesce concurrent readers and avoid reparsing
+// cached RSS for every agent request. Failed feeds retry after only 15 seconds.
+export function createWritingReader(load = fetchWriting, now = Date.now) {
+  let cached:
+    { key: string; expires: number; value: Promise<Writing> } | undefined;
+  return (profile: string) => {
+    if (cached?.key === profile && cached.expires > now()) return cached.value;
+    const entry = { key: profile, expires: Infinity, value: load(profile) };
+    cached = entry;
+    entry.value.then(
+      (result) => {
+        entry.expires =
+          now() +
+          (result.availability === "available" ||
+          result.availability === "empty"
+            ? 60_000
+            : 15_000);
+      },
+      () => {
+        if (cached === entry) cached = undefined;
+      },
+    );
+    return entry.value;
+  };
+}
+const readWriting = createWritingReader();
+export function getWriting() {
+  return readWriting(process.env.MEDIUM_PROFILE_URL ?? portfolioProfile.medium);
 }
