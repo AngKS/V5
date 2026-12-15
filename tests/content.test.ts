@@ -33,6 +33,21 @@ test("Medium previews extract covers and readable, bounded excerpts from RSS", a
   assert.ok(!articles[1].excerpt.includes("<p>"));
 });
 
+test("known Medium stories use the edited excerpt with or without feed tracking", async () => {
+  const url =
+    "https://medium.com/@bleb/rebuilding-my-personal-potfolio-site-20072b60bcc3";
+  for (const suffix of ["", "?source=rss"]) {
+    const [article] = await parseWritingFeed(
+      `<rss version="2.0"><channel><title>Writing</title><item><title>Portfolio</title><link>${url}${suffix}</link><description>Kah Shin Ang - AI, Computer Vision &amp; Infrastructure</description></item></channel></rss>`,
+    );
+    assert.equal(article.url, url + suffix);
+    assert.match(
+      article.excerpt,
+      /^My portfolio had stopped keeping up with me\./,
+    );
+  }
+});
+
 test("writing readers coalesce concurrent calls and retry failed feeds promptly", async () => {
   let time = 0,
     calls = 0;

@@ -32,6 +32,18 @@ function coverFromHtml(html: string): string | null {
   return null;
 }
 
+function storyLocation(url: string): string {
+  const { origin, pathname } = new URL(url);
+  return origin + pathname;
+}
+
+const editorialExcerpts = new Map(
+  writingSnapshot.articles.map(({ url, excerpt }) => [
+    storyLocation(url),
+    excerpt,
+  ]),
+);
+
 export async function parseWritingFeed(xml: string): Promise<Article[]> {
   const feed = await new Parser().parseString(xml);
   const seen = new Set<string>();
@@ -68,7 +80,7 @@ export async function parseWritingFeed(xml: string): Promise<Article[]> {
                   timeZone: "UTC",
                 })
               : "On Medium",
-          excerpt,
+          excerpt: editorialExcerpts.get(storyLocation(url)) ?? excerpt,
           cover: coverFromHtml(html),
         },
       ];

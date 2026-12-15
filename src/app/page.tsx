@@ -12,7 +12,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { TerminalHatch } from "@/components/terminal-hatch";
 import { Header } from "@/components/header";
 import { ProjectsCarousel } from "@/components/projects-carousel";
-import { WritingCarousel } from "@/components/writing-carousel";
+import { WritingList } from "@/components/writing-list";
 import { profile, selectedWork } from "@/content/profile";
 import { getWriting } from "@/lib/content";
 import { getRankedProjects, paginateProjects } from "@/lib/projects";
@@ -161,10 +161,10 @@ export default function Home() {
         >
           <div className="writing-grid">
             <h2 id="writing-title" className="comic-heading">
-              <ComicInk>THINKING</ComicInk>
-              <br />
-              <ComicInk>OUT LOUD</ComicInk>
-              <span className="comic-exclamation">!</span>
+              <ComicInk>Writing</ComicInk>
+              <span className="glitch-dot" aria-hidden="true">
+                .
+              </span>
             </h2>
           </div>
           <Suspense>
@@ -196,7 +196,7 @@ async function ProjectsFeed() {
 async function WritingFeed() {
   const { articles, url } = await getWriting();
 
-  if (articles.length > 0) return <WritingCarousel articles={articles} />;
+  if (articles.length > 0) return <WritingList articles={articles} />;
   if (!url) return null;
 
   return (
