@@ -2,6 +2,7 @@ import { ComicInk } from "@/components/comic-ink";
 import { CareerOverview } from "@/components/career-overview";
 import { PortfolioWebMCP } from "@/components/portfolio-webmcp";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { PagePeel } from "@/components/page-peel";
 import { InterestsMarquee } from "@/components/interests-marquee";
@@ -18,20 +19,7 @@ import { getRankedProjects, paginateProjects } from "@/lib/projects";
 export const revalidate = 3600;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
-export default async function Home() {
-  const [writing, initialProjects] = await Promise.all([
-    getWriting(),
-    getRankedProjects()
-      .then((projects) => paginateProjects(projects, 0, 3))
-      .catch((error: unknown) => {
-        unstable_rethrow(error);
-        console.warn(
-          "Initial projects unavailable:",
-          error instanceof Error ? error.message : "Unknown error",
-        );
-        return null;
-      }),
-  ]);
+export default function Home() {
   return (
     <>
       <PortfolioWebMCP />
@@ -144,7 +132,9 @@ export default async function Home() {
                 <span className="glitch-dot">.</span>
               </h2>
             </div>
-            <ProjectsCarousel initialData={initialProjects} />
+            <Suspense>
+              <ProjectsFeed />
+            </Suspense>
             <a
               className="text-link"
               href={profile.github}
@@ -167,40 +157,42 @@ export default async function Home() {
               <ComicInk>OUT LOUD</ComicInk>
               <span className="comic-exclamation">!</span>
             </h2>
-            {writing.articles.length === 0 && (
-              <div className="coming-soon">
-                <p className="editorial">
-                  A place for the questions,
-                  <br />
-                  the experiments, and the
-                  <br />
-                  <em>“oh, that’s interesting”s.</em>
-                </p>
-                <p>
-                  {writing.url
-                    ? "Read my latest stories on Medium."
-                    : "My writing corner is coming soon. Good things take a little tinkering."}
-                </p>
-                {writing.url && (
-                  <a
-                    className="text-link"
-                    href={writing.url}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    READ ON MEDIUM <Icon name="arrow-up-right" />
-                  </a>
-                )}
-              </div>
-            )}
           </div>
-          {writing.articles.length > 0 && (
-            <WritingCarousel articles={writing.articles} />
-          )}
+          <Suspense>
+            <WritingFeed />
+          </Suspense>
         </section>
         <SiteFooter />
       </main>
       <TerminalHatch />
     </>
+  );
+}
+
+async function ProjectsFeed() {
+  const initialData = await getRankedProjects()
+    .then((projects) => paginateProjects(projects, 0, 3))
+    .catch((error: unknown) => {
+      unstable_rethrow(error);
+      console.warn(
+        "Initial projects unavailable:",
+        error instanceof Error ? error.message : "Unknown error",
+      );
+      return null;
+    });
+
+  return <ProjectsCarousel initialData={initialData} />;
+}
+
+async function WritingFeed() {
+  const { articles, url } = await getWriting();
+
+  if (articles.length > 0) return <WritingCarousel articles={articles} />;
+  if (!url) return null;
+
+  return (
+    <a className="text-link" href={url} target="_blank" rel="noreferrer">
+      READ ON MEDIUM <Icon name="arrow-up-right" />
+    </a>
   );
 }
