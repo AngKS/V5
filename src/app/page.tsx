@@ -134,31 +134,19 @@ export default function Home() {
                 </h2>
               </div>
               <div>
-                <p className="editorial">
-                  Part AI enthusiast.
-                  <br />
-                  Part infrastructure nerd.
-                  <br />
-                  <em>Always asking why.</em>
+                <p className="body-copy">
+                  I’m interested in how computer vision models reach a
+                  prediction and how to make that reasoning easier to
+                  understand. On the infrastructure side, I’ve led an AWS
+                  migration for logistics workflows and now design client
+                  onboarding and document workflows at GroundCrew.io.
                 </p>
                 <p className="body-copy">
-                  My background in AI has led me deep into computer vision and
-                  explainable AI. I’m interested in what a model sees, how it
-                  arrives at a prediction, and how we can make that behaviour
-                  easier to understand.
+                  At SUTD, I study Computer Science and Design (expected 2029)
+                  and lead the AI Interest Group.
                 </p>
-                <p className="body-copy">
-                  Alongside that is a longstanding passion for infrastructure
-                  engineering: the systems, services, and thoughtful details
-                  that help an idea work in the real world.
-                </p>
-                <a
-                  className="text-link"
-                  href={profile.resume}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  THE FULL STORY / RESUME <Icon name="arrow-up-right" />
+                <a className="text-link" href={profile.resume}>
+                  Résumé (PDF) <Icon name="arrow-up-right" />
                 </a>
               </div>
             </div>

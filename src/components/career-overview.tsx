@@ -6,22 +6,22 @@ import "./career-overview.css";
 const chapters = [
   {
     company: "GroundCrew.io",
-    focus: "Solutions architecture",
+    focus: "Solutions Architect · AI-assisted onboarding and compliance",
     period: "2026 — now",
   },
   {
     company: "Apple",
-    focus: "Helping people do more with technology",
+    focus: "Seasonal Specialist · Customer advising",
     period: "2025 — now",
   },
   {
     company: "Singapore Army",
-    focus: "From cloud development to technical leadership",
+    focus: "Technical Lead · AWS and workflow digitisation",
     period: "2023 — 2025",
   },
   {
     company: "FWD Insurance",
-    focus: "AI research & full-stack engineering",
+    focus: "Full Stack Engineer · AI and commerce",
     period: "2022 — 2023",
   },
 ];
@@ -52,7 +52,6 @@ export function CareerOverview() {
                   <span />
                   <span />
                 </span>
-                <span className="sr-only"> — view roles and dates</span>
               </summary>
               <div className="career-roles">
                 {roles.map((role) => (

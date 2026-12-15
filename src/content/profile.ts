@@ -34,11 +34,11 @@ export const education = [
   {
     institution: "Singapore University of Technology and Design (SUTD)",
     qualification: "Bachelor of Engineering, Computer Science and Design",
-    dates: "Jan 2025 – May 2029",
+    dates: "2025 – Present (expected May 2029)",
     status: "in_progress",
     expectedCompletion: "2029-05",
     activities: ["President, SUTD AI Interest Group"],
-    description: "Spring Early Matriculation 2025. May 2029 is the listed future completion date, not an awarded qualification.",
+    description: "The LinkedIn snapshot records early matriculation in January 2025. The résumé lists September 2025 as the degree start.",
   },
   {
     institution: "Singapore Polytechnic",
