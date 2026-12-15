@@ -4,7 +4,6 @@ import { CareerOverview } from "@/components/career-overview";
 import { PortfolioWebMCP } from "@/components/portfolio-webmcp";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { unstable_rethrow } from "next/navigation";
 import { PagePeel } from "@/components/page-peel";
 import { InterestsMarquee } from "@/components/interests-marquee";
 import { Icon } from "@/components/icon";
@@ -14,9 +13,8 @@ import { TerminalHatch } from "@/components/terminal-hatch";
 import { Header } from "@/components/header";
 import { ProjectsCarousel } from "@/components/projects-carousel";
 import { WritingList } from "@/components/writing-list";
-import { profile, selectedWork } from "@/content/profile";
+import { profile } from "@/content/profile";
 import { getWriting } from "@/lib/content";
-import { getRankedProjects, paginateProjects } from "@/lib/projects";
 export const revalidate = 3600;
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 
@@ -42,9 +40,12 @@ export default function Home() {
                 className="comic-heading"
                 data-portfolio-view="hero"
               >
-                <ComicInk>KAH SHIN ANG</ComicInk>
-                <span className="glitch-dot" aria-hidden="true">
-                  .
+                <ComicInk>KAH SHIN</ComicInk>{" "}
+                <span className="intro-name-ending">
+                  <ComicInk>ANG</ComicInk>
+                  <span className="glitch-dot" aria-hidden="true">
+                    .
+                  </span>
                 </span>
               </h1>
               <p className="intro-statement">
@@ -118,57 +119,18 @@ export default function Home() {
                 </span>
               </h2>
             </div>
-            <div className="project-grid">
-              {selectedWork.map(
-                ({ id, name, description, contribution, outcome, link }) => (
-                  <article className="project project-body" key={name}>
-                    <h3
-                      data-portfolio-view={id}
-                      data-portfolio-view-kind="project"
-                    >
-                      {name}
-                    </h3>
-                    <p>{description}</p>
-                    <p>{contribution}</p>
-                    <div className="project-footer">
-                      <p>{outcome}</p>
-                      {link && (
-                        <a
-                          href={link.href}
-                          {...analyticsAttributes(
-                            "outbound_clicked",
-                            id,
-                            "selected_work",
-                          )}
-                        >
-                          {link.label}
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                ),
+            <ProjectsCarousel />
+            <a
+              className="text-link project-github-link"
+              href={`${profile.github}?tab=repositories`}
+              {...analyticsAttributes(
+                "outbound_clicked",
+                "github",
+                "portfolio",
               )}
-            </div>
-            <details
-              className="project-archive"
-              data-portfolio-disclosure="github_archive"
             >
-              <summary>GitHub archive</summary>
-              <Suspense>
-                <ProjectsFeed />
-              </Suspense>
-              <a
-                className="text-link"
-                href={`${profile.github}?tab=repositories`}
-                {...analyticsAttributes(
-                  "outbound_clicked",
-                  "github",
-                  "archive",
-                )}
-              >
-                View all repositories on GitHub <Icon name="arrow-up-right" />
-              </a>
-            </details>
+              View all repositories on GitHub <Icon name="arrow-up-right" />
+            </a>
           </div>
         </section>
         <section id="about" className="about section">
@@ -209,45 +171,32 @@ export default function Home() {
         </section>
         <section
           id="writing"
-          className="writing wrap section"
+          className="writing section"
           aria-labelledby="writing-title"
         >
-          <div className="writing-grid">
-            <h2
-              id="writing-title"
-              className="comic-heading"
-              data-portfolio-view="writing"
-            >
-              <ComicInk>Writing</ComicInk>
-              <span className="glitch-dot" aria-hidden="true">
-                .
-              </span>
-            </h2>
+          <div className="wrap">
+            <div className="writing-grid">
+              <h2
+                id="writing-title"
+                className="comic-heading"
+                data-portfolio-view="writing"
+              >
+                <ComicInk>Writing</ComicInk>
+                <span className="glitch-dot" aria-hidden="true">
+                  .
+                </span>
+              </h2>
+            </div>
+            <Suspense>
+              <WritingFeed />
+            </Suspense>
           </div>
-          <Suspense>
-            <WritingFeed />
-          </Suspense>
         </section>
       </main>
       <SiteFooter />
       <TerminalHatch />
     </>
   );
-}
-
-async function ProjectsFeed() {
-  const initialData = await getRankedProjects()
-    .then((projects) => paginateProjects(projects, 0, 3))
-    .catch((error: unknown) => {
-      unstable_rethrow(error);
-      console.warn(
-        "Initial projects unavailable:",
-        error instanceof Error ? error.message : "Unknown error",
-      );
-      return null;
-    });
-
-  return <ProjectsCarousel initialData={initialData} />;
 }
 
 async function WritingFeed() {

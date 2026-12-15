@@ -12,6 +12,7 @@ import {
   useInView,
   useReducedMotion,
 } from "motion/react";
+import { selectedWork } from "@/content/profile";
 import { formatProjectDate } from "@/lib/project-date";
 import type { ProjectPage } from "@/lib/projects";
 import {
@@ -19,11 +20,7 @@ import {
   type ProjectPageSize,
 } from "@/lib/project-buffer";
 
-export function ProjectsCarousel({
-  initialData,
-}: {
-  initialData: ProjectPage | null;
-}) {
+export function ProjectsCarousel() {
   const region = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const viewportId = useId();
@@ -33,13 +30,29 @@ export function ProjectsCarousel({
   const reduced = useReducedMotion();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState<ProjectPageSize>(3);
-  const [data, setData] = useState<ProjectPage | null>(initialData);
-  const [loading, setLoading] = useState(!initialData);
+  const [data, setData] = useState<ProjectPage | null>(null);
+  const [archiveTotal, setArchiveTotal] = useState<number | null>(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [retry, setRetry] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [buffer] = useState(() => createProjectBuffer(initialData));
+  const [buffer] = useState(() => createProjectBuffer(null));
   const touch = useRef<{ x: number; y: number } | null>(null);
+  const featuredPages = Math.ceil(selectedWork.length / pageSize);
+  const archivePage = page - featuredPages;
+  const showingFeatured = archivePage < 0;
+  const totalPages =
+    archiveTotal === null
+      ? null
+      : featuredPages + Math.ceil(archiveTotal / pageSize);
+  const nextAvailable =
+    totalPages === null ? page < featuredPages : page < totalPages - 1;
+  const busy =
+    !showingFeatured && (loading || (!error && data?.page !== archivePage));
+  const featured = showingFeatured
+    ? selectedWork.slice(page * pageSize, (page + 1) * pageSize)
+    : [];
+
   useEffect(() => () => buffer.cancel(), [buffer]);
   useEffect(() => {
     const media = matchMedia("(max-width: 700px)");
@@ -53,24 +66,29 @@ export function ProjectsCarousel({
     return () => media.removeEventListener("change", resize);
   }, []);
   useEffect(() => {
-    const cached = buffer.read(page, pageSize);
     setError("");
-    if (cached) {
-      setData(cached);
+    if (showingFeatured) {
       setLoading(false);
-      if (visible) void buffer.prefetch(page, pageSize);
       return;
     }
-    if (!visible) return;
+    const cached = buffer.read(archivePage, pageSize);
+    if (cached) {
+      setData(cached);
+      setArchiveTotal(cached.total);
+      setLoading(false);
+      void buffer.prefetch(archivePage, pageSize);
+      return;
+    }
     let active = true;
     setLoading(true);
     buffer
-      .load(page, pageSize)
+      .load(archivePage, pageSize)
       .then((result) => {
         if (active) {
           setData(result);
+          setArchiveTotal(result.total);
           setLoading(false);
-          void buffer.prefetch(page, pageSize);
+          void buffer.prefetch(archivePage, pageSize);
         }
       })
       .catch(() => {
@@ -84,28 +102,54 @@ export function ProjectsCarousel({
     return () => {
       active = false;
     };
-  }, [buffer, visible, page, pageSize, retry]);
-  const totalPages = data ? Math.ceil(data.total / pageSize) : 0;
+  }, [archivePage, buffer, pageSize, retry, showingFeatured]);
+
+  useEffect(() => {
+    if (!visible) return;
+    let active = true;
+    // Warm the first GitHub batch without depending on it to render featured work.
+    void buffer
+      .load(0, 3)
+      .then((result) => {
+        if (active) setArchiveTotal(result.total);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [buffer, visible]);
+
+  useEffect(() => {
+    if (totalPages !== null && page >= totalPages) {
+      navigating.current = false;
+      setPage(totalPages - 1);
+    }
+  }, [page, totalPages]);
+
+  useEffect(() => {
+    if (!busy) navigating.current = false;
+  }, [busy, page]);
+
   const go = useCallback(
     (next: number, input: "keyboard" | "wheel" | "swipe" | "button") => {
       if (
-        loading ||
+        busy ||
         navigating.current ||
         next < 0 ||
-        next >= totalPages ||
+        (next > page && !nextAvailable) ||
         next === page
       )
         return;
       navigating.current = true;
       trackPortfolioEvent(
-        "archive_page_requested",
+        next >= featuredPages ? "archive_page_requested" : "interface_action",
         next > page ? "next" : "previous",
         input,
       );
       setDirection(next > page ? 1 : -1);
       setPage(next);
     },
-    [loading, totalPages, page],
+    [busy, featuredPages, nextAvailable, page],
   );
   useEffect(() => {
     const element = viewport.current;
@@ -129,7 +173,12 @@ export function ProjectsCarousel({
         event.preventDefault();
         return;
       }
-      if (next < 0 || next >= totalPages || loading || navigating.current)
+      if (
+        next < 0 ||
+        (next > page && !nextAvailable) ||
+        busy ||
+        navigating.current
+      )
         return;
       event.preventDefault();
       const scale =
@@ -146,7 +195,7 @@ export function ProjectsCarousel({
     };
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => element.removeEventListener("wheel", onWheel);
-  }, [go, loading, page, totalPages]);
+  }, [go, busy, page, nextAvailable]);
   const slide = {
     enter: (direction: number) => ({
       opacity: reduced ? 1 : 0,
@@ -164,7 +213,7 @@ export function ProjectsCarousel({
       className="repo-carousel"
       role="region"
       aria-roledescription="carousel"
-      aria-label="GitHub projects"
+      aria-label="Portfolio projects"
       tabIndex={0}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;
@@ -179,27 +228,15 @@ export function ProjectsCarousel({
       }}
     >
       <noscript>
-        <p>
-          Browse all projects on{" "}
-          <a href="https://github.com/AngKS?tab=repositories">GitHub</a>.
-        </p>
+        <span className="repo-static" hidden />
       </noscript>
-      <div className="repo-toolbar">
-        <span className="repo-label">
-          {data ? `${data.total} public projects` : "From GitHub"}
-        </span>
-      </div>
       <div
         ref={viewport}
         id={viewportId}
         className="repo-window"
-        data-peek-previous={!error && !!data?.items.length && data.page > 0}
-        data-peek-next={
-          !error &&
-          !!data?.items.length &&
-          (data.page + 1) * data.pageSize < data.total
-        }
-        aria-busy={loading}
+        data-peek-previous={!error && page > 0}
+        data-peek-next={!error && nextAvailable}
+        aria-busy={busy}
         onTouchStart={(event) => {
           if (event.touches.length !== 1) {
             touch.current = null;
@@ -222,7 +259,7 @@ export function ProjectsCarousel({
             go(page + (dx < 0 ? 1 : -1), "swipe");
         }}
       >
-        {error ? (
+        {!showingFeatured && error ? (
           <div className="repo-message" role="alert">
             <p>{error}</p>
             <button
@@ -232,95 +269,125 @@ export function ProjectsCarousel({
               Try again
             </button>
           </div>
-        ) : loading && !data ? (
+        ) : busy ? (
           <div role="status">
-            {visible ? (
-              <PanelLoader />
-            ) : (
-              <div className="repo-message">Loading projects…</div>
-            )}
+            <PanelLoader />
           </div>
-        ) : data?.total === 0 ? (
-          <div className="repo-message">No public projects to show yet.</div>
         ) : (
           <AnimatePresence mode="wait" initial={false} custom={direction}>
             <motion.div
-              key={`${data?.pageSize}:${data?.page}`}
+              key={`${pageSize}:${page}`}
               className="repo-cards"
               custom={direction}
               variants={slide}
               initial="enter"
               animate="visible"
               exit="exit"
-              onAnimationComplete={(definition) => {
-                if (definition === "visible") navigating.current = false;
-              }}
               transition={{ duration: reduced ? 0 : 0.22, ease: "easeOut" }}
             >
-              {data?.items.map((project, index) => (
-                <article className="repo-card" key={project.repo}>
-                  <div className="repo-card-top">
-                    <span className="repo-rank">
-                      {String(data.page * data.pageSize + index + 1).padStart(
-                        2,
-                        "0",
-                      )}
-                    </span>
-                    <span className="repo-stars">
-                      {project.stars.toLocaleString("en-US")} stars
-                    </span>
-                  </div>
-                  <div className="repo-details">
-                    <div
-                      className="repo-copy"
-                      role="region"
-                      aria-label={`About ${project.repo}`}
-                      tabIndex={0}
-                    >
-                      <h3>
+              {featured.map(
+                ({ id, name, description, contribution, outcome, link }) => (
+                  <article className="repo-card repo-card-featured" key={id}>
+                    <div className="repo-details">
+                      <div
+                        className="repo-copy"
+                        tabIndex={0}
+                        role="region"
+                        aria-label={`About ${name}`}
+                      >
+                        <h3
+                          data-portfolio-view={id}
+                          data-portfolio-view-kind="project"
+                        >
+                          {name}
+                        </h3>
+                        <p>{description}</p>
+                        <p>{contribution}</p>
+                      </div>
+                      <div className="repo-card-bottom">
+                        <p>{outcome}</p>
+                        {link && (
+                          <a
+                            href={link.href}
+                            {...analyticsAttributes(
+                              "outbound_clicked",
+                              id,
+                              "selected_work",
+                            )}
+                          >
+                            {link.label}
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                ),
+              )}
+              {!showingFeatured &&
+                data?.items.map((project, index) => (
+                  <article className="repo-card" key={project.repo}>
+                    <div className="repo-card-top">
+                      <span className="repo-rank">
+                        {String(data.page * data.pageSize + index + 1).padStart(
+                          2,
+                          "0",
+                        )}
+                      </span>
+                      <span className="repo-stars">
+                        {project.stars.toLocaleString("en-US")} stars
+                      </span>
+                    </div>
+                    <div className="repo-details">
+                      <div
+                        className="repo-copy"
+                        role="region"
+                        aria-label={`About ${project.repo}`}
+                        tabIndex={0}
+                      >
+                        <h3>
+                          <a
+                            href={project.url}
+                            {...analyticsAttributes(
+                              "outbound_clicked",
+                              project.repo.toLowerCase(),
+                              "archive_title",
+                            )}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {project.repo
+                              .replaceAll("_", " ")
+                              .replaceAll("-", " ")}
+                          </a>
+                        </h3>
+                        <p>{project.description}</p>
+                      </div>
+                      <div className="repo-card-bottom">
+                        <span className="repo-label">
+                          {project.language || "Open source"}
+                        </span>
+                        <span>
+                          {project.activity
+                            ? `${project.activitySource === "commit" ? "Committed" : "Pushed"} ${formatProjectDate(project.activity)}`
+                            : "Date unavailable"}
+                        </span>
                         <a
                           href={project.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`View ${project.repo} on GitHub`}
                           {...analyticsAttributes(
                             "outbound_clicked",
                             project.repo.toLowerCase(),
-                            "archive_title",
+                            "archive_link",
                           )}
-                          target="_blank"
-                          rel="noreferrer"
                         >
-                          {project.repo
-                            .replaceAll("_", " ")
-                            .replaceAll("-", " ")}
+                          View repository
                         </a>
-                      </h3>
-                      <p>{project.description}</p>
+                      </div>
                     </div>
-                    <div className="repo-card-bottom">
-                      <span className="repo-label">
-                        {project.language || "Open source"}
-                      </span>
-                      <span>
-                        {project.activity
-                          ? `${project.activitySource === "commit" ? "Committed" : "Pushed"} ${formatProjectDate(project.activity)}`
-                          : "Date unavailable"}
-                      </span>
-                      <a
-                        href={project.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label={`View ${project.repo} on GitHub`}
-                        {...analyticsAttributes(
-                          "outbound_clicked",
-                          project.repo.toLowerCase(),
-                          "archive_link",
-                        )}
-                      >
-                        View repository
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              ))}
+                  </article>
+                ))}
             </motion.div>
           </AnimatePresence>
         )}
@@ -329,7 +396,7 @@ export function ProjectsCarousel({
         <button
           onClick={() => go(page - 1, "button")}
           type="button"
-          aria-disabled={loading || page === 0}
+          aria-disabled={busy || page === 0}
           aria-controls={viewportId}
           aria-label="Previous projects"
         >
@@ -337,32 +404,26 @@ export function ProjectsCarousel({
         </button>
         <div className="repo-page-status">
           <div role="status" aria-live="polite">
-            {loading ? (
-              data ? (
-                <PanelLoader compact />
-              ) : (
-                "Loading projects…"
-              )
-            ) : error ? (
-              "Unable to load page"
-            ) : totalPages ? (
-              `Page ${page + 1} of ${totalPages}`
-            ) : (
-              "No projects"
-            )}
+            {busy
+              ? "Loading projects…"
+              : !showingFeatured && error
+                ? "Unable to load page"
+                : totalPages === null
+                  ? `Page ${page + 1}`
+                  : `Page ${page + 1} of ${totalPages}`}
           </div>
         </div>
         <button
           onClick={() => go(page + 1, "button")}
           type="button"
-          aria-disabled={loading || !totalPages || page >= totalPages - 1}
+          aria-disabled={busy || !nextAvailable}
           aria-controls={viewportId}
           aria-label="Next projects"
         >
           <span>Next</span>
         </button>
       </div>
-      {data?.approximate && (
+      {!showingFeatured && data?.approximate && (
         <p className="repo-note">
           Some commit dates are unavailable; latest push dates are used for
           those repositories.

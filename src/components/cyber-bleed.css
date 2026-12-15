@@ -766,11 +766,12 @@ html.cyber-breach {
   opacity: 0;
 }
 .cyber-portrait[data-ready="true"] {
+  z-index: 1;
   opacity: 1;
 }
 .portrait-stage:has(.cyber-portrait[data-ready="true"])
   > .intro-portrait:not(.cyber-portrait) {
-  display: none;
+  visibility: hidden;
 }
 
 /* VR-panda stencil: real SVG paint, confined to the hero's text column. */
@@ -935,6 +936,7 @@ html.cyber-breach {
 
 /* Split colour channels follow the portrait's organic frame, not the photo. */
 .cyber-breach .portrait-stage {
+  isolation: isolate;
   --frame-cyan: #67efff;
   --frame-magenta: #ff72e7;
   box-shadow:

@@ -118,8 +118,7 @@ button:focus-visible {
 .eyebrow,
 .section-label,
 .text-link,
-.art-caption,
-.project-footer {
+.art-caption {
   font-size: 11px;
   letter-spacing: 1.2px;
   font-weight: 500;
@@ -357,92 +356,16 @@ h2 {
   -webkit-text-stroke: 1px var(--paper);
   color: transparent;
 }
-.project-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  margin-bottom: 35px;
+.project-github-link:focus-visible {
+  outline-color: currentColor;
 }
-.project {
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--paper);
-  display: flex;
-  flex-direction: column;
+.writing {
+  background: #e8edf2;
+  border-top: 1px solid var(--ink);
 }
-.project-art {
-  position: relative;
-  background: #e4e5dc;
-  border-bottom: 2px solid;
-  display: block;
-  overflow: hidden;
-}
-.project-art svg {
-  width: 100%;
-  display: block;
-}
-.project-number {
-  position: absolute;
-  top: 12px;
-  left: 14px;
-  font:
-    700 26px var(--font-display),
-    sans-serif;
-}
-.project-arrow {
-  position: absolute;
-  bottom: 10px;
-  right: 14px;
-  font-size: 30px;
-}
-.project-body {
-  padding: 24px 20px;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-.project h3 {
-  font-size: clamp(32px, 3.5vw, 46px);
-  line-height: 1.05;
-  margin: 0 0 16px;
-  text-wrap: balance;
-}
-.project-body p {
-  font-size: 1rem;
-  line-height: 1.6;
-  margin: 0 0 16px;
-}
-.project-footer {
-  margin-top: auto;
-  border-top: 1px solid currentColor;
-  padding-top: 14px;
-}
-.project-footer p {
-  margin-bottom: 0;
-  font-weight: 500;
-}
-.project-footer a {
-  display: inline-block;
-  margin-top: 12px;
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.project-archive {
-  border-top: 1px solid currentColor;
-}
-.project-archive > summary {
-  padding-block: 14px;
-  cursor: pointer;
-  font-size: 1rem;
-}
-.project-archive > :is(summary, .text-link):focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 4px;
-}
-.project-archive > .text-link {
-  margin-top: 20px;
+.cyber-breach .writing {
+  background: #101a2a;
+  border-top-color: #496585;
 }
 .writing-grid {
   display: grid;
@@ -549,15 +472,6 @@ h2 {
   }
   h1 {
     font-size: 9vw;
-  }
-  .project-grid {
-    gap: 14px;
-  }
-  .project h3 {
-    font-size: 29px;
-  }
-  .project-body {
-    padding: 20px 14px;
   }
   .editorial {
     font-size: 29px;
@@ -710,19 +624,6 @@ h2 {
     margin-top: 24px;
     font-size: 18px;
   }
-  .project-grid {
-    grid-template-columns: 1fr;
-    gap: 26px;
-  }
-  .project-art svg {
-    max-height: 250px;
-  }
-  .project-body {
-    padding: 24px;
-  }
-  .project h3 {
-    font-size: 36px;
-  }
   .contact h2 {
     font-size: 14vw;
   }
@@ -849,14 +750,25 @@ h2 {
 }
 .intro-copy {
   grid-area: copy;
+  container-type: inline-size;
 }
 .intro-copy h1 {
-  font-size: clamp(56px, 7.5vw, 126px);
+  font-size: clamp(2.625rem, 17cqi, 7.875rem);
   line-height: 0.9;
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.intro-copy h1 > .glitch-dot {
+#main:focus {
+  outline: none;
+}
+#main:focus-visible #hero-title {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+.intro-name-ending {
+  white-space: nowrap;
+}
+.intro-name-ending .glitch-dot {
   color: var(--accent);
 }
 .intro-statement {
@@ -865,6 +777,7 @@ h2 {
     serif;
   letter-spacing: -0.6px;
   margin-top: 28px;
+  text-wrap: balance;
 }
 .intro-description {
   max-width: 38ch;
@@ -991,9 +904,6 @@ h2 {
       "portrait";
     gap: 26px;
     margin-top: 16px;
-  }
-  .intro-copy h1 {
-    font-size: clamp(48px, 13vw, 88px);
   }
   .intro-statement {
     font-size: 25px;

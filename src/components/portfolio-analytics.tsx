@@ -17,9 +17,8 @@ const visibilityTime = 800;
 
 function observeViews() {
   if (!("IntersectionObserver" in window)) return;
-  const remaining = new Set(
-    document.querySelectorAll<HTMLElement>("[data-portfolio-view]"),
-  );
+  const remaining = new Set<HTMLElement>();
+  const seen = new Set<string>();
   const timers = new Map<Element, number>();
   const cancel = (element: Element) => {
     clearTimeout(timers.get(element));
@@ -65,6 +64,31 @@ function observeViews() {
     if (!document.hidden)
       remaining.forEach((element) => observer.observe(element));
   };
+  const addTargets = (root: Document | Element) => {
+    for (const element of root.querySelectorAll<HTMLElement>(
+      "[data-portfolio-view]",
+    )) {
+      const id = element.dataset.portfolioView;
+      if (!id || seen.has(id) || remaining.has(element)) continue;
+      remaining.add(element);
+      if (!document.hidden) observer.observe(element);
+    }
+  };
+  addTargets(document);
+  const carousel = document.querySelector(".repo-window");
+  const carouselObserver =
+    carousel &&
+    new MutationObserver(() => {
+      for (const element of remaining) {
+        if (element.isConnected) continue;
+        observer.unobserve(element);
+        cancel(element);
+        remaining.delete(element);
+      }
+      addTargets(carousel);
+    });
+  if (carousel && carouselObserver)
+    carouselObserver.observe(carousel, { childList: true, subtree: true });
   const intro = document.querySelector(".intro-content");
   const introObserver = intro && new MutationObserver(observeRemaining);
   if (intro && introObserver)
@@ -77,6 +101,7 @@ function observeViews() {
   return () => {
     observer.disconnect();
     introObserver?.disconnect();
+    carouselObserver?.disconnect();
     for (const element of timers.keys()) cancel(element);
     document.removeEventListener("visibilitychange", observeRemaining);
   };

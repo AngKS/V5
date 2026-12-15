@@ -8,6 +8,7 @@ import "./panda-mobile.css";
 import "./breach-routes.css";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { CyberPanda } from "./cyber-panda";
 import { SectionRain } from "./section-rain";
 
@@ -27,6 +28,7 @@ export default function CyberBleed({
   active: boolean;
   onRestore: () => void;
 }) {
+  const pathname = usePathname();
   const [portrait, setPortrait] = useState<HTMLElement | null>(null);
   const [aboutTitle, setAboutTitle] = useState<HTMLElement | null>(null);
   const [heroCopy, setHeroCopy] = useState<HTMLElement | null>(null);
@@ -38,6 +40,7 @@ export default function CyberBleed({
     serverMotion,
   );
   useEffect(() => {
+    setPortraitReady(false);
     setPortrait(document.querySelector<HTMLElement>(".portrait-stage"));
     setHeroCopy(document.querySelector<HTMLElement>(".intro-copy"));
     setAboutTitle(document.querySelector<HTMLElement>(".about-title"));
@@ -48,7 +51,7 @@ export default function CyberBleed({
         ),
       ),
     );
-  }, []);
+  }, [pathname]);
   return (
     <>
       {active && <div className="cyber-backdrop" aria-hidden="true" />}
@@ -65,10 +68,25 @@ export default function CyberBleed({
             alt="Cybernetic portrait of Kah Shin: half human, half robot, with a glowing cyan eye"
             width={1446}
             height={1087}
-            sizes="(max-width: 700px) 115vw, (max-width: 1200px) 60vw, 700px"
+            sizes="(max-width: 700px) 365px, (max-width: 1200px) 60vw, 700px"
             loading="eager"
             data-ready={portraitReady}
-            onLoad={() => setPortraitReady(true)}
+            onLoad={async (event) => {
+              const image = event.currentTarget;
+              const source = image.currentSrc;
+              try {
+                await image.decode();
+              } catch {
+                return;
+              }
+              if (
+                image.isConnected &&
+                image.currentSrc === source &&
+                image.naturalWidth
+              )
+                setPortraitReady(true);
+            }}
+            onError={() => setPortraitReady(false)}
           />,
           portrait,
         )}
