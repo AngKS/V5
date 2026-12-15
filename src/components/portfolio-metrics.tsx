@@ -1,0 +1,299 @@
+"use client";
+import { useContext, useState, type ReactNode } from "react";
+import {
+  ArrowUpRight,
+  FileText,
+  GitFork,
+  GitCommitHorizontal,
+  Star,
+} from "lucide-react";
+import { profile } from "@/content/profile";
+import {
+  type RoutingEvent,
+  analyticsAttributes,
+} from "@/lib/portfolio-analytics";
+import { monthLabel, repoStats } from "@/lib/insight-search";
+import { InsightData } from "./use-insights";
+import { useGuideLayout } from "./guide-layout";
+import "./portfolio-metrics.css";
+
+const num = (value: number) => value.toLocaleString("en-US");
+function Panel({
+  id,
+  title,
+  children,
+  source = "GitHub",
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+  source?: "GitHub" | "Résumé" | null;
+}) {
+  return (
+    <section className="wrap insight-panel" id={id} data-portfolio-view={id}>
+      <header>
+        <h2>
+          {title}
+          <span>.</span>
+        </h2>
+        {source && (
+          <a
+            href={source === "GitHub" ? profile.github : profile.resume}
+            {...analyticsAttributes("guide_action", id, "source")}
+          >
+            {source}
+            <ArrowUpRight size={17} />
+          </a>
+        )}
+      </header>
+      {children}
+    </section>
+  );
+}
+function Missing({ loading }: { loading: boolean }) {
+  return (
+    <p role="status">
+      {loading
+        ? "Loading public data…"
+        : "GitHub data is temporarily unavailable."}
+    </p>
+  );
+}
+export function SourceCards() {
+  const data = useContext(InsightData);
+  const { matches } = useGuideLayout();
+  const results = (matches ?? []).flatMap(
+    (id) => data?.facts.filter((f) => f.id === id) ?? [],
+  );
+  return (
+    <Panel title="Sources" id="sources" source={null}>
+      {results.length ? (
+        <div className="insight-sources">
+          {results.map((fact) => {
+            const github = fact.type === "GitHub";
+            const project = github
+              ? data?.projects.find((p) => p.name === fact.title)
+              : null;
+            return (
+              <article key={fact.id}>
+                <a
+                  href={
+                    github
+                      ? profile.github + "/" + encodeURIComponent(fact.title)
+                      : profile.resume
+                  }
+                  {...analyticsAttributes(
+                    "guide_action",
+                    github ? "repository" : "resume",
+                    "sources",
+                  )}
+                >
+                  {github ? <GitFork size={17} /> : <FileText size={17} />}
+                  {fact.type}
+                  <ArrowUpRight size={17} />
+                </a>
+                <h3>{fact.title}</h3>
+                {fact.detail && <small>{fact.detail}</small>}
+                <p>{fact.text}</p>
+                {project && (
+                  <span>
+                    <Star size={15} />
+                    {num(project.stars)}{" "}
+                    {project.stars === 1 ? "star" : "stars"}
+                  </span>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <Missing loading={!data} />
+      )}
+    </Panel>
+  );
+}
+const measures = [
+  ["8", "People led", "MINDEF"],
+  ["60%+", "Paper workflows digitised", "MINDEF"],
+  ["3 months", "Enterprise pilot", "Mocha Docs"],
+  ["<3 s", "Signal to dashboard in tests", "Sundown"],
+];
+export function Metrics() {
+  return (
+    <Panel id="metrics" title="Key figures" source="Résumé">
+      <dl className="insight-measures">
+        {measures.map(([value, label, name]) => (
+          <div key={label}>
+            <dt>{name}</dt>
+            <dd>{value}</dd>
+            <dd>{label}</dd>
+          </div>
+        ))}
+      </dl>
+    </Panel>
+  );
+}
+export function Contributions() {
+  const data = useContext(InsightData);
+  const [selected, select] = useState("");
+  const activity = data?.activity;
+  const months = activity?.months ?? [];
+  const max = Math.max(1, ...months.map((m) => m.count));
+  const row = months.find((m) => m.month === selected);
+  return (
+    <Panel title="Contributions" id="contributions">
+      {activity ? (
+        <div className="insight-graph">
+          <div className="graph-summary" aria-live="polite">
+            <small>
+              <GitCommitHorizontal size={22} />
+              {row ? monthLabel(row.month) : "GitHub activity"}
+            </small>
+            <strong>{num(row?.count ?? activity.total)}</strong>
+            <span>Contributions</span>
+            <p>{row?.active ?? activity.active} active days</p>
+            <button onClick={() => select("")} disabled={!row}>
+              {row ? "Show all months" : activity.from + " – " + activity.to}
+            </button>
+          </div>
+          <div
+            className="month-chart"
+            role="group"
+            aria-label="Contributions by month"
+          >
+            {months.map((m) => {
+              const label = monthLabel(m.month);
+              const name = label + " · " + num(m.count) + " contributions";
+              return (
+                <button
+                  type="button"
+                  key={m.month}
+                  aria-label={name}
+                  title={name}
+                  aria-pressed={m === row}
+                  onClick={() => select(m === row ? "" : m.month)}
+                  {...analyticsAttributes(
+                    "guide_action",
+                    "month",
+                    "contributions",
+                  )}
+                >
+                  <i style={{ height: (100 * m.count) / max + "%" }} />
+                  <span>{label.slice(0, 3)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : (
+        <Missing loading={!data} />
+      )}
+    </Panel>
+  );
+}
+export function Languages() {
+  const data = useContext(InsightData);
+  const [stars, setStars] = useState(false);
+  const stats = data && repoStats(data);
+  const rows: [string, number][] = stats
+    ? stars
+      ? stats.starred.map((p) => [p.name, p.stars])
+      : stats.languages.slice(0, 5)
+    : [];
+  if (stats && !stars && stats.languages.length > 5)
+    rows.push([
+      "Other",
+      stats.languages.slice(5).reduce((sum, [, n]) => sum + n, 0),
+    ]);
+  const max = Math.max(...rows.map(([, n]) => n), 1);
+  return (
+    <Panel title="Repositories" id="languages">
+      {stats?.count ? (
+        <div className="insight-graph">
+          <div className="graph-summary">
+            <small>
+              {stars ? "Stars across the catalog" : "By primary language"}
+            </small>
+            <strong>{num(stars ? stats.stars : stats.count)}</strong>
+            <span>{stars ? "GitHub stars" : "Public repositories"}</span>
+            <p>Excludes forks, archived and empty repositories.</p>
+          </div>
+          <div className="language-chart">
+            <div role="group" aria-label="Repository breakdown">
+              {["Languages", "Top starred"].map((label, i) => (
+                <button
+                  key={label}
+                  onClick={() => setStars(!!i)}
+                  aria-pressed={stars === !!i}
+                  {...analyticsAttributes(
+                    "guide_action",
+                    i ? "stars" : "languages",
+                    "repositories",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <dl>
+              {rows.map(([name, n]) => (
+                <div key={name}>
+                  <dt>
+                    {stars ? (
+                      <a href={profile.github + "/" + encodeURIComponent(name)}>
+                        {name}
+                        <ArrowUpRight size={14} />
+                      </a>
+                    ) : (
+                      name
+                    )}
+                  </dt>
+                  <dd>
+                    <i style={{ width: (100 * n) / max + "%" }} />
+                    {num(n)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            {!rows.length && <p>No stars recorded.</p>}
+          </div>
+        </div>
+      ) : (
+        <Missing loading={!data} />
+      )}
+    </Panel>
+  );
+}
+
+export function UsageChart({
+  counts,
+}: {
+  counts: Partial<Record<RoutingEvent, number>>;
+}) {
+  const needle = counts.needle_decision ?? 0,
+    handoff = counts.llm_handoff ?? 0;
+  const total = needle + handoff;
+  const fraction = total ? (100 * needle) / total : 0;
+  return (
+    <div className="usage-share">
+      <div
+        style={{
+          background: total
+            ? "conic-gradient(var(--accent) " + fraction + "%, var(--ink) 0)"
+            : "#dadbd8",
+        }}
+      >
+        <strong>{total ? Math.round(fraction) + "%" : "—"}</strong>
+      </div>
+      <div>
+        <b>Decided on device</b>
+        <span>
+          {needle} of {total} routed messages
+        </span>
+        <span>
+          {counts.llm_success ?? 0} of {handoff} handoffs completed
+        </span>
+      </div>
+    </div>
+  );
+}

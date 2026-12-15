@@ -2,6 +2,7 @@ import { z } from "zod/v4";
 import {
   blocks,
   catalog,
+  factID,
   sources,
   repoIndex,
   type Block,
@@ -58,6 +59,7 @@ export function updateSurface(view: View, answer: string) {
           project: view.project,
           focus: view.focus,
           stories: view.stories ?? [],
+          matches: view.matches ?? [],
           answer,
         },
         ...children.map((id) => ({ id, component: id })),
@@ -77,6 +79,7 @@ const root = z.strictObject({
     .min(-1)
     .max(sources.length - 1),
   stories: storyIds,
+  matches: z.array(z.string().regex(factID)).max(3).optional(),
   answer: z.string().max(540),
 });
 const message = z.strictObject({
@@ -98,7 +101,17 @@ export function readSurface(data: unknown) {
     sections.some(({ id, component }, i) => id !== component || id !== order[i])
   )
     throw new Error("Unknown portfolio component");
-  return { view: { layout, project, focus, order, stories }, answer };
+  return {
+    view: {
+      layout,
+      project,
+      focus,
+      order,
+      stories,
+      ...(page.matches?.length ? { matches: page.matches } : {}),
+    },
+    answer,
+  };
 }
 
 export function localView(text: string, previous: View, explicit = -1): View {
@@ -117,6 +130,23 @@ export function localView(text: string, previous: View, explicit = -1): View {
           : 0;
   const order: Block[] = [];
   if (text) {
+    if (
+      /\b(contributions?|commits?|activity|active days?|streak|busiest month)\b/i.test(
+        text,
+      )
+    )
+      order.push("Contributions");
+    if (
+      /\b(languages?|stars?|most starred|repo(?:sitory)? stats|github stats|how many repos(?:itories)?)\b/i.test(
+        text,
+      )
+    )
+      order.push("Languages");
+    if (
+      /\b(kpis?|metrics?|impact|numbers|quantifi\w+)\b/i.test(text) &&
+      !order.length
+    )
+      order.push("Metrics");
     if (/\b(blog|writing|articles?|posts?|medium|read)\b/i.test(text))
       order.push("Writing");
     if (focus >= 0 || /\b(github|repositories|repos?|code)\b/i.test(text))
@@ -139,6 +169,14 @@ export function localView(text: string, previous: View, explicit = -1): View {
 }
 export function localAnswer(view: View) {
   const first = blocks(view)[0];
+  if (first === "Contributions")
+    return "Kah Shin’s GitHub contribution calendar is shown by month.";
+  if (first === "Languages")
+    return "GitHub lists a primary language for each repository where it can identify one.";
+  if (first === "Metrics")
+    return "Kah Shin’s résumé reports an eight-person team at MINDEF and a three-month enterprise pilot at Mocha Docs.";
+  if (first === "Sources")
+    return "Matching passages from Kah Shin’s public work.";
   if (first === "Repos" && view.focus >= 0) return sources[view.focus].summary;
   if (first === "Career") return routes[0].copy;
   if (first === "Writing") return "Here’s Kah Shin’s writing on Medium.";

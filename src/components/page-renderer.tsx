@@ -36,6 +36,12 @@ import {
   trackPortfolioEvent,
 } from "@/lib/portfolio-analytics";
 import "./page-renderer.css";
+import {
+  SourceCards,
+  Contributions as ActivityGraph,
+  Languages as RepositoryGraph,
+  Metrics as KeyFigures,
+} from "./portfolio-metrics";
 
 const Slots = createContext<Sections | null>(null);
 function Projects() {
@@ -299,6 +305,30 @@ const Evidence = defineComponent({
   props: z.object({}),
   component: Outcomes,
 });
+const Sources = defineComponent({
+  name: "Sources",
+  description: "Retrieved résumé and repository passages",
+  props: z.object({}),
+  component: SourceCards,
+});
+const Contributions = defineComponent({
+  name: "Contributions",
+  description: "GitHub activity by month",
+  props: z.object({}),
+  component: ActivityGraph,
+});
+const Languages = defineComponent({
+  name: "Languages",
+  description: "Primary languages and stars",
+  props: z.object({}),
+  component: RepositoryGraph,
+});
+const Metrics = defineComponent({
+  name: "Metrics",
+  description: "Reported project and work metrics",
+  props: z.object({}),
+  component: KeyFigures,
+});
 const Page = defineComponent({
   name: "Page",
   description: "Portfolio sections in reading order",
@@ -311,6 +341,10 @@ const Page = defineComponent({
         Career.ref,
         Repos.ref,
         Evidence.ref,
+        Sources.ref,
+        Contributions.ref,
+        Languages.ref,
+        Metrics.ref,
       ]),
     ),
   }),
@@ -320,7 +354,19 @@ const Page = defineComponent({
   },
 });
 const library = createLibrary({
-  components: [Page, Work, Bio, Writing, Career, Repos, Evidence],
+  components: [
+    Page,
+    Work,
+    Bio,
+    Writing,
+    Career,
+    Repos,
+    Evidence,
+    Sources,
+    Contributions,
+    Languages,
+    Metrics,
+  ],
   root: "Page",
 });
 export default function PageRenderer({ sections }: { sections: Sections }) {

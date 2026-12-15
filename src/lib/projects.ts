@@ -19,6 +19,7 @@ export type ProjectPage = {
 };
 type Repo = {
   name: string;
+  topics?: string[];
   homepage?: string | null;
   description: string | null;
   language: string | null;
@@ -92,6 +93,19 @@ export async function fetchProjectHomepages() {
     if (website) homepages[repo.name] = website;
   }
   return homepages;
+}
+
+// Search and charts only need public metadata, without N commit lookups.
+export async function fetchSearchProjects() {
+  return (await fetchCatalog())
+    .filter((r) => !r.fork && /^[\w.-]{1,100}$/.test(r.name))
+    .map(({ name, language, description, topics, stargazers_count }) => ({
+      name,
+      language,
+      description: description?.slice(0, 400) ?? "",
+      topics: topics?.slice(0, 12) ?? [],
+      stars: stargazers_count,
+    }));
 }
 
 export async function fetchRankedProjects() {

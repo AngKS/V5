@@ -35,6 +35,8 @@ import { Button } from "./ui/button";
 import { GuideLayout, type Sections } from "./guide-layout";
 import { PreviewProvider } from "./live-preview";
 import { useNeedle } from "./use-needle";
+import { answerLocally, InsightData, useInsights } from "./use-insights";
+import { UsageChart } from "./portfolio-metrics";
 import { useSuggestions } from "./use-suggestions";
 import PageRenderer from "./page-renderer";
 import { timing } from "./motion";
@@ -52,6 +54,10 @@ const labels: Record<RoutingEvent, string> = {
   needle_unavailable: "Needle unavailable",
 };
 const links = {
+  Sources: ["Sources", "sources"],
+  Contributions: ["Contributions", "contributions"],
+  Languages: ["Repositories", "languages"],
+  Metrics: ["Key figures", "metrics"],
   Career: ["Experience", "experience"],
   Work: ["Selected work", "portfolio"],
   Writing: ["Writing", "writing"],
@@ -97,6 +103,7 @@ export function PortfolioGuide(sections: Sections) {
   const counter = useRef<Partial<Record<RoutingEvent, number>>>({});
   const job = useRef<AbortController | null>(null);
   const { infer, progress } = useNeedle(!!accepted);
+  const insights = useInsights(!!accepted);
   const { suggested, enabled, toggleSuggestions } = useSuggestions(!!accepted);
   const { layout } = view;
   useEffect(() => {
@@ -232,7 +239,11 @@ export function PortfolioGuide(sections: Sections) {
             source = "local_fallback";
         },
       );
-      if (!controller.signal.aborted) show(result, source);
+      const resolved =
+        source === "anthropic"
+          ? result
+          : { ...result, ...(await answerLocally(q, result.view)) };
+      if (!controller.signal.aborted) show(resolved, source);
     } catch {
       if (!controller.signal.aborted) {
         setNotice("Couldn’t update the view. Please try again.");
@@ -384,7 +395,9 @@ export function PortfolioGuide(sections: Sections) {
                   </nav>
                 </div>
               </div>
-              <PageRenderer sections={sections} />
+              <InsightData.Provider value={insights}>
+                <PageRenderer sections={sections} />
+              </InsightData.Provider>
               <div className="play-contact wrap" id="contact">
                 <a href={"mailto:" + profile.email}>
                   Get in touch <ArrowUpRight />
@@ -469,7 +482,8 @@ export function PortfolioGuide(sections: Sections) {
                   <h3>How your question is handled</h3>
                   <p>
                     After you acknowledge, your browser loads Needle 3 (about 37
-                    MB). Profile buttons work locally. Needle checks each typed
+                    MB), a 2.2 MB search model and a public portfolio index.
+                    Profile buttons work locally. Needle checks each typed
                     message on your device first.
                   </p>
                   <p>
@@ -514,6 +528,7 @@ export function PortfolioGuide(sections: Sections) {
               ) : modal === "usage" ? (
                 <div className="usage">
                   <p>This tab · typed messages only</p>
+                  <UsageChart counts={counts} />
                   <dl>
                     {routingEvents.map((event) => (
                       <div key={event}>

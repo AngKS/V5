@@ -85,7 +85,12 @@ export const catalog = [
   "Repos",
   "Bio",
   "Writing",
+  "Sources",
+  "Contributions",
+  "Languages",
+  "Metrics",
 ] as const;
+export const factID = /^(?:cv\.\d{1,4}|repo\.[\w.-]{1,100})$/;
 export type Block = (typeof catalog)[number];
 export type View = {
   layout: number;
@@ -94,6 +99,7 @@ export type View = {
   pinned?: boolean;
   order?: Block[];
   stories?: number[];
+  matches?: string[];
 };
 export const original: View = { layout: -1, project: 0, focus: -1 };
 export function restoreView(saved: string | null): View {
@@ -112,6 +118,13 @@ export function restoreView(saved: string | null): View {
         project: v.project,
         focus: v.focus,
         ...(v.pinned === true ? { pinned: true } : {}),
+        ...(Array.isArray(v.matches) &&
+        v.matches.length <= 3 &&
+        v.matches.every(
+          (id: unknown) => typeof id === "string" && factID.test(id),
+        )
+          ? { matches: [...new Set<string>(v.matches)] }
+          : {}),
         ...(Array.isArray(v.order) &&
         v.order.length <= catalog.length &&
         v.order.every((b: Block) => catalog.includes(b))
@@ -127,9 +140,18 @@ export function restoreView(saved: string | null): View {
   return original;
 }
 const plans = [
-  ["Career", "Evidence", "Work", "Repos", "Bio", "Writing"],
-  ["Repos", "Work", "Evidence", "Writing", "Career", "Bio"],
-  ["Evidence", "Work", "Repos", "Bio", "Career", "Writing"],
+  ["Career", "Metrics", "Evidence", "Work", "Repos", "Bio", "Writing"],
+  [
+    "Repos",
+    "Contributions",
+    "Languages",
+    "Work",
+    "Evidence",
+    "Writing",
+    "Career",
+    "Bio",
+  ],
+  ["Evidence", "Metrics", "Work", "Repos", "Bio", "Career", "Writing"],
   ["Writing", "Repos", "Bio", "Work", "Career"],
 ] as const;
 
