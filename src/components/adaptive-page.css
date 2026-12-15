@@ -1,0 +1,121 @@
+main[data-layout] .intro-copy h1 {
+  font-size: clamp(2.6rem, 13cqi, 6rem);
+}
+.profile-lens h2 {
+  font:
+    700 clamp(24px, 6cqi, 34px)/1.1 var(--font-display),
+    sans-serif;
+  text-transform: uppercase;
+  margin: 22px 0 14px;
+}
+.profile-lens dl {
+  margin: 0;
+}
+.profile-lens dl div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--ink);
+}
+.profile-lens dt {
+  min-width: 54px;
+  color: var(--accent);
+  font-weight: bold;
+}
+.profile-lens dd {
+  margin: 0;
+}
+.lens-list,
+.lens-actions,
+.lens-map {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lens-list button,
+.lens-actions a,
+.lens-map a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 10px;
+  border: 1px solid;
+  background: var(--paper);
+  font-weight: 600;
+  min-height: 44px;
+}
+.lens-list button {
+  font-size: 14px;
+  flex: auto;
+  padding: 6px;
+}
+.lens-note {
+  line-height: 1.45;
+  margin: 14px 0;
+  border-left: 4px solid var(--accent);
+  padding-left: 16px;
+}
+.lens-note p {
+  margin: 6px 0;
+}
+.lens-actions {
+  margin-top: 16px;
+}
+.lens-actions a:first-child,
+.lens-list button[aria-pressed="true"],
+.profile-lens a:hover,
+.lens-list button:hover {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+.lens-actions a:first-child,
+.lens-map a {
+  box-shadow: 3px 3px var(--ink);
+}
+.lens-map a {
+  flex: 1 1 115px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 14px;
+}
+main[data-layout="show_resume"] .career-overview {
+  margin: 0 0 56px;
+  border-top: 0;
+  padding-top: 0;
+}
+@media (min-width: 701px) {
+  main:is(
+      [data-layout="explore_engineering"],
+      [data-layout="see_business_results"]
+    )
+    .intro-grid {
+    grid-template-areas: "copy portrait";
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+  main[data-layout="see_business_results"]
+    .repo-card-featured
+    .repo-card-bottom {
+    order: -1;
+    border-bottom: 1px solid;
+    padding-bottom: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .profile-lens,
+  .lens-note,
+  main[data-layout] .intro-grid,
+  main[data-layout] > .section {
+    animation: guide-in 0.48s ease-out;
+  }
+  @keyframes guide-in {
+    from {
+      opacity: 0.3;
+      transform: translateY(16px);
+    }
+  }
+}

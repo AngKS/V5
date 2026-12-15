@@ -85,12 +85,21 @@ export function score(history: Signal[]) {
         : -1,
   };
 }
+// Preserve a concrete project request independently of the chosen perspective.
+export function projectMatch(query: string) {
+  const hits = [/\blychee\b/i, /\bsundown\b/i, /\bmocha\b/i].map((re) =>
+    re.test(query),
+  );
+  return hits.filter(Boolean).length === 1 ? hits.indexOf(true) : -1;
+}
 export function match(query: string) {
   const matches = [
     /\b(hiring|hire|jobs?|work history|employment|resume|cv|recruiter|qualifications)\b|résumé/i,
-    /\b(code|engineering|architecture|tech stack|github|aws|lychee|infrastructure)\b/i,
-    /\b(business|clients?|collaborate|mocha|acquisition)\b/i,
+    /\b(code|engineering|architecture|tech stack|github|aws|infrastructure|built|implementation|engineering manager)\b/i,
+    /\b(business|clients?|collaborate|acquisition|outcomes?|results?|pilot)\b/i,
     /\b(surprise|writing|blog|tour|interests)\b/i,
   ].map((re) => re.test(query));
+  const project = projectMatch(query);
+  if (!matches.some(Boolean) && project >= 0) return project === 2 ? 2 : 1;
   return matches.filter(Boolean).length === 1 ? matches.indexOf(true) : -1;
 }

@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { referral, score, match, routes, tools } from "../src/lib/guide";
+import {
+  referral,
+  score,
+  match,
+  projectMatch,
+  routes,
+  tools,
+} from "../src/lib/guide";
 
 test("only recognised referral domains contribute a weak signal", () => {
   assert.equal(
@@ -25,4 +32,13 @@ test("route clear shortcuts and leave ambiguous requests to Needle", () => {
   assert.equal(match("I am hiring for AWS"), -1);
   assert.equal(match("tell me about your past roles"), -1);
   assert.equal(new Set(tools.map((t) => t.name)).size, routes.length);
+});
+
+test("project choice and layout intent can vary independently", () => {
+  assert.equal(projectMatch("How was Sundown built?"), 1);
+  assert.equal(match("How was Sundown built?"), 1);
+  assert.equal(match("Sundown results"), 2);
+  assert.equal(projectMatch("Mocha Docs architecture"), 2);
+  assert.equal(match("Mocha Docs architecture"), 1);
+  assert.equal(projectMatch("Compare Lychee and Sundown"), -1);
 });

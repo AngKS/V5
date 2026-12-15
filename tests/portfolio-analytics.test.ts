@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   activateAnalytics,
+  guideTiming,
   trackPortfolioEvent,
   trackPortfolioPage,
 } from "../src/lib/portfolio-analytics";
@@ -74,9 +75,16 @@ test("portfolio tracking minimizes payloads and ignores opted-out or preview tra
       placement: "footer",
     });
 
+    guideTiming("model_ready", performance.now() - 1300);
+    assert.deepEqual(payloads[4].data, {
+      target: "model_ready",
+      placement: "under_3s",
+    });
+    assert.equal(payloads[4].name, "guide_timing");
     privacy.doNotTrack = "1";
+    guideTiming("layout", performance.now());
     trackPortfolioEvent("resume_clicked", "pdf", "about");
-    assert.equal(payloads.length, 4);
+    assert.equal(payloads.length, 5);
   } finally {
     if (originalWindow)
       Object.defineProperty(globalThis, "window", originalWindow);

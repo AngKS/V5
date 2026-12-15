@@ -12,6 +12,7 @@ import {
   useInView,
   useReducedMotion,
 } from "motion/react";
+import { useGuideLayout } from "./adaptive-page";
 import { selectedWork } from "@/content/profile";
 import { formatProjectDate } from "@/lib/project-date";
 import type { ProjectPage } from "@/lib/projects";
@@ -49,23 +50,19 @@ export function ProjectsCarousel() {
     totalPages === null ? page < featuredPages : page < totalPages - 1;
   const busy =
     !showingFeatured && (loading || (!error && data?.page !== archivePage));
+  const { layout, project } = useGuideLayout();
+  const projects =
+    layout === 1 || layout === 2
+      ? [selectedWork[project], ...selectedWork.filter((_, i) => i !== project)]
+      : selectedWork;
   const featured = showingFeatured
-    ? selectedWork.slice(page * pageSize, (page + 1) * pageSize)
+    ? projects.slice(page * pageSize, (page + 1) * pageSize)
     : [];
 
   useEffect(() => {
-    const show = (event: Event) => {
-      const i = selectedWork.findIndex(
-        (project) => project.id === (event as CustomEvent).detail,
-      );
-      if (i >= 0) {
-        navigating.current = false;
-        setPage(Math.floor(i / pageSize));
-      }
-    };
-    window.addEventListener("guide-project", show);
-    return () => window.removeEventListener("guide-project", show);
-  }, [pageSize]);
+    navigating.current = false;
+    setPage(0);
+  }, [layout, project]);
   useEffect(() => () => buffer.cancel(), [buffer]);
   useEffect(() => {
     const media = matchMedia("(max-width: 700px)");

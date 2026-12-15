@@ -1,6 +1,10 @@
 export const analyticsHostname = "www.thatasiandude.com";
 
 const eventNames = [
+  "guide_step",
+  "guide_timing",
+  "guide_layout",
+  "guide_action",
   "section_viewed",
   "project_viewed",
   "navigation_clicked",
@@ -163,4 +167,27 @@ export function activateAnalytics() {
 export function deactivateAnalytics() {
   failed = true;
   pending.length = 0;
+}
+
+// Keep exact measurement data local and send only bounded latency bands.
+export function guideTiming(
+  stage: "model_ready" | "inference" | "layout",
+  start: number,
+) {
+  const duration = Math.max(0, performance.now() - start);
+  try {
+    performance.clearMeasures("guide:" + stage);
+    performance.measure("guide:" + stage, { start, duration });
+  } catch {}
+  const band =
+    duration < 250
+      ? "under_250ms"
+      : duration < 1000
+        ? "under_1s"
+        : duration < 3000
+          ? "under_3s"
+          : duration < 10000
+            ? "under_10s"
+            : "over_10s";
+  trackPortfolioEvent("guide_timing", stage, band);
 }

@@ -1,9 +1,23 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Compass, X, ArrowRight } from "lucide-react";
+import {
+  trackPortfolioEvent as track,
+  guideTiming,
+} from "@/lib/portfolio-analytics";
+import { useGuideLayout } from "./adaptive-page";
+import { pandaPaths } from "@/content/panda";
+import {
+  Compass,
+  X,
+  ArrowRight,
+  BriefcaseBusiness,
+  CodeXml,
+  Building2,
+} from "lucide-react";
 import {
   match,
+  projectMatch,
   referral,
   routes,
   score,
@@ -13,7 +27,7 @@ import {
 } from "@/lib/guide";
 import "./portfolio-guide.css";
 
-const key = "portfolio.guide.v1";
+const key = "portfolio.guide.v2";
 export function PortfolioGuide() {
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -21,16 +35,23 @@ export function PortfolioGuide() {
   const timeout = useRef<number>(0);
   const [past, setPast] = useState(false);
   const [history, setHistory] = useState<Signal[] | null>(null);
-  const [selection, select] = useState(-1);
+
+  const requestedProject = useRef(-1);
+  const { layout, setLayout, pick } = useGuideLayout();
+  const sheet = useRef<HTMLDivElement>(null);
+  const [personalise, setPersonalise] = useState(false);
+  const [accepted, accept] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [target, setTarget] = useState(-1);
   const [message, setMessage] = useState("");
   const [progress, setProgress] = useState<{
     loaded: number;
     total: number;
   } | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [phase, setPhase] = useState("");
+  const reveal = useRef<number>(0);
+  const waiting = useRef(false);
   const { points, index } = score(history ?? []);
-  const active = selection >= 0 ? selection : index;
-  const route = routes[active];
   function save(next: Signal[] | null) {
     setHistory(next);
     try {
@@ -38,16 +59,27 @@ export function PortfolioGuide() {
       else sessionStorage.removeItem(key);
     } catch {}
   }
-  useEffect(() => {
-    try {
-      const data = JSON.parse(sessionStorage.getItem(key) ?? "null");
-      if (Array.isArray(data))
-        setHistory(
-          data.filter(
+  function acknowledge() {
+    track("guide_step", "acknowledge");
+    track("guide_step", personalise ? "suggestions_on" : "suggestions_off");
+    if (personalise) {
+      let previous: Signal[] = [];
+      try {
+        const data = JSON.parse(sessionStorage.getItem(key) ?? "null");
+        if (Array.isArray(data))
+          previous = data.filter(
             (s) => typeof s === "string" && Object.hasOwn(signals, s),
-          ),
-        );
-    } catch {}
+          );
+      } catch {}
+      const source = referral(document.referrer);
+      save(
+        source && !previous.includes(source) ? [...previous, source] : previous,
+      );
+    } else save(null);
+    accept(true);
+    start();
+  }
+  useEffect(() => {
     const update = () =>
       setPast((trigger.current?.getBoundingClientRect().bottom ?? 0) < 0);
     update();
@@ -56,15 +88,14 @@ export function PortfolioGuide() {
       window.removeEventListener("scroll", update);
       worker.current?.terminate();
       clearTimeout(timeout.current);
+      clearTimeout(reveal.current);
     };
   }, []);
   useEffect(() => {
-    if (!history) return;
+    if (!history || !accepted) return;
     const record = (s: Signal) => {
       if (!history.includes(s)) {
         save([...history, s]);
-        select(-1);
-        setMessage("");
       }
     };
     const click = (e: Event) => {
@@ -107,79 +138,145 @@ export function PortfolioGuide() {
       document.removeEventListener("focusin", hover);
       clearTimeout(timer);
     };
-  }, [history]);
+  }, [history, accepted]);
+
   function stop() {
     clearTimeout(timeout.current);
+    waiting.current = false;
     worker.current?.terminate();
     worker.current = null;
     setProgress(null);
-    setBusy(false);
+    setPhase("");
   }
-  function choose(i: number) {
+  function fail() {
+    const pending = waiting.current;
+    track("guide_step", pending ? "inference_failed" : "preload_failed");
     stop();
-    select(i);
-    setMessage("");
+    setPhase("Needle is unavailable. Choose a profile or try again.");
+    if (pending) setLoading(false);
   }
-  function ask(query: string) {
-    if (!query || busy) return;
-    const shortcut = match(query);
-    if (shortcut >= 0) {
-      choose(shortcut);
-      setMessage("Matched locally.");
-      return;
-    }
-    setBusy(true);
-    select(-1);
-    setMessage("Preparing Needle 3…");
-    const fail = () => {
-      stop();
-      setMessage("Needle couldn’t load. Choose a topic above.");
-    };
+  function start() {
+    if (worker.current) return worker.current;
     try {
-      const w = (worker.current ??= new Worker("/guide-worker.js"));
-      timeout.current = window.setTimeout(fail, 60000);
-      w.onerror = fail;
+      const started = performance.now();
+      track("guide_step", "preload");
+      const w = new Worker("/guide-worker.js");
+      worker.current = w;
+      setPhase("Preparing Needle 3…");
+      const watch = () => {
+        clearTimeout(timeout.current);
+        timeout.current = window.setTimeout(fail, 60000);
+      };
+      watch();
+      w.onerror = () => {
+        if (worker.current === w) fail();
+      };
       w.onmessage = ({ data }) => {
         if (worker.current !== w) return;
         clearTimeout(timeout.current);
-        if (data.total || data.phase) {
-          // Limit stalled requests without cutting off active slow downloads.
-          timeout.current = window.setTimeout(fail, 60000);
-          setProgress(
-            data.total ? { loaded: data.loaded, total: data.total } : null,
-          );
-          setMessage(
-            data.total
-              ? "Loading Needle 3…"
-              : data.phase === "initializing"
-                ? "Starting Needle 3…"
-                : "Running Needle 3…",
-          );
-          return;
-        }
         if (data.failed) {
           fail();
           return;
         }
+        if (data.total) {
+          setProgress({ loaded: data.loaded, total: data.total });
+          setPhase("Loading Needle 3");
+          watch();
+          return;
+        }
         setProgress(null);
-        setBusy(false);
+        if (data.phase) {
+          if (data.phase === "ready") guideTiming("model_ready", started);
+          if (data.phase !== "ready" || waiting.current) watch();
+          setPhase(
+            data.phase === "ready"
+              ? "Needle 3 ready"
+              : data.phase === "running"
+                ? "Finding a match…"
+                : "Starting Needle 3…",
+          );
+          return;
+        }
+        if (!waiting.current) return;
+        waiting.current = false;
+        setPhase("Needle 3 ready");
         const i = routes.findIndex((r) => r.name === data.name);
-        select(i);
-        setMessage(
-          i < 0
-            ? "No clear match. Choose a topic above."
-            : "Needle 3 · " + data.ms + " ms inference",
-        );
+        guideTiming("inference", performance.now() - data.ms);
+        if (i < 0) {
+          track("guide_step", "no_match");
+          setLoading(false);
+          setMessage(
+            "No clear match. Choose a profile or rephrase your search.",
+          );
+          return;
+        }
+        arrange(i, "needle");
       };
-      w.postMessage({ query, tools });
+      w.postMessage({ preload: true });
+      return w;
     } catch {
       fail();
     }
   }
+  function arrange(i: number, source = "button") {
+    const begin = performance.now();
+    track("guide_layout", routes[i].name, source);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => guideTiming("layout", begin)),
+    );
+    setMessage("");
+    setLoading(true);
+    setTarget(i);
+    pick(
+      source !== "button" && requestedProject.current >= 0
+        ? requestedProject.current
+        : i === 2
+          ? 2
+          : 0,
+    );
+    setLayout(i);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    clearTimeout(reveal.current);
+    reveal.current = window.setTimeout(
+      () => {
+        dialog.current?.close();
+        document.getElementById("main")?.focus({ preventScroll: true });
+      },
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? 250 : 1450,
+    );
+  }
+  function ask(q: string) {
+    if (!q) return;
+    track("guide_step", "search");
+    requestedProject.current = projectMatch(q);
+    const i = match(q);
+    if (i >= 0) {
+      arrange(i, "shortcut");
+      return;
+    }
+    const w = start();
+    if (!w) return;
+    setTarget(-1);
+    setLoading(true);
+    setMessage("");
+    waiting.current = true;
+    clearTimeout(timeout.current);
+    timeout.current = window.setTimeout(fail, 60000);
+    w.postMessage({ query: q, tools });
+  }
   function open() {
     dialog.current?.showModal();
+    if (sheet.current) sheet.current.scrollTop = 0;
+    track("guide_step", accepted ? "reopen" : "agreement");
+    if (accepted) start();
   }
-  const label = route?.label ?? "Guide";
+  useEffect(() => {
+    if (dialog.current?.open) {
+      if (sheet.current) sheet.current.scrollTop = 0;
+      dialog.current.querySelector("h2")?.focus({ preventScroll: true });
+    }
+  }, [accepted, loading]);
+  const label = layout >= 0 ? routes[layout].label : "Guide";
   return (
     <>
       <button
@@ -189,7 +286,7 @@ export function PortfolioGuide() {
         aria-haspopup="dialog"
       >
         <Compass size={19} />
-        {route ? "Guide · " + label : "Find your way around"}
+        {layout >= 0 ? "Change view · " + label : "Find your way around"}
         <ArrowRight size={16} />
       </button>
       {past &&
@@ -209,143 +306,218 @@ export function PortfolioGuide() {
         className="guide-dialog"
         aria-labelledby="guide-title"
         onClose={() => {
-          stop();
-          if (busy) setMessage("");
+          clearTimeout(reveal.current);
+          track(
+            "guide_step",
+            waiting.current
+              ? "cancel_search"
+              : !accepted
+                ? "dismiss_agreement"
+                : loading
+                  ? "view_shown"
+                  : "close",
+          );
+          if (waiting.current) stop();
+          setLoading(false);
+          setMessage("");
         }}
       >
-        <header>
-          <h2 id="guide-title">
-            Portfolio guide<span>.</span>
-          </h2>
-          <button
-            aria-label="Close guide"
-            onClick={() => dialog.current?.close()}
-          >
-            <X />
-          </button>
-        </header>
-        <div className="guide-topics">
-          {routes.map((r, i) => (
-            <button
-              key={r.name}
-              aria-pressed={i === active}
-              onClick={() => choose(i)}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            ask(String(new FormData(e.currentTarget).get("query")).trim());
-          }}
-        >
-          <input
-            name="query"
-            aria-label="What are you looking for?"
-            placeholder="What are you looking for?"
-            autoComplete="off"
-            maxLength={240}
-            required
-          />
-          <button disabled={busy}>{busy ? "Finding…" : "Find"}</button>
-        </form>
-        <small>
-          Open-ended requests use Needle 3 on this device (37 MB first
-          download).
-        </small>
         {progress && (
-          <div className="guide-download">
-            <div>
-              <span>
-                {(progress.loaded / 1e6).toFixed(1)} /{" "}
-                {(progress.total / 1e6).toFixed(1)} MB
-              </span>
-              <strong>
-                {Math.floor((100 * progress.loaded) / progress.total)}%
-              </strong>
-            </div>
-            <progress
-              aria-label="Needle 3 download"
-              max={progress.total}
-              value={progress.loaded}
-            />
-          </div>
+          <progress
+            className="guide-download"
+            aria-label="Needle 3 download"
+            max={progress.total}
+            value={progress.loaded}
+            title={Math.floor((100 * progress.loaded) / progress.total) + "%"}
+          />
         )}
-        <div role="status">
-          {message && <small>{message}</small>}
-          {route && (
-            <section className="guide-result">
-              <h3>{route.title}</h3>
-              <p>{route.copy}</p>
-              <div>
-                {route.links.map(([text, href]) => (
-                  <a
-                    key={href}
-                    href={href}
-                    onClick={() => {
-                      if (href === "#portfolio")
-                        window.dispatchEvent(
-                          new CustomEvent("guide-project", {
-                            detail: active === 2 ? "mocha-docs" : "lychee-ai",
-                          }),
-                        );
-                      dialog.current?.close();
-                    }}
-                  >
-                    {text} <ArrowRight size={15} />
-                  </a>
-                ))}
+        <div className="guide-sheet" ref={sheet}>
+          <header>
+            <h2 id="guide-title" tabIndex={-1}>
+              {!accepted
+                ? "End-user agreement"
+                : loading
+                  ? "Building your view"
+                  : "Choose your view"}
+              <span>.</span>
+            </h2>
+            <button
+              aria-label="Close guide"
+              onClick={() => dialog.current?.close()}
+            >
+              <X />
+            </button>
+          </header>
+          {!accepted ? (
+            <div className="guide-terms">
+              <p>
+                This guide rearranges projects, experience and links to match
+                your choice or search. Switch views or reset at any time.
+              </p>
+              <h3>On your device</h3>
+              <p>
+                Acknowledging loads Needle 3 (about 37 MB on first use). The
+                site receives file requests, including your IP address.
+              </p>
+              <p>
+                Your search runs locally. The guide doesn’t send your text or
+                selected profile to an AI service. Suggestions may be wrong.
+              </p>
+              <h3>Site analytics</h3>
+              <p>
+                Where enabled, Umami records guide steps, layout choices, clicks
+                and timing ranges. Vercel Speed Insights measures page
+                performance. Search text and your local activity history stay
+                out of these reports.
+              </p>
+              <h3>Optional activity</h3>
+              <p>
+                With your permission, this tab remembers referral categories,
+                link clicks, project hover or focus and expanded roles to
+                suggest a view. Reset clears that activity. Your browser may
+                keep the model cached.
+              </p>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={personalise}
+                  onChange={(e) => setPersonalise(e.target.checked)}
+                />{" "}
+                Personalise this tab using activity and referrals
+              </label>
+              <button className="guide-accept" onClick={acknowledge}>
+                I acknowledge <ArrowRight size={18} />
+              </button>
+            </div>
+          ) : loading ? (
+            <div className="guide-loading">
+              <div className="guide-art" aria-hidden="true">
+                <svg viewBox="-3 -3 197 207">
+                  {pandaPaths.map((path) => (
+                    <path
+                      key={path.name}
+                      d={path.d}
+                      stroke="currentColor"
+                      strokeWidth={3}
+                      fill={path.eye ? "currentColor" : "none"}
+                    />
+                  ))}
+                </svg>
               </div>
-            </section>
+              <div role="status">
+                {target >= 0
+                  ? "Bringing " +
+                    [
+                      "experience",
+                      "technical projects",
+                      "client outcomes",
+                      "writing",
+                    ][target] +
+                    " forward…"
+                  : phase}
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="guide-topics">
+                {routes.map((r, i) => {
+                  const Icon = [BriefcaseBusiness, CodeXml, Building2, Compass][
+                    i
+                  ];
+                  return (
+                    <button
+                      key={r.name}
+                      aria-pressed={i === layout}
+                      onClick={() => arrange(i)}
+                    >
+                      <Icon size={22} />
+                      <span>
+                        {
+                          [
+                            "Recruiter",
+                            "Engineering manager",
+                            "Business owner",
+                            "Just exploring",
+                          ][i]
+                        }
+                        {history && index === i ? " · Suggested" : ""}
+                        <small>
+                          {
+                            [
+                              "Roles and résumé",
+                              "Architecture and code",
+                              "Case studies and results",
+                              "Writing and interests",
+                            ][i]
+                          }
+                        </small>
+                      </span>
+                      <ArrowRight size={18} />
+                    </button>
+                  );
+                })}
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  ask(
+                    String(new FormData(e.currentTarget).get("query")).trim(),
+                  );
+                }}
+              >
+                <input
+                  name="query"
+                  aria-label="What are you looking for?"
+                  placeholder="What are you looking for?"
+                  autoComplete="off"
+                  maxLength={240}
+                  required
+                />
+                <button>Find</button>
+              </form>
+              <small role="status">{message || phase}</small>
+              <footer>
+                {history && (
+                  <details>
+                    <summary>How this works</summary>
+                    <p>
+                      Only this tab stores referral categories, link clicks,
+                      project interest and expanded experience. Reset guide
+                      clears them.
+                    </p>
+                    {routes.map((r, i) => (
+                      <div className="guide-score" key={r.name}>
+                        {r.label}
+                        <meter
+                          min={0}
+                          max={Math.max(5, ...points)}
+                          value={points[i]}
+                        />
+                        {points[i]}
+                      </div>
+                    ))}
+                    <p>{history.join(" · ") || "No signals yet"}</p>
+                  </details>
+                )}
+                <button
+                  className="guide-reset"
+                  onClick={() => {
+                    track("guide_step", "reset");
+                    stop();
+                    save(null);
+                    setLayout(-1);
+                    setPersonalise(false);
+                    accept(false);
+                    setMessage("");
+                    dialog.current?.querySelector("form")?.reset();
+                  }}
+                >
+                  Reset guide
+                </button>
+              </footer>
+            </>
           )}
         </div>
-        <footer>
-          <label>
-            <input
-              type="checkbox"
-              checked={history !== null}
-              onChange={(e) => {
-                const source = referral(document.referrer);
-                save(e.target.checked ? (source ? [source] : []) : null);
-                choose(-1);
-              }}
-            />{" "}
-            Personalise this tab using activity and referrals
-          </label>
-          {history && (
-            <details>
-              <summary>How this works</summary>
-              <p>
-                Only this tab stores referral categories, link clicks, project
-                interest and expanded experience. Turning this off clears them.
-              </p>
-              {routes.map((r, i) => (
-                <div className="guide-score" key={r.name}>
-                  {r.label}
-                  <meter
-                    min={0}
-                    max={Math.max(5, ...points)}
-                    value={points[i]}
-                  />
-                  {points[i]}
-                </div>
-              ))}
-              <p>{history.join(" · ") || "No signals yet"}</p>
-            </details>
-          )}
-          <button
-            className="guide-reset"
-            onClick={() => {
-              save(history ? [] : null);
-              choose(-1);
-              dialog.current?.querySelector("form")?.reset();
-            }}
-          >
-            Reset guide
-          </button>
-        </footer>
       </dialog>
     </>
   );

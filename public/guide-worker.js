@@ -59,9 +59,13 @@ async function load() {
     throw Error("Model load failed");
   return m;
 }
-self.onmessage = async ({ data: { query, tools } }) => {
+self.onmessage = async ({ data: { query, tools, preload } }) => {
   try {
     const m = await (engine ??= load());
+    if (preload) {
+      self.postMessage({ phase: "ready" });
+      return;
+    }
     self.postMessage({ phase: "running" });
     m._cactus_reset();
     if (

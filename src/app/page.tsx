@@ -1,3 +1,9 @@
+import {
+  AdaptivePage,
+  AdaptiveIntro,
+  AdaptiveSections,
+  AdaptiveBio,
+} from "@/components/adaptive-page";
 import { PortfolioGuide } from "@/components/portfolio-guide";
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { ComicInk } from "@/components/comic-ink";
@@ -32,7 +38,7 @@ export default function Home() {
       </a>
       <div id="home" />
       <Header />
-      <main id="main" tabIndex={-1}>
+      <AdaptivePage>
         <section className="intro-hero wrap" aria-labelledby="hero-title">
           <div className="intro-grid">
             <div className="intro-copy">
@@ -49,39 +55,41 @@ export default function Home() {
                   </span>
                 </span>
               </h1>
-              <p className="intro-statement">
-                I build AI tools and the infrastructure that runs them.
-              </p>
-              <p className="intro-description">
-                I’m a Solutions Architect at GroundCrew.io and study Computer
-                Science and Design at SUTD.
-              </p>
-              <div className="intro-actions">
-                <a
-                  className="intro-primary"
-                  href="#portfolio"
-                  {...analyticsAttributes(
-                    "navigation_clicked",
-                    "selected_work",
-                    "hero",
-                  )}
-                >
-                  Selected work{" "}
-                  <span aria-hidden="true">
-                    <Icon name="arrow-down" />
-                  </span>
-                </a>
-                <a
-                  className="intro-secondary"
-                  href={profile.resume}
-                  {...analyticsAttributes("resume_clicked", "pdf", "hero")}
-                >
-                  Résumé (PDF){" "}
-                  <span aria-hidden="true">
-                    <Icon name="arrow-up-right" />
-                  </span>
-                </a>
-              </div>
+              <AdaptiveIntro>
+                <p className="intro-statement">
+                  I build AI tools and the infrastructure that runs them.
+                </p>
+                <p className="intro-description">
+                  I’m a Solutions Architect at GroundCrew.io and study Computer
+                  Science and Design at SUTD.
+                </p>
+                <div className="intro-actions">
+                  <a
+                    className="intro-primary"
+                    href="#portfolio"
+                    {...analyticsAttributes(
+                      "navigation_clicked",
+                      "selected_work",
+                      "hero",
+                    )}
+                  >
+                    Selected work{" "}
+                    <span aria-hidden="true">
+                      <Icon name="arrow-down" />
+                    </span>
+                  </a>
+                  <a
+                    className="intro-secondary"
+                    href={profile.resume}
+                    {...analyticsAttributes("resume_clicked", "pdf", "hero")}
+                  >
+                    Résumé (PDF){" "}
+                    <span aria-hidden="true">
+                      <Icon name="arrow-up-right" />
+                    </span>
+                  </a>
+                </div>
+              </AdaptiveIntro>
               <PortfolioGuide />
             </div>
             <figure className="portrait-panel">
@@ -103,98 +111,111 @@ export default function Home() {
           </div>
         </section>
         <InterestsMarquee />
-        <section
-          id="portfolio"
-          className="portfolio section"
-          aria-labelledby="portfolio-title"
-        >
-          <div className="wrap">
-            <div className="section-heading">
-              <h2
-                id="portfolio-title"
-                className="comic-heading"
-                data-portfolio-view="selected_work"
-              >
-                <ComicInk>Selected work</ComicInk>
-                <span className="glitch-dot" aria-hidden="true">
-                  .
-                </span>
-              </h2>
-            </div>
-            <ProjectsCarousel />
-            <a
-              className="text-link project-github-link"
-              href={`${profile.github}?tab=repositories`}
-              {...analyticsAttributes(
-                "outbound_clicked",
-                "github",
-                "portfolio",
-              )}
+        <AdaptiveSections
+          work={
+            <section
+              id="portfolio"
+              className="portfolio section"
+              aria-labelledby="portfolio-title"
             >
-              View all repositories on GitHub <Icon name="arrow-up-right" />
-            </a>
-          </div>
-        </section>
-        <section id="about" className="about section">
-          <div className="wrap">
-            <div className="about-grid">
-              <div className="about-title">
-                <h2 className="comic-heading" data-portfolio-view="about">
-                  <ComicInk>A LITTLE</ComicInk>
-                  <br />
-                  <ComicInk>CONTEXT</ComicInk>
-                  <span className="accent glitch-dot">.</span>
-                </h2>
-              </div>
-              <div>
-                <p className="body-copy">
-                  I’m interested in how computer vision models reach a
-                  prediction and how to make that reasoning easier to
-                  understand. On the infrastructure side, I’ve led an AWS
-                  migration for logistics workflows and now design client
-                  onboarding and document workflows at GroundCrew.io.
-                </p>
-                <p className="body-copy">
-                  At SUTD, I study Computer Science and Design (expected 2029)
-                  and lead the AI Interest Group.
-                </p>
+              <div className="wrap">
+                <div className="section-heading">
+                  <h2
+                    id="portfolio-title"
+                    className="comic-heading"
+                    data-portfolio-view="selected_work"
+                  >
+                    <ComicInk>Selected work</ComicInk>
+                    <span className="glitch-dot" aria-hidden="true">
+                      .
+                    </span>
+                  </h2>
+                </div>
+                <ProjectsCarousel />
                 <a
-                  className="text-link"
-                  href={profile.resume}
-                  {...analyticsAttributes("resume_clicked", "pdf", "about")}
+                  className="text-link project-github-link"
+                  href={`${profile.github}?tab=repositories`}
+                  {...analyticsAttributes(
+                    "outbound_clicked",
+                    "github",
+                    "portfolio",
+                  )}
                 >
-                  Résumé (PDF) <Icon name="arrow-up-right" />
+                  View all repositories on GitHub <Icon name="arrow-up-right" />
                 </a>
               </div>
-            </div>
-            <CareerOverview />
-          </div>
-          <PagePeel />
-        </section>
-        <section
-          id="writing"
-          className="writing section"
-          aria-labelledby="writing-title"
-        >
-          <div className="wrap">
-            <div className="writing-grid">
-              <h2
-                id="writing-title"
-                className="comic-heading"
-                data-portfolio-view="writing"
-              >
-                <ComicInk>Writing</ComicInk>
-                <span className="glitch-dot" aria-hidden="true">
-                  .
-                </span>
-              </h2>
-            </div>
-            <Suspense>
-              <WritingFeed />
-            </Suspense>
-          </div>
-        </section>
-      </main>
+            </section>
+          }
+          about={
+            <section id="about" className="about section">
+              <div className="wrap">
+                <AdaptiveBio career={<CareerOverview />}>
+                  <div className="about-grid">
+                    <div className="about-title">
+                      <h2 className="comic-heading" data-portfolio-view="about">
+                        <ComicInk>A LITTLE</ComicInk>
+                        <br />
+                        <ComicInk>CONTEXT</ComicInk>
+                        <span className="accent glitch-dot">.</span>
+                      </h2>
+                    </div>
+                    <div>
+                      <p className="body-copy">
+                        I’m interested in how computer vision models reach a
+                        prediction and how to make that reasoning easier to
+                        understand. On the infrastructure side, I’ve led an AWS
+                        migration for logistics workflows and now design client
+                        onboarding and document workflows at GroundCrew.io.
+                      </p>
+                      <p className="body-copy">
+                        At SUTD, I study Computer Science and Design (expected
+                        2029) and lead the AI Interest Group.
+                      </p>
+                      <a
+                        className="text-link"
+                        href={profile.resume}
+                        {...analyticsAttributes(
+                          "resume_clicked",
+                          "pdf",
+                          "about",
+                        )}
+                      >
+                        Résumé (PDF) <Icon name="arrow-up-right" />
+                      </a>
+                    </div>
+                  </div>
+                </AdaptiveBio>
+              </div>
+              <PagePeel />
+            </section>
+          }
+          writing={
+            <section
+              id="writing"
+              className="writing section"
+              aria-labelledby="writing-title"
+            >
+              <div className="wrap">
+                <div className="writing-grid">
+                  <h2
+                    id="writing-title"
+                    className="comic-heading"
+                    data-portfolio-view="writing"
+                  >
+                    <ComicInk>Writing</ComicInk>
+                    <span className="glitch-dot" aria-hidden="true">
+                      .
+                    </span>
+                  </h2>
+                </div>
+                <Suspense>
+                  <WritingFeed />
+                </Suspense>
+              </div>
+            </section>
+          }
+        />
+      </AdaptivePage>
       <SiteFooter />
       <TerminalHatch />
     </>
