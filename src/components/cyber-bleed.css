@@ -16,7 +16,7 @@ html.cyber-breach {
   z-index: 4;
   overflow: hidden;
 }
-.cyber-breach main > section {
+.cyber-breach :is(main > section, footer.contact) {
   position: relative;
   isolation: isolate;
 }

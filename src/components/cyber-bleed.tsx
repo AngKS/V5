@@ -44,7 +44,7 @@ export default function CyberBleed({
     setSections(
       Array.from(
         document.querySelectorAll<HTMLElement>(
-          "main > section:not(.engine-floor)",
+          "main > section:not(.engine-floor), footer.contact",
         ),
       ),
     );

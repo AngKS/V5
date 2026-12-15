@@ -482,6 +482,12 @@ h2 {
   -webkit-text-stroke: 1.5px var(--paper);
   color: transparent;
 }
+@media (prefers-contrast: more), (forced-colors: active) {
+  .contact h2 em {
+    color: inherit;
+    -webkit-text-stroke-width: 0;
+  }
+}
 .contact a:focus-visible {
   outline-color: var(--paper);
 }
@@ -508,7 +514,7 @@ h2 {
 .contact-link:hover {
   transform: rotate(-2deg);
 }
-footer {
+.footer-links {
   margin-top: 75px;
   border-top: 1px solid;
   padding-top: 25px;
@@ -517,12 +523,12 @@ footer {
   justify-content: space-between;
   gap: 20px;
 }
-footer nav {
+.footer-links nav {
   display: flex;
   gap: 22px;
   font-size: 12px;
 }
-footer .eyebrow {
+.footer-links .eyebrow {
   font-size: 9px;
 }
 .mobile-nav {
@@ -563,7 +569,7 @@ footer .eyebrow {
   .section {
     padding-block: 65px;
   }
-  footer {
+  .footer-links {
     flex-wrap: wrap;
   }
   .contact-link {
@@ -731,15 +737,15 @@ footer .eyebrow {
   .contact-link {
     font-size: 48px;
   }
-  footer {
+  .footer-links {
     margin-top: 45px;
     gap: 26px;
   }
-  footer nav {
+  .footer-links nav {
     flex-wrap: wrap;
     gap: 18px;
   }
-  footer > .eyebrow {
+  .footer-links > .eyebrow {
     width: 100%;
   }
   .writing-grid .editorial {

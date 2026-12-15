@@ -5,7 +5,7 @@ import { profile } from "@/content/profile";
 
 export function SiteFooter() {
   return (
-    <section id="contact" className="contact section">
+    <footer id="contact" className="contact section">
       <div className="wrap">
         <h2 className="comic-heading">
           <ComicInk>LET’S MAKE</ComicInk>
@@ -33,7 +33,7 @@ export function SiteFooter() {
             </span>
           </a>
         </div>
-        <footer>
+        <div className="footer-links">
           <a className="wordmark" href="/#home">
             ANGKS
             <span>
@@ -50,11 +50,11 @@ export function SiteFooter() {
             <a href={profile.github} target="_blank" rel="noreferrer">
               GitHub <Icon name="arrow-up-right" />
             </a>
-            <a href={profile.resume} target="_blank" rel="noreferrer">
-              Resume <Icon name="arrow-up-right" />
+            <a href={profile.resume}>
+              Résumé (PDF) <Icon name="arrow-up-right" />
             </a>
           </nav>
-        </footer>
+        </div>
         <Discoveries />
         <div
           hidden
@@ -73,6 +73,6 @@ export function SiteFooter() {
           }}
         />
       </div>
-    </section>
+    </footer>
   );
 }

@@ -45,8 +45,8 @@ export default function EnginePage() {
       </a>
       <main className="engine-page">
         <EngineFactory modelUrl={modelUrl} breachModelUrl={breachModelUrl} />
-        <SiteFooter />
       </main>
+      <SiteFooter />
       <TerminalHatch />
     </>
   );

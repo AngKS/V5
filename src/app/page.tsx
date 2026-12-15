@@ -28,7 +28,7 @@ export default function Home() {
       </a>
       <div id="home" />
       <Header />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <section className="intro-hero wrap" aria-labelledby="hero-title">
           <div className="intro-grid">
             <div className="intro-copy">
@@ -171,8 +171,8 @@ export default function Home() {
             <WritingFeed />
           </Suspense>
         </section>
-        <SiteFooter />
       </main>
+      <SiteFooter />
       <TerminalHatch />
     </>
   );
