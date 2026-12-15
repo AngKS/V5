@@ -23,6 +23,10 @@ export function PortfolioGuide() {
   const [history, setHistory] = useState<Signal[] | null>(null);
   const [selection, select] = useState(-1);
   const [message, setMessage] = useState("");
+  const [progress, setProgress] = useState<{
+    loaded: number;
+    total: number;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const { points, index } = score(history ?? []);
   const active = selection >= 0 ? selection : index;
@@ -108,6 +112,7 @@ export function PortfolioGuide() {
     clearTimeout(timeout.current);
     worker.current?.terminate();
     worker.current = null;
+    setProgress(null);
     setBusy(false);
   }
   function choose(i: number) {
@@ -125,7 +130,7 @@ export function PortfolioGuide() {
     }
     setBusy(true);
     select(-1);
-    setMessage("Running Needle on this device…");
+    setMessage("Preparing Needle 3…");
     const fail = () => {
       stop();
       setMessage("Needle couldn’t load. Choose a topic above.");
@@ -135,11 +140,28 @@ export function PortfolioGuide() {
       timeout.current = window.setTimeout(fail, 60000);
       w.onerror = fail;
       w.onmessage = ({ data }) => {
+        if (worker.current !== w) return;
+        clearTimeout(timeout.current);
+        if (data.total || data.phase) {
+          // Limit stalled requests without cutting off active slow downloads.
+          timeout.current = window.setTimeout(fail, 60000);
+          setProgress(
+            data.total ? { loaded: data.loaded, total: data.total } : null,
+          );
+          setMessage(
+            data.total
+              ? "Loading Needle 3…"
+              : data.phase === "initializing"
+                ? "Starting Needle 3…"
+                : "Running Needle 3…",
+          );
+          return;
+        }
         if (data.failed) {
           fail();
           return;
         }
-        clearTimeout(timeout.current);
+        setProgress(null);
         setBusy(false);
         const i = routes.findIndex((r) => r.name === data.name);
         select(i);
@@ -233,6 +255,24 @@ export function PortfolioGuide() {
           Open-ended requests use Needle 3 on this device (37 MB first
           download).
         </small>
+        {progress && (
+          <div className="guide-download">
+            <div>
+              <span>
+                {(progress.loaded / 1e6).toFixed(1)} /{" "}
+                {(progress.total / 1e6).toFixed(1)} MB
+              </span>
+              <strong>
+                {Math.floor((100 * progress.loaded) / progress.total)}%
+              </strong>
+            </div>
+            <progress
+              aria-label="Needle 3 download"
+              max={progress.total}
+              value={progress.loaded}
+            />
+          </div>
+        )}
         <div role="status">
           {message && <small>{message}</small>}
           {route && (

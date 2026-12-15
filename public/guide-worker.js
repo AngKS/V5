@@ -2,15 +2,56 @@
 // receives one of four route names, never executable model output.
 importScripts("/needle/cactus.js");
 let engine;
+// Decoded sizes for the SHA-256 pinned files in scripts/needle.mjs.
+// Content-Length may be missing or refer to a compressed transfer.
+const runtimeSize = 1_241_703;
+const modelSize = 35_335_380;
+const total = runtimeSize + modelSize;
+
+async function download(file, size, offset) {
+  const url = "/needle/" + file;
+  // Large model files can exceed the browser HTTP cache entry limit.
+  // Only the public model is cached, never queries or visitor signals.
+  let cache;
+  let cached;
+  if (file === "needle3.cact") {
+    try {
+      cache = await caches.open("needle3-c9d915eca282");
+      cached = await cache.match(url);
+    } catch {
+      // Storage may be disabled.
+    }
+  }
+  const response = cached ?? (await fetch(url, { cache: "force-cache" }));
+  if (!response.ok || !response.body) throw Error("Download unavailable");
+  const reader = response.body.getReader();
+  const bytes = new Uint8Array(size);
+  let loaded = 0;
+  let last = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    bytes.set(value, loaded);
+    loaded += value.length;
+    const now = performance.now();
+    if (now - last >= 100 || loaded === size) {
+      self.postMessage({ loaded: offset + loaded, total });
+      last = now;
+    }
+  }
+  if (loaded !== size) throw Error("Incomplete download");
+  if (cache && !cached) {
+    await cache.put(url, new Response(bytes)).catch(() => {});
+  }
+  return bytes;
+}
+
 async function load() {
-  const wasm = await fetch("/needle/cactus.wasm");
-  if (!wasm.ok) throw Error("Runtime unavailable");
-  const m = await createCactus({ wasmBinary: await wasm.arrayBuffer() });
-  const response = await fetch("/needle/needle3.cact", {
-    cache: "force-cache",
-  });
-  if (!response.ok) throw Error("Needle unavailable");
-  const weights = new Uint8Array(await response.arrayBuffer());
+  self.postMessage({ loaded: 0, total });
+  const wasm = await download("cactus.wasm", runtimeSize, 0);
+  const weights = await download("needle3.cact", modelSize, runtimeSize);
+  self.postMessage({ phase: "initializing" });
+  const m = await createCactus({ wasmBinary: wasm.buffer });
   const addr = m._malloc(weights.length);
   if (!addr) throw Error("Insufficient memory");
   m.HEAPU8.set(weights, addr);
@@ -21,6 +62,7 @@ async function load() {
 self.onmessage = async ({ data: { query, tools } }) => {
   try {
     const m = await (engine ??= load());
+    self.postMessage({ phase: "running" });
     m._cactus_reset();
     if (
       m.ccall(
