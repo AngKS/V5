@@ -1,0 +1,183 @@
+.guide-trigger,
+.guide-dialog button {
+  cursor: pointer;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.guide-trigger {
+  margin-top: 14px;
+  color: var(--accent);
+  padding: 0;
+}
+.guide-trigger:hover,
+.guide-result a:hover {
+  text-decoration: underline;
+}
+.guide-float {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  right: 20px;
+  z-index: 35;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  padding: 0 15px;
+  box-shadow: 3px 3px var(--ink);
+}
+body:has(.guide-dialog[open]) {
+  overflow: hidden;
+}
+.guide-dialog {
+  color: var(--ink);
+  margin: auto;
+  padding: clamp(18px, 4vw, 32px);
+  width: min(530px, 94vw);
+  max-height: 90dvh;
+  border: 2px solid;
+  box-shadow: 6px 6px var(--ink);
+  background: var(--paper);
+  overscroll-behavior: contain;
+}
+.guide-dialog::backdrop {
+  background: rgb(18 23 35/55%);
+}
+.guide-dialog header,
+.guide-dialog form,
+.guide-topics,
+.guide-result div {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.guide-dialog header {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.guide-dialog h2 {
+  font:
+    700 clamp(30px, 7vw, 46px)/1 var(--font-display),
+    sans-serif;
+  text-transform: uppercase;
+  margin: 0;
+}
+.guide-dialog h2 span,
+.guide-result a,
+.guide-dialog button.guide-reset {
+  color: var(--accent);
+}
+.guide-dialog header button {
+  min-width: 44px;
+  border: 1px solid;
+}
+.guide-topics,
+.guide-result div {
+  flex-wrap: wrap;
+}
+.guide-topics button {
+  border: 1px solid;
+  flex: auto;
+  padding: 0 10px;
+  font-size: 14px;
+}
+.guide-topics button[aria-pressed="true"],
+.guide-dialog form button,
+.guide-dialog button:hover:not(.guide-reset) {
+  background: var(--accent);
+  color: white;
+}
+.guide-dialog form {
+  margin-top: 16px;
+  gap: 0;
+}
+.guide-dialog form input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid var(--ink);
+  height: 48px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 16px;
+}
+.guide-dialog form button {
+  height: 48px;
+  padding: 0 16px;
+}
+.guide-dialog small {
+  display: block;
+  margin-top: 10px;
+  line-height: 1.45;
+}
+.guide-result {
+  margin-top: 16px;
+  background: white;
+  padding: 18px;
+  border: 1px solid var(--ink);
+  box-shadow: 3px 3px var(--accent);
+}
+.guide-result h3 {
+  margin: 0;
+  font:
+    700 28px/1 var(--font-display),
+    sans-serif;
+}
+.guide-dialog p {
+  margin: 10px 0;
+  line-height: 1.5;
+}
+.guide-result a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  min-height: 40px;
+  margin-right: 12px;
+}
+.guide-dialog footer {
+  margin-top: 20px;
+  border-top: 1px solid #aaa;
+  padding-top: 12px;
+  font-size: 14px;
+}
+.guide-dialog label,
+.guide-dialog summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 40px;
+}
+.guide-dialog summary {
+  display: list-item;
+  line-height: 40px;
+  text-decoration: underline;
+}
+.guide-dialog input[type="checkbox"] {
+  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
+}
+.guide-score {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 95px 1fr 24px;
+  gap: 12px;
+}
+.guide-score meter {
+  width: 100%;
+}
+.guide-dialog button.guide-reset {
+  padding: 0;
+  text-decoration: underline;
+}
+@media (max-width: 480px) {
+  .guide-topics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}

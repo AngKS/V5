@@ -12,3 +12,7 @@ when adapting the site.
 
 Third-party packages, fonts, and other third-party materials retain their own
 licenses. This project is not affiliated with Marvel or Local Studio.
+
+The experimental guide serves Cactus Compute's Needle 3 weights and Cactus
+4.0.0 WebAssembly runtime under Apache-2.0 (see public/needle-license.txt).
+scripts/needle.mjs pins their original Hugging Face revisions and checksums.

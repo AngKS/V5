@@ -1,3 +1,4 @@
+import { PortfolioGuide } from "@/components/portfolio-guide";
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { ComicInk } from "@/components/comic-ink";
 import { CareerOverview } from "@/components/career-overview";
@@ -81,6 +82,7 @@ export default function Home() {
                   </span>
                 </a>
               </div>
+              <PortfolioGuide />
             </div>
             <figure className="portrait-panel">
               <div className="portrait-stage">

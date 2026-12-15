@@ -53,6 +53,19 @@ export function ProjectsCarousel() {
     ? selectedWork.slice(page * pageSize, (page + 1) * pageSize)
     : [];
 
+  useEffect(() => {
+    const show = (event: Event) => {
+      const i = selectedWork.findIndex(
+        (project) => project.id === (event as CustomEvent).detail,
+      );
+      if (i >= 0) {
+        navigating.current = false;
+        setPage(Math.floor(i / pageSize));
+      }
+    };
+    window.addEventListener("guide-project", show);
+    return () => window.removeEventListener("guide-project", show);
+  }, [pageSize]);
   useEffect(() => () => buffer.cancel(), [buffer]);
   useEffect(() => {
     const media = matchMedia("(max-width: 700px)");

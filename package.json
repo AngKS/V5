@@ -11,7 +11,9 @@
     "format": "prettier --write src tests *.json *.ts README.md",
     "files:upload": "tsx scripts/upload-files.ts",
     "resume:extract": "node scripts/extract-resume.mjs",
-    "media:optimize": "node scripts/optimize-media.mjs"
+    "media:optimize": "node scripts/optimize-media.mjs",
+    "prebuild": "node scripts/needle.mjs",
+    "predev": "node scripts/needle.mjs"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.101",

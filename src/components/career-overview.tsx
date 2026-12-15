@@ -33,7 +33,7 @@ const chapters = [
 
 export function CareerOverview() {
   return (
-    <div className="career-overview">
+    <div id="experience" className="career-overview">
       <div className="career-heading">
         <h3 className="comic-heading" data-portfolio-view="experience">
           <ComicInk>Experience</ComicInk>
