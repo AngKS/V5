@@ -1,5 +1,5 @@
-// Classic worker for Cactus 4.0's Emscripten build. The main thread only
-// receives one of four route names, never executable model output.
+// Classic worker for Cactus 4.0's Emscripten build. The main thread receives
+// only validated call names, confidence and timings.
 importScripts("/needle/cactus.js");
 let engine;
 // Decoded sizes for the SHA-256 pinned files in scripts/needle.mjs.
@@ -91,7 +91,15 @@ self.onmessage = async ({ data: { query, tools, preload } }) => {
       const result = JSON.parse(m.UTF8ToString(out));
       const calls = result.function_calls;
       self.postMessage({
-        name: result.success && calls?.length === 1 ? calls[0].name : null,
+        name:
+          result.success &&
+          calls?.length === 1 &&
+          !result.suppressed_calls?.length &&
+          !result.validation?.negation &&
+          !result.validation?.ungrounded?.length
+            ? calls[0].name
+            : null,
+        confidence: result.confidence,
         ms: Math.round(performance.now() - start),
       });
     } finally {

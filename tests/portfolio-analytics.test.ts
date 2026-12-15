@@ -81,10 +81,22 @@ test("portfolio tracking minimizes payloads and ignores opted-out or preview tra
       placement: "under_3s",
     });
     assert.equal(payloads[4].name, "guide_timing");
+    trackPortfolioPage("/playground");
+    for (let i = 0; i < 6; i++)
+      trackPortfolioEvent("needle_decision", "private-text", "profile");
+    const decisions = payloads.filter(
+      (event) => event.name === "needle_decision",
+    );
+    assert.equal(decisions.length, 6);
+    assert.ok(
+      decisions.every((event) => event.url === "/playground" && !event.data),
+    );
+    const beforeOptOut = payloads.length;
     privacy.doNotTrack = "1";
+    trackPortfolioEvent("llm_handoff");
     guideTiming("layout", performance.now());
     trackPortfolioEvent("resume_clicked", "pdf", "about");
-    assert.equal(payloads.length, 5);
+    assert.equal(payloads.length, beforeOptOut);
   } finally {
     if (originalWindow)
       Object.defineProperty(globalThis, "window", originalWindow);

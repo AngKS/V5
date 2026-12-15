@@ -1,0 +1,57 @@
+.guide-trigger,
+.guide-float {
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  font-weight: 600;
+  min-height: 44px;
+}
+.guide-trigger {
+  margin-top: 14px;
+  gap: 9px;
+}
+.guide-trigger:hover {
+  text-decoration: underline;
+}
+.guide-float {
+  position: fixed;
+  right: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  background: var(--paper);
+  z-index: 35;
+  min-height: 50px;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px var(--ink);
+  padding: 0 12px;
+}
+.guide-float span {
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 0;
+}
+.guide-float:is(:focus-visible, [data-expanded="true"]) span {
+  max-width: 170px;
+  margin-left: 9px;
+}
+@media (hover: hover) {
+  .guide-float:hover span {
+    max-width: 170px;
+    margin-left: 9px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-float span {
+    transition:
+      max-width 0.22s ease,
+      margin 0.22s ease;
+  }
+  .guide-float {
+    animation: float-in 0.25s ease-out;
+  }
+  @keyframes float-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}

@@ -46,7 +46,21 @@ export const routes = [
     ],
   },
 ] as const;
-export const tools = routes.map(({ name, description }) => ({
+export const tools = [
+  [
+    "show_resume",
+    "Show the resume, CV, hiring qualifications, career or work experience",
+  ],
+  [
+    "show_technical_projects",
+    "Show engineering projects, tech stack, architecture, GitHub source code or demos",
+  ],
+  [
+    "show_client_results",
+    "Show client outcomes, business impact or case studies",
+  ],
+  ["show_blog_posts", "Show blog articles, writing and personal interests"],
+].map(([name, description]) => ({
   name,
   description,
   parameters: { type: "object", properties: {} },

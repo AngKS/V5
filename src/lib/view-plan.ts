@@ -78,7 +78,23 @@ export function repoIndex(text: string) {
   return sources.findIndex((s) => s.keywords.test(text));
 }
 export const defaultSource = [3, 0, 1, 2];
-export type View = { layout: number; project: number; focus: number };
+export const catalog = [
+  "Career",
+  "Evidence",
+  "Work",
+  "Repos",
+  "Bio",
+  "Writing",
+] as const;
+export type Block = (typeof catalog)[number];
+export type View = {
+  layout: number;
+  project: number;
+  focus: number;
+  pinned?: boolean;
+  order?: Block[];
+  stories?: number[];
+};
 export const original: View = { layout: -1, project: 0, focus: -1 };
 export function restoreView(saved: string | null): View {
   try {
@@ -91,7 +107,22 @@ export function restoreView(saved: string | null): View {
       v.focus >= -1 &&
       v.focus < sources.length
     )
-      return { layout: v.layout, project: v.project, focus: v.focus };
+      return {
+        layout: v.layout,
+        project: v.project,
+        focus: v.focus,
+        ...(v.pinned === true ? { pinned: true } : {}),
+        ...(Array.isArray(v.order) &&
+        v.order.length <= catalog.length &&
+        v.order.every((b: Block) => catalog.includes(b))
+          ? { order: [...new Set<Block>(v.order)] }
+          : {}),
+        ...(Array.isArray(v.stories) &&
+        v.stories.length <= 10 &&
+        v.stories.every((n: number) => Number.isInteger(n) && n >= 0 && n < 10)
+          ? { stories: [...new Set<number>(v.stories)] }
+          : {}),
+      };
   } catch {}
   return original;
 }
@@ -101,7 +132,7 @@ const plans = [
   ["Evidence", "Work", "Repos", "Bio", "Career", "Writing"],
   ["Writing", "Repos", "Bio", "Work", "Career"],
 ] as const;
-export type Block = (typeof plans)[number][number];
+
 export function blocks(view: View): Block[] {
   const base: Block[] = [...(plans[view.layout] ?? [])];
   if (!base.length) return [];
@@ -111,7 +142,7 @@ export function blocks(view: View): Block[] {
       : view.layout === 1 && view.project !== 0
         ? "Work"
         : base[0];
-  return [priority, ...base.filter((b) => b !== priority)];
+  return [...new Set([...(view.order ?? []), priority, ...base])];
 }
 export function pageProgram(view: View) {
   return (

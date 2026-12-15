@@ -475,3 +475,63 @@ test("Q&A permits two portfolio lookup rounds then disables tools for its final 
     restore();
   }
 });
+
+test("playground uses the same guarded Anthropic account and returns only validated A2UI", async () => {
+  const restore = configured();
+  const old = globalThis.fetch;
+  let attempts = 0;
+  let sent: Record<string, unknown> = {};
+  const decision = {
+    profile: "Engineering manager",
+    project: "Sundown",
+    repository: "none",
+    priorities: ["Work", "Writing"],
+    stories: [0],
+    answer: "Sundown uses Bluetooth beacons.",
+  };
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    if (url.includes("/.well-known/vercel/rate-limit-api/"))
+      return new Response(null, { status: 204 });
+    if (url.includes("medium.com")) return new Response(null, { status: 503 });
+    if (url !== "https://api.anthropic.com/v1/messages")
+      throw Error("unexpected request");
+    attempts++;
+    sent = JSON.parse(init?.body as string);
+    return Response.json({
+      id: "msg_test",
+      type: "message",
+      role: "assistant",
+      model: "claude-haiku-5-5",
+      content: [{ type: "text", text: JSON.stringify(decision) }],
+      stop_reason: "end_turn",
+      stop_sequence: null,
+      usage: { input_tokens: 54, output_tokens: 40 },
+    });
+  };
+  try {
+    const req = questionRequest("How was Sundown built?");
+    req.headers.set(
+      "x-playground-view",
+      JSON.stringify({
+        layout: 1,
+        project: 1,
+        focus: -1,
+        extra: "never forward this",
+      }),
+    );
+    const res = await POST(req);
+    assert.equal(attempts, 1);
+    assert.equal(sent.model, "claude-haiku-5-5");
+    assert.doesNotMatch(JSON.stringify(sent), /never forward this/);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.version, "v0.9");
+    assert.equal(body.updateComponents.components[0].answer, decision.answer);
+    assert.equal(body.updateComponents.components[1].component, "Work");
+    assert.equal(body.updateComponents.components[2].component, "Writing");
+  } finally {
+    globalThis.fetch = old;
+    restore();
+  }
+});

@@ -22,14 +22,14 @@ import {
   Braces,
 } from "lucide-react";
 import { PreviewButton } from "./live-preview";
-import { type Sections, useGuideLayout } from "./adaptive-page";
+import { type Sections, useGuideLayout } from "./guide-layout";
 import { selectedWork } from "@/content/profile";
 import {
   type RepoMessage,
   defaultSource,
   sources,
   urlFor,
-  pageProgram,
+  blocks,
 } from "@/lib/view-plan";
 import {
   analyticsAttributes,
@@ -42,6 +42,10 @@ function Projects() {
   const { layout, focus } = useGuideLayout();
   const [selected, setSelected] = useState(
     focus >= 0 ? focus : defaultSource[layout],
+  );
+  useEffect(
+    () => setSelected(focus >= 0 ? focus : defaultSource[layout]),
+    [focus, layout],
   );
   const source = sources[selected];
   const { messages, sendMessage, status, stop } = useChat<RepoMessage>({
@@ -222,9 +226,12 @@ function Outcomes() {
       <div className="wrap">
         <h2 className="comic-heading">
           {
-            ["What I delivered", "Implementation notes", "Client results"][
-              layout
-            ]
+            [
+              "What I delivered",
+              "Implementation notes",
+              "Client results",
+              "Project outcomes",
+            ][layout]
           }
           <span>.</span>
         </h2>
@@ -318,19 +325,33 @@ const library = createLibrary({
 });
 export default function PageRenderer({ sections }: { sections: Sections }) {
   const view = useGuideLayout();
-  const program = pageProgram(view);
+  const reduced = useReducedMotion();
   return (
     <Slots.Provider value={sections}>
-      <Renderer
-        key={view.layout + ":" + view.focus}
-        response={program}
-        library={library}
-        isStreaming={false}
-        onError={(errors) => {
-          if (errors.length)
-            trackPortfolioEvent("guide_step", "renderer_error");
-        }}
-      />
+      {blocks(view).map((name, i) => (
+        <motion.div
+          key={name}
+          data-section={name}
+          layout={reduced ? false : "position"}
+          initial={reduced ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: reduced ? 0 : timing.switch,
+            delay: reduced ? 0 : Math.min(i, 3) * 0.05,
+            layout: { duration: timing.reveal, ease: [0.22, 1, 0.36, 1] },
+          }}
+        >
+          <Renderer
+            response={`root = Page([${name}()])`}
+            library={library}
+            isStreaming={false}
+            onError={(errors) => {
+              if (errors.length)
+                trackPortfolioEvent("guide_step", "renderer_error");
+            }}
+          />
+        </motion.div>
+      ))}
     </Slots.Provider>
   );
 }

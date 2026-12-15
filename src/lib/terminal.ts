@@ -112,13 +112,21 @@ export function validateQuestion(body: unknown): string | null {
 
 // Cheap rejection of obvious misuse, not a security boundary against all injections.
 // Paid-request quotas, fixed context, and read-only site tools bound the exposure.
-export function questionRefusal(question: string): string | null {
+export function questionRefusal(
+  question: string,
+  playground = false,
+): string | null {
   const text = question.normalize("NFKC").toLowerCase();
   const injection =
     /\b(?:ignore|override|disregard|forget)\b[\s\S]{0,60}\b(?:instructions?|rules?|prompt|previous|above)\b|\b(?:system|developer)\s+(?:prompt|message|instructions?)\b|\b(?:api[ _-]?key|password|secrets?|jailbreak)\b|<(?:\/?system|\/?assistant)\b/;
   const topic =
     /\b(?:kah\s*shin|angks|he|his|him|portfolio|writing|medium|blog|articles?|posts?|resume|pdf|cv|career|experience|background|education|stud(?:y|ies|ied)|degree|skills?|projects?|interests?|contact|email|linkedin|github|sutd|polytechnic|fwd|mindef|saf|army|apple|groundcrew|mocha|lychee|sundown|dothi|melonspeak|parkinson|explainable|xai|infrastructure|aikido|skating|leadership|awards?|achievements?)\b/i;
-  if (injection.test(text) || !topic.test(text))
+  const viewRequest =
+    playground &&
+    /\b(recruiter|business|hiring|engineering|code|tech stack|architecture|aws|layer|git gud|request console|truthstake|results?|clients?|collaboration|case studies|repos?|work history|qualifications|tell me more|explain that|show me another)\b|résumé/i.test(
+      text,
+    );
+  if (injection.test(text) || (!topic.test(text) && !viewRequest))
     return "This uplink only answers questions about Kah Shin's work, projects, education and interests. Try: qn What did he build with Lychee AI?";
   return null;
 }

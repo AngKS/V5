@@ -1,6 +1,16 @@
 export const analyticsHostname = "www.thatasiandude.com";
 
+export const routingEvents = [
+  "needle_decision",
+  "llm_handoff",
+  "llm_success",
+  "llm_failed",
+  "needle_unavailable",
+] as const;
+export type RoutingEvent = (typeof routingEvents)[number];
+
 const eventNames = [
+  ...routingEvents,
   "guide_step",
   "guide_timing",
   "guide_layout",
@@ -20,7 +30,7 @@ const eventNames = [
 ] as const;
 
 type EventName = (typeof eventNames)[number];
-type Page = "/" | "/engine" | "/404";
+type Page = "/" | "/playground" | "/engine" | "/404";
 type TrackerPayload = Record<string, unknown>;
 type AnalyticsEntry = {
   page: Page;
@@ -40,6 +50,7 @@ declare global {
 
 const pageTitles: Record<Page, string> = {
   "/": "Portfolio",
+  "/playground": "Playground",
   "/engine": "Engine room",
   "/404": "Page not found",
 };
@@ -63,7 +74,8 @@ export function analyticsPermitted() {
 }
 
 export function analyticsPage(pathname: string): Page {
-  if (pathname === "/" || pathname === "/engine") return pathname;
+  if (pathname === "/" || pathname === "/engine" || pathname === "/playground")
+    return pathname;
   return "/404";
 }
 
@@ -127,6 +139,12 @@ export function trackPortfolioEvent(
   if (failed || !analyticsPermitted()) return;
   const page = currentPage ?? analyticsPage(window.location.pathname);
   if (!currentPage) trackPortfolioPage(page);
+  // Count each completed routing step once, even after repeated identical
+  // decisions. No prompt, confidence, profile or distinctive label is sent.
+  if (routingEvents.some((event) => event === name)) {
+    enqueue({ page, name });
+    return;
+  }
   const data = { target: safeLabel(target), placement: safeLabel(placement) };
   const key = JSON.stringify([name, data.target, data.placement]);
   const count = counts.get(key) ?? 0;

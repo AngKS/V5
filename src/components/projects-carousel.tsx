@@ -14,7 +14,7 @@ import {
   useInView,
   useReducedMotion,
 } from "motion/react";
-import { useGuideLayout } from "./adaptive-page";
+import { useGuideLayout } from "./guide-layout";
 import { selectedWork } from "@/content/profile";
 import { blocks } from "@/lib/view-plan";
 import { formatProjectDate } from "@/lib/project-date";
@@ -57,7 +57,7 @@ export function ProjectsCarousel() {
   const { layout, project } = view;
   const hasResults = blocks(view).includes("Evidence");
   const projects =
-    layout === 1 || layout === 2
+    layout >= 0
       ? [selectedWork[project], ...selectedWork.filter((_, i) => i !== project)]
       : selectedWork;
   const featured = showingFeatured

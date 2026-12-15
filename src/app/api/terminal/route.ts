@@ -3,6 +3,7 @@ import { isStepCount, streamText } from "ai";
 import { terminalInstructions } from "@/content/terminal-knowledge";
 import { questionRefusal, validateQuestion } from "@/lib/terminal";
 import { reserveQuestion } from "@/lib/terminal-guard";
+import { playgroundResponse } from "@/lib/playground-model";
 import { terminalTools } from "@/lib/terminal-tools";
 
 export const runtime = "nodejs";
@@ -25,9 +26,19 @@ const fail = (text: string, status: number, retryAfter?: number) =>
 export async function POST(request: Request) {
   // Browser-origin checks reduce cross-site abuse; they are not authentication.
   const origin = request.headers.get("origin");
+  const url = new URL(request.url);
+  // Next's standalone listener can report its wildcard bind address here.
+  // Only accept the actual host of a same-origin browser request in that case.
+  const host = request.headers.get("host");
+  const samePreview =
+    process.env.VERCEL !== "1" &&
+    url.hostname === "0.0.0.0" &&
+    request.headers.get("sec-fetch-site") === "same-origin" &&
+    !!host &&
+    (origin === "https://" + host || origin === "http://" + host);
   if (
     !origin ||
-    origin !== new URL(request.url).origin ||
+    (origin !== url.origin && !samePreview) ||
     ["cross-site", "same-site"].includes(
       request.headers.get("sec-fetch-site") ?? "",
     )
@@ -80,7 +91,8 @@ export async function POST(request: Request) {
   }
   if (!question || question.length > 600)
     return fail("Ask a question of 1–600 characters.", 400);
-  const refusal = questionRefusal(question);
+  const playground = request.headers.has("x-playground-view");
+  const refusal = questionRefusal(question, playground);
   if (refusal) return fail(refusal, 422);
   if (!process.env.ANTHROPIC_API_KEY)
     return fail(
@@ -97,6 +109,9 @@ export async function POST(request: Request) {
       permit.status,
       permit.retryAfter,
     );
+
+  if (playground)
+    return playgroundResponse(request, question, anthropic(MODEL));
 
   const abort = new AbortController();
   const signal = AbortSignal.any([

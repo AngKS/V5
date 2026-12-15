@@ -1,121 +1,16 @@
 "use client";
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  lazy,
-  Suspense,
-  type ReactNode,
-} from "react";
+import { type ReactNode } from "react";
 import { ArrowUpRight, CodeXml, BookOpen, Compass } from "lucide-react";
 import { profile, selectedWork } from "@/content/profile";
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
-import { original, restoreView, sources, type View } from "@/lib/view-plan";
-import { PreviewProvider } from "./live-preview";
+import { sources } from "@/lib/view-plan";
+import { useGuideLayout } from "./guide-layout";
 import { ComicArt } from "./art";
 import { motion, useReducedMotion } from "motion/react";
 import { timing } from "./motion";
 import { routes } from "@/lib/guide";
 import "./adaptive-page.css";
 
-const storageKey = "portfolio.view.v1";
-const acceptanceKey = "portfolio.guide.ack.v1";
-const PageRenderer = lazy(() => import("./page-renderer"));
-const Layout = createContext({
-  ...original,
-  pick: (_i: number) => {},
-  apply: (_v: View) => {},
-  accepted: false,
-  acknowledge: () => {},
-});
-export const useGuideLayout = () => useContext(Layout);
-export function AdaptivePage({
-  children,
-  header,
-}: {
-  children: ReactNode;
-  header: ReactNode;
-}) {
-  const [view, setView] = useState(original);
-  const [accepted, accept] = useState(false);
-  useEffect(() => {
-    try {
-      if (localStorage.getItem(acceptanceKey) === "yes") {
-        accept(true);
-        setView(restoreView(sessionStorage.getItem(storageKey)));
-      }
-    } catch {}
-  }, []);
-  function acknowledge() {
-    accept(true);
-    try {
-      localStorage.setItem(acceptanceKey, "yes");
-    } catch {}
-  }
-  function apply(v: View) {
-    setView(v);
-    try {
-      if (v.layout < 0) sessionStorage.removeItem(storageKey);
-      else sessionStorage.setItem(storageKey, JSON.stringify(v));
-    } catch {}
-  }
-  return (
-    <Layout.Provider
-      value={{
-        ...view,
-        accepted,
-        acknowledge,
-        apply,
-        pick: (project) => apply({ ...view, project }),
-      }}
-    >
-      <PreviewProvider view={view.layout}>
-        {header}
-        <main id="main" tabIndex={-1} data-layout={routes[view.layout]?.name}>
-          {children}
-        </main>
-      </PreviewProvider>
-    </Layout.Provider>
-  );
-}
-export type Sections = {
-  work: ReactNode;
-  about: ReactNode;
-  writing: ReactNode;
-  career: ReactNode;
-};
-export function AdaptiveSections(sections: Sections) {
-  const { layout } = useGuideLayout();
-  const standard = (
-    <>
-      {sections.work}
-      {sections.about}
-      {sections.writing}
-    </>
-  );
-  if (layout < 0) return standard;
-  return (
-    <Suspense fallback={standard}>
-      <PageRenderer sections={sections} />
-    </Suspense>
-  );
-}
-export function AdaptiveBio({
-  children,
-  career,
-}: {
-  children: ReactNode;
-  career: ReactNode;
-}) {
-  const { layout } = useGuideLayout();
-  return (
-    <>
-      {children}
-      {layout < 0 && career}
-    </>
-  );
-}
 export function AdaptiveVisual({ children }: { children: ReactNode }) {
   const { layout, project, focus } = useGuideLayout();
   const reduced = useReducedMotion();

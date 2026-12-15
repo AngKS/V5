@@ -2,13 +2,29 @@
 
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import type { Article } from "@/lib/content";
+import { motion, useReducedMotion } from "motion/react";
+import { useGuideLayout } from "./guide-layout";
+import { timing } from "./motion";
 import "./writing-list.css";
 
 export function WritingList({ articles }: { articles: Article[] }) {
+  const { layout, stories = [] } = useGuideLayout();
+  const reduced = useReducedMotion();
+  const ranked =
+    layout < 0
+      ? articles
+      : [...new Set([...stories, ...articles.keys()])]
+          .map((i) => articles[i])
+          .filter(Boolean);
   return (
     <div className="writing-list">
-      {articles.map(({ date, title, url, excerpt, cover }) => (
-        <article className="writing-card" key={url}>
+      {ranked.map(({ date, title, url, excerpt, cover }) => (
+        <motion.article
+          layout={layout >= 0 && !reduced ? "position" : false}
+          transition={{ layout: { duration: timing.reveal } }}
+          className="writing-card"
+          key={url}
+        >
           {cover && (
             <img
               src={cover}
@@ -45,7 +61,7 @@ export function WritingList({ articles }: { articles: Article[] }) {
             </h3>
             {excerpt && <p className="writing-excerpt">{excerpt}</p>}
           </div>
-        </article>
+        </motion.article>
       ))}
     </div>
   );
