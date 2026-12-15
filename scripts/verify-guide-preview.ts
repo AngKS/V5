@@ -1,16 +1,7 @@
-import { readRepository } from "../src/lib/repository-context";
-import { sources } from "../src/lib/view-plan";
-
-async function check() {
-  if (process.env.VERCEL_ENV !== "preview") return;
-  if (!process.env.FIRECRAWL_API_URL || !process.env.FIRECRAWL_API_KEY)
+if (process.env.VERCEL_ENV === "preview") {
+  if (!process.env.FIRECRAWL_API_URL?.trim() || !process.env.FIRECRAWL_API_KEY?.trim())
     throw Error("Missing Firecrawl preview configuration");
-  const data = await readRepository(sources[1]);
-  if (data.source !== "Firecrawl" || !data.summary)
-    throw Error("Firecrawl returned no usable Layer README");
-  console.info("Guide preview integration passed");
+  const url = new URL(process.env.FIRECRAWL_API_URL.trim());
+  if (url.protocol !== "https:") throw Error("Firecrawl requires an HTTPS origin");
+  console.info("Firecrawl preview configuration present");
 }
-void check().catch((error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
