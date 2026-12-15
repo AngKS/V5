@@ -1,5 +1,9 @@
 "use client";
 import "./projects-carousel.css";
+import {
+  analyticsAttributes,
+  trackPortfolioEvent,
+} from "@/lib/portfolio-analytics";
 import { PanelLoader } from "./panel-loader";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
@@ -72,6 +76,7 @@ export function ProjectsCarousel({
       .catch(() => {
         if (active) {
           navigating.current = false;
+          trackPortfolioEvent("archive_load_failed", "catalog");
           setError("Couldn’t load these projects. Give it another try.");
           setLoading(false);
         }
@@ -82,7 +87,7 @@ export function ProjectsCarousel({
   }, [buffer, visible, page, pageSize, retry]);
   const totalPages = data ? Math.ceil(data.total / pageSize) : 0;
   const go = useCallback(
-    (next: number) => {
+    (next: number, input: "keyboard" | "wheel" | "swipe" | "button") => {
       if (
         loading ||
         navigating.current ||
@@ -92,6 +97,11 @@ export function ProjectsCarousel({
       )
         return;
       navigating.current = true;
+      trackPortfolioEvent(
+        "archive_page_requested",
+        next > page ? "next" : "previous",
+        input,
+      );
       setDirection(next > page ? 1 : -1);
       setPage(next);
     },
@@ -131,7 +141,7 @@ export function ProjectsCarousel({
       burst.distance += event.deltaX * scale;
       if (Math.abs(burst.distance) >= 55) {
         burst.fired = true;
-        go(page + (burst.distance > 0 ? 1 : -1));
+        go(page + (burst.distance > 0 ? 1 : -1), "wheel");
       }
     };
     element.addEventListener("wheel", onWheel, { passive: false });
@@ -160,11 +170,11 @@ export function ProjectsCarousel({
         if (event.target !== event.currentTarget) return;
         if (event.key === "ArrowRight") {
           event.preventDefault();
-          go(page + 1);
+          go(page + 1, "keyboard");
         }
         if (event.key === "ArrowLeft") {
           event.preventDefault();
-          go(page - 1);
+          go(page - 1, "keyboard");
         }
       }}
     >
@@ -209,13 +219,16 @@ export function ProjectsCarousel({
           const dy = event.changedTouches[0].clientY - touch.current.y;
           touch.current = null;
           if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5)
-            go(page + (dx < 0 ? 1 : -1));
+            go(page + (dx < 0 ? 1 : -1), "swipe");
         }}
       >
         {error ? (
           <div className="repo-message" role="alert">
             <p>{error}</p>
-            <button onClick={() => setRetry((value) => value + 1)}>
+            <button
+              {...analyticsAttributes("interface_action", "retry", "archive")}
+              onClick={() => setRetry((value) => value + 1)}
+            >
               Try again
             </button>
           </div>
@@ -265,7 +278,16 @@ export function ProjectsCarousel({
                       tabIndex={0}
                     >
                       <h3>
-                        <a href={project.url} target="_blank" rel="noreferrer">
+                        <a
+                          href={project.url}
+                          {...analyticsAttributes(
+                            "outbound_clicked",
+                            project.repo.toLowerCase(),
+                            "archive_title",
+                          )}
+                          target="_blank"
+                          rel="noreferrer"
+                        >
                           {project.repo
                             .replaceAll("_", " ")
                             .replaceAll("-", " ")}
@@ -287,6 +309,11 @@ export function ProjectsCarousel({
                         target="_blank"
                         rel="noreferrer"
                         aria-label={`View ${project.repo} on GitHub`}
+                        {...analyticsAttributes(
+                          "outbound_clicked",
+                          project.repo.toLowerCase(),
+                          "archive_link",
+                        )}
                       >
                         View repository
                       </a>
@@ -300,7 +327,7 @@ export function ProjectsCarousel({
       </div>
       <div className="repo-pagination">
         <button
-          onClick={() => go(page - 1)}
+          onClick={() => go(page - 1, "button")}
           type="button"
           aria-disabled={loading || page === 0}
           aria-controls={viewportId}
@@ -326,7 +353,7 @@ export function ProjectsCarousel({
           </div>
         </div>
         <button
-          onClick={() => go(page + 1)}
+          onClick={() => go(page + 1, "button")}
           type="button"
           aria-disabled={loading || !totalPages || page >= totalPages - 1}
           aria-controls={viewportId}

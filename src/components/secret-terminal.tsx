@@ -1,4 +1,6 @@
 "use client";
+
+import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
 import "./terminal.css";
 import { TerminalText } from "./terminal-text";
 import { Icon } from "@/components/icon";
@@ -217,6 +219,11 @@ export default function SecretTerminal({
     }
     setEntries((items) => [...items.slice(-39), { command: raw, text: "" }]);
     setBusy(true);
+    trackPortfolioEvent(
+      "interface_action",
+      "question_submitted",
+      "interactive_panel",
+    );
     setAnnouncement("Connecting to the Q&A uplink.");
     const abort = new AbortController();
     controller.current = abort;
@@ -262,6 +269,11 @@ export default function SecretTerminal({
         answer = "No reply from the uplink. Please try again.";
       flush();
     } catch {
+      trackPortfolioEvent(
+        "interface_action",
+        abort.signal.aborted ? "question_stopped" : "question_failed",
+        "interactive_panel",
+      );
       answer += abort.signal.aborted
         ? "\n[Transmission stopped.]"
         : "\n[Connection lost. Please try again.]";

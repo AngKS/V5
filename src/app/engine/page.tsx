@@ -1,3 +1,4 @@
+import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import type { Metadata } from "next";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -40,7 +41,15 @@ export default function EnginePage() {
       )}
       <DiscoveryAward id="engine" />
       <PortfolioWebMCP />
-      <a className="skip-link" href="#engine-station-select">
+      <a
+        className="skip-link"
+        href="#engine-station-select"
+        {...analyticsAttributes(
+          "navigation_clicked",
+          "station_selector",
+          "engine_skip_link",
+        )}
+      >
         Skip to station selector
       </a>
       <main className="engine-page">

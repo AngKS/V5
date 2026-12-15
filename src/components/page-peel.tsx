@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
 import { PageCurl } from "./page-curl";
 
 const SkillFactory = dynamic(() => import("./skill-factory"));
@@ -49,6 +50,7 @@ export function PagePeel() {
         onClick={() => {
           if (document.documentElement.classList.contains("cyber-breach"))
             return;
+          trackPortfolioEvent("interface_action", "open", "interest_gallery");
           setOpen(true);
         }}
         hidden={open}
@@ -58,7 +60,16 @@ export function PagePeel() {
       </button>
       {open && (
         <Suspense fallback={null}>
-          <SkillFactory onClose={() => setOpen(false)} />
+          <SkillFactory
+            onClose={() => {
+              trackPortfolioEvent(
+                "interface_action",
+                "close",
+                "interest_gallery",
+              );
+              setOpen(false);
+            }}
+          />
         </Suspense>
       )}
     </>

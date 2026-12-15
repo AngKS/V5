@@ -1,4 +1,5 @@
 "use client";
+import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { Icon } from "@/components/icon";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -115,7 +116,12 @@ export function PandaIntro({ children }: { children: ReactNode }) {
               </motion.p>
               <span className="eyebrow">A CURIOUS MIND. A FAMILIAR FACE.</span>
             </div>
-            <button type="button" className="panda-skip" onClick={dismiss}>
+            <button
+              type="button"
+              className="panda-skip"
+              {...analyticsAttributes("interface_action", "skip", "intro")}
+              onClick={dismiss}
+            >
               SKIP INTRO <Icon name="arrow-up-right" />
             </button>
           </motion.div>

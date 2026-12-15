@@ -1,4 +1,5 @@
 "use client";
+import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import Link from "next/link";
 import { Icon } from "@/components/icon";
 
@@ -47,6 +48,7 @@ export function Discoveries() {
         className="engine-room"
         href="/engine"
         prefetch={false}
+        {...analyticsAttributes("navigation_clicked", "engine", "footer")}
         onClick={() => awardStamp("engine")}
       >
         <span aria-hidden="true">
@@ -57,7 +59,10 @@ export function Discoveries() {
           <Icon name="arrow-up-right" />
         </span>
       </Link>
-      <details className="discovery-passport">
+      <details
+        className="discovery-passport"
+        data-portfolio-disclosure="discoveries"
+      >
         <summary>
           Discovery passport{" "}
           <span>

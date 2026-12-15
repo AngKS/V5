@@ -1,3 +1,4 @@
+import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { ComicInk } from "@/components/comic-ink";
 import { CareerOverview } from "@/components/career-overview";
 import { PortfolioWebMCP } from "@/components/portfolio-webmcp";
@@ -23,7 +24,11 @@ export default function Home() {
   return (
     <>
       <PortfolioWebMCP />
-      <a className="skip-link" href="#main">
+      <a
+        className="skip-link"
+        href="#main"
+        {...analyticsAttributes("navigation_clicked", "main", "skip_link")}
+      >
         Skip to content
       </a>
       <div id="home" />
@@ -32,7 +37,11 @@ export default function Home() {
         <section className="intro-hero wrap" aria-labelledby="hero-title">
           <div className="intro-grid">
             <div className="intro-copy">
-              <h1 id="hero-title" className="comic-heading">
+              <h1
+                id="hero-title"
+                className="comic-heading"
+                data-portfolio-view="hero"
+              >
                 <ComicInk>KAH SHIN ANG</ComicInk>
                 <span className="glitch-dot" aria-hidden="true">
                   .
@@ -46,13 +55,25 @@ export default function Home() {
                 Science and Design at SUTD.
               </p>
               <div className="intro-actions">
-                <a className="intro-primary" href="#portfolio">
+                <a
+                  className="intro-primary"
+                  href="#portfolio"
+                  {...analyticsAttributes(
+                    "navigation_clicked",
+                    "selected_work",
+                    "hero",
+                  )}
+                >
                   Selected work{" "}
                   <span aria-hidden="true">
                     <Icon name="arrow-down" />
                   </span>
                 </a>
-                <a className="intro-secondary" href={profile.resume}>
+                <a
+                  className="intro-secondary"
+                  href={profile.resume}
+                  {...analyticsAttributes("resume_clicked", "pdf", "hero")}
+                >
                   Résumé (PDF){" "}
                   <span aria-hidden="true">
                     <Icon name="arrow-up-right" />
@@ -86,7 +107,11 @@ export default function Home() {
         >
           <div className="wrap">
             <div className="section-heading">
-              <h2 id="portfolio-title" className="comic-heading">
+              <h2
+                id="portfolio-title"
+                className="comic-heading"
+                data-portfolio-view="selected_work"
+              >
                 <ComicInk>Selected work</ComicInk>
                 <span className="glitch-dot" aria-hidden="true">
                   .
@@ -95,20 +120,39 @@ export default function Home() {
             </div>
             <div className="project-grid">
               {selectedWork.map(
-                ({ name, description, contribution, outcome, link }) => (
+                ({ id, name, description, contribution, outcome, link }) => (
                   <article className="project project-body" key={name}>
-                    <h3>{name}</h3>
+                    <h3
+                      data-portfolio-view={id}
+                      data-portfolio-view-kind="project"
+                    >
+                      {name}
+                    </h3>
                     <p>{description}</p>
                     <p>{contribution}</p>
                     <div className="project-footer">
                       <p>{outcome}</p>
-                      {link && <a href={link.href}>{link.label}</a>}
+                      {link && (
+                        <a
+                          href={link.href}
+                          {...analyticsAttributes(
+                            "outbound_clicked",
+                            id,
+                            "selected_work",
+                          )}
+                        >
+                          {link.label}
+                        </a>
+                      )}
                     </div>
                   </article>
                 ),
               )}
             </div>
-            <details className="project-archive">
+            <details
+              className="project-archive"
+              data-portfolio-disclosure="github_archive"
+            >
               <summary>GitHub archive</summary>
               <Suspense>
                 <ProjectsFeed />
@@ -116,6 +160,11 @@ export default function Home() {
               <a
                 className="text-link"
                 href={`${profile.github}?tab=repositories`}
+                {...analyticsAttributes(
+                  "outbound_clicked",
+                  "github",
+                  "archive",
+                )}
               >
                 View all repositories on GitHub <Icon name="arrow-up-right" />
               </a>
@@ -126,7 +175,7 @@ export default function Home() {
           <div className="wrap">
             <div className="about-grid">
               <div className="about-title">
-                <h2 className="comic-heading">
+                <h2 className="comic-heading" data-portfolio-view="about">
                   <ComicInk>A LITTLE</ComicInk>
                   <br />
                   <ComicInk>CONTEXT</ComicInk>
@@ -145,7 +194,11 @@ export default function Home() {
                   At SUTD, I study Computer Science and Design (expected 2029)
                   and lead the AI Interest Group.
                 </p>
-                <a className="text-link" href={profile.resume}>
+                <a
+                  className="text-link"
+                  href={profile.resume}
+                  {...analyticsAttributes("resume_clicked", "pdf", "about")}
+                >
                   Résumé (PDF) <Icon name="arrow-up-right" />
                 </a>
               </div>
@@ -160,7 +213,11 @@ export default function Home() {
           aria-labelledby="writing-title"
         >
           <div className="writing-grid">
-            <h2 id="writing-title" className="comic-heading">
+            <h2
+              id="writing-title"
+              className="comic-heading"
+              data-portfolio-view="writing"
+            >
               <ComicInk>Writing</ComicInk>
               <span className="glitch-dot" aria-hidden="true">
                 .
@@ -200,7 +257,13 @@ async function WritingFeed() {
   if (!url) return null;
 
   return (
-    <a className="text-link" href={url} target="_blank" rel="noreferrer">
+    <a
+      className="text-link"
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      {...analyticsAttributes("outbound_clicked", "medium_profile", "writing")}
+    >
       READ ON MEDIUM <Icon name="arrow-up-right" />
     </a>
   );

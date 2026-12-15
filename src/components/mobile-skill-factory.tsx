@@ -1,5 +1,7 @@
 "use client";
 
+import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
+
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { SkillMachine } from "./skill-machine";
@@ -170,7 +172,15 @@ export default function MobileSkillFactory({
                   className="floorplan-room"
                   aria-pressed={selected === index}
                   aria-controls="floorplan-detail"
-                  onClick={() => setSelected(index)}
+                  onClick={() => {
+                    if (selected !== index)
+                      trackPortfolioEvent(
+                        "interface_action",
+                        room.kind,
+                        "interest_gallery",
+                      );
+                    setSelected(index);
+                  }}
                 >
                   <span className="room-number">0{index + 1}</span>
                   <span className="room-station">{room.station}</span>

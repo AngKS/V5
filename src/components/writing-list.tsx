@@ -1,5 +1,6 @@
 "use client";
 
+import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import type { Article } from "@/lib/content";
 import "./writing-list.css";
 
@@ -31,7 +32,16 @@ export function WritingList({ articles }: { articles: Article[] }) {
               {date === "On Medium" ? "Medium" : `${date} · Medium`}
             </p>
             <h3>
-              <a href={url}>{title}</a>
+              <a
+                href={url}
+                {...analyticsAttributes(
+                  "outbound_clicked",
+                  "medium_story",
+                  "writing",
+                )}
+              >
+                {title}
+              </a>
             </h3>
             {excerpt && <p className="writing-excerpt">{excerpt}</p>}
           </div>

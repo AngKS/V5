@@ -1,5 +1,6 @@
 "use client";
 
+import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { useEffect, useRef, useState } from "react";
 
 const interests = [
@@ -63,6 +64,11 @@ export function InterestsMarquee() {
         type="button"
         aria-pressed={paused}
         title={paused ? "Tap to resume" : "Tap to pause"}
+        {...analyticsAttributes(
+          "interface_action",
+          paused ? "resume" : "pause",
+          "interests",
+        )}
         onClick={() => setPaused((value) => !value)}
       ></button>
     </div>

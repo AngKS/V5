@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
+import { PortfolioAnalytics } from "@/components/portfolio-analytics";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { site } from "@/content/site";
 import localFont from "next/font/local";
@@ -106,7 +106,7 @@ export default function RootLayout({
         <MotionProvider>
           <PandaIntro>{children}</PandaIntro>
         </MotionProvider>
-        <Analytics />
+        <PortfolioAnalytics />
         <SpeedInsights />
       </body>
     </html>

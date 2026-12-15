@@ -1,4 +1,5 @@
 "use client";
+import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { Icon } from "@/components/icon";
 import { profile } from "@/content/profile";
 
@@ -124,6 +125,7 @@ export function Header() {
           className="wordmark"
           data-cyber="ANGKS"
           href="#home"
+          {...analyticsAttributes("navigation_clicked", "home", "header")}
           aria-label="Kah Shin, home"
         >
           ANGKS
@@ -136,12 +138,29 @@ export function Header() {
         </noscript>
         <nav className="desktop-nav" aria-label="Main navigation">
           {links.map(([label, id]) => (
-            <a key={id} href={`#${id}`} data-cyber={label}>
+            <a
+              key={id}
+              href={`#${id}`}
+              data-cyber={label}
+              {...analyticsAttributes(
+                "navigation_clicked",
+                id === "portfolio" ? "selected_work" : id,
+                "header",
+              )}
+            >
               {label}
             </a>
           ))}
         </nav>
-        <a className="header-note" href="#contact">
+        <a
+          className="header-note"
+          href="#contact"
+          {...analyticsAttributes(
+            "navigation_clicked",
+            "contact",
+            "header_cta",
+          )}
+        >
           LET’S TALK{" "}
           <span>
             <Icon name="arrow-up-right" />
@@ -152,6 +171,11 @@ export function Header() {
           className="menu-button"
           aria-expanded={open}
           aria-controls="mobile-menu"
+          {...analyticsAttributes(
+            "interface_action",
+            open ? "close" : "open",
+            "mobile_menu",
+          )}
           onClick={() => setOpen(!open)}
         >
           {open ? "CLOSE" : "MENU"} <Icon name={open ? "minus" : "plus"} />
@@ -168,13 +192,23 @@ export function Header() {
               exit={{ opacity: 0 }}
             >
               {links.map(([label, id]) => (
-                <a key={id} href={`#${id}`} onClick={() => setOpen(false)}>
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  {...analyticsAttributes(
+                    "navigation_clicked",
+                    id === "portfolio" ? "selected_work" : id,
+                    "mobile_menu",
+                  )}
+                  onClick={() => setOpen(false)}
+                >
                   {label} <Icon name="arrow-up-right" />
                 </a>
               ))}
               <a
                 className="mobile-resume-button"
                 href={profile.resume}
+                {...analyticsAttributes("resume_clicked", "pdf", "mobile_menu")}
                 onClick={() => setOpen(false)}
               >
                 Résumé (PDF) <Icon name="arrow-up-right" />

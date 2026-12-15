@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
 import { awardStamp, readStamps, BREACH_REPLAY_EVENT } from "@/lib/discoveries";
 import { setBreachMode, useBreachMode } from "@/lib/breach-mode";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -27,6 +28,11 @@ export function TerminalHatch() {
   const [atHatch, setAtHatch] = useState(false);
   const cooldown = useRef(0);
   const applyMode = useCallback((mode: "breach" | "restore") => {
+    trackPortfolioEvent(
+      "interface_action",
+      mode === "breach" ? "alternate" : "restore",
+      "appearance",
+    );
     setBreachMode(mode === "breach");
     if (mode === "breach") awardStamp("breach");
     if (!document.querySelector(".engine-page"))
@@ -60,6 +66,7 @@ export function TerminalHatch() {
     [applyMode],
   );
   const close = useCallback(() => {
+    trackPortfolioEvent("interface_action", "close", "interactive_panel");
     setOpen(false);
     setPrimed(false);
     setPull(0);
@@ -95,7 +102,10 @@ export function TerminalHatch() {
   }, []);
 
   useEffect(() => {
-    if (open) awardStamp("terminal");
+    if (open) {
+      trackPortfolioEvent("interface_action", "open", "interactive_panel");
+      awardStamp("terminal");
+    }
   }, [open]);
 
   useEffect(() => {

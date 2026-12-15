@@ -1,3 +1,4 @@
+import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { Icon } from "@/components/icon";
 import Link from "next/link";
 import { TerminalHatch } from "@/components/terminal-hatch";
@@ -8,7 +9,15 @@ export default function NotFound() {
   return (
     <main className="not-detected wrap">
       <DiscoveryAward id="lost" />
-      <Link className="wordmark" href="/">
+      <Link
+        className="wordmark"
+        href="/"
+        {...analyticsAttributes(
+          "navigation_clicked",
+          "home",
+          "not_found_wordmark",
+        )}
+      >
         ANGKS
         <span>
           <Icon name="starburst" />
@@ -22,7 +31,11 @@ export default function NotFound() {
         <span className="accent">.</span>
       </h1>
       <p>This page isn’t here.</p>
-      <Link href="/" className="text-link">
+      <Link
+        href="/"
+        className="text-link"
+        {...analyticsAttributes("navigation_clicked", "home", "not_found")}
+      >
         BACK HOME <Icon name="arrow-up-right" />
       </Link>
       <Discoveries />

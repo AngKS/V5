@@ -27,6 +27,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { engineStations } from "@/content/engine";
 import type { EngineScene } from "@/lib/engine-scene";
+import {
+  analyticsAttributes,
+  trackPortfolioEvent,
+} from "@/lib/portfolio-analytics";
 import { useBreachMode } from "@/lib/breach-mode";
 
 export function EngineFactory({
@@ -67,6 +71,8 @@ export function EngineFactory({
     : null;
 
   const select = useCallback((id: string) => {
+    if (selection.current !== id)
+      trackPortfolioEvent("engine_station_selected", id);
     focusDetails.current = true;
     selection.current = id;
     setSelected(id);
@@ -89,6 +95,7 @@ export function EngineFactory({
   }, []);
 
   const reset = useCallback(() => {
+    trackPortfolioEvent("interface_action", "reset", "engine");
     selection.current = null;
     setSelected(null);
     setDetailsReady(false);
@@ -96,6 +103,7 @@ export function EngineFactory({
   }, []);
 
   const close = useCallback(() => {
+    trackPortfolioEvent("interface_action", "close_station", "engine");
     reset();
     selector.current?.focus({ preventScroll: true });
   }, [reset]);
@@ -131,6 +139,7 @@ export function EngineFactory({
           onUnavailable: () => {
             if (!disposed) {
               scene.current = null;
+              trackPortfolioEvent("engine_render_unavailable", "webgl");
               setStatus("unavailable");
               setDetailsReady(true);
             }
@@ -146,6 +155,7 @@ export function EngineFactory({
       })
       .catch(() => {
         if (!disposed) {
+          trackPortfolioEvent("engine_render_unavailable", "scene");
           setStatus("unavailable");
           setDetailsReady(true);
         }
@@ -187,12 +197,19 @@ export function EngineFactory({
 
   function toggleMotion() {
     const next = !paused;
+    trackPortfolioEvent(
+      "interface_action",
+      next ? "pause" : "resume",
+      "engine",
+    );
     setPaused(next);
     pauseState.current = next;
     scene.current?.pause(next);
   }
 
   function setNavigationMode(mode: "orbit" | "pan") {
+    if (navigation !== mode)
+      trackPortfolioEvent("interface_action", mode, "engine");
     setNavigation(mode);
     scene.current?.navigate(mode);
   }
@@ -245,6 +262,7 @@ export function EngineFactory({
               <Link
                 href="/"
                 aria-label="Back to portfolio"
+                {...analyticsAttributes("navigation_clicked", "home", "engine")}
                 title="Back to portfolio"
               >
                 <ArrowLeft aria-hidden="true" />
@@ -264,7 +282,15 @@ export function EngineFactory({
           </div>
           <DropdownMenu
             open={menuOpen}
-            onOpenChange={setMenuOpen}
+            onOpenChange={(open) => {
+              if (open)
+                trackPortfolioEvent(
+                  "interface_action",
+                  "open_station_selector",
+                  "engine",
+                );
+              setMenuOpen(open);
+            }}
             modal={false}
           >
             <DropdownMenuTrigger asChild>
@@ -350,6 +376,7 @@ export function EngineFactory({
             size="icon"
             type="button"
             onClick={() => scene.current?.zoom(1)}
+            {...analyticsAttributes("interface_action", "zoom_in", "engine")}
             disabled={status !== "ready"}
             aria-label="Zoom in"
             title="Zoom in"
@@ -361,6 +388,7 @@ export function EngineFactory({
             size="icon"
             type="button"
             onClick={() => scene.current?.zoom(-1)}
+            {...analyticsAttributes("interface_action", "zoom_out", "engine")}
             disabled={status !== "ready"}
             aria-label="Zoom out"
             title="Zoom out"
@@ -434,6 +462,7 @@ export function EngineFactory({
             <a
               className="engine-source"
               href="https://github.com/AngKS/V5"
+              {...analyticsAttributes("outbound_clicked", "source", "engine")}
               target="_blank"
               rel="noreferrer"
             >

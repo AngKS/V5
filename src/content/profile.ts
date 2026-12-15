@@ -50,6 +50,7 @@ export const education = [
   },
 ] as const;
 export const selectedWork: ReadonlyArray<{
+  id: string;
   name: string;
   description: string;
   contribution: string;
@@ -57,6 +58,7 @@ export const selectedWork: ReadonlyArray<{
   link?: { label: string; href: string };
 }> = [
   {
+    id: "lychee-ai",
     name: "Lychee AI",
     description: "A Chrome side-panel assistant that can work with the page you’re browsing.",
     contribution:
@@ -68,6 +70,7 @@ export const selectedWork: ReadonlyArray<{
     },
   },
   {
+    id: "sundown",
     name: "Sundown",
     description:
       "A prototype that uses Bluetooth beacons to show indoor locations on a nursing-home floor plan.",
@@ -76,6 +79,7 @@ export const selectedWork: ReadonlyArray<{
     outcome: "Measured under 3 seconds from signal to dashboard in project tests.",
   },
   {
+    id: "mocha-docs",
     name: "Mocha Docs",
     description: "A search tool for teams working with scanned and digital documents.",
     contribution:

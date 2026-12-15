@@ -40,7 +40,7 @@ export const engineStations: EngineStation[] = [
     description:
       "Vercel builds and serves the site. Static assets use its delivery layer; Functions run the API routes.",
     detail:
-      "Vercel Analytics measures traffic and Speed Insights reports real-user performance. The resume PDF is served directly from this deployment.",
+      "Umami measures anonymous traffic and interactions. Vercel Speed Insights reports real-user performance. The resume PDF is served directly from this deployment.",
   },
   {
     id: "writing",
