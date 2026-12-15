@@ -94,8 +94,8 @@ export function Header() {
     };
   }, [open]);
   const links = [
+    ["Work", "portfolio"],
     ["About", "about"],
-    ["Portfolio", "portfolio"],
     ["Writing", "writing"],
     ["Contact", "contact"],
   ];
@@ -131,6 +131,9 @@ export function Header() {
             <Icon name="starburst" />
           </span>
         </a>
+        <noscript>
+          <span className="static-navigation" hidden />
+        </noscript>
         <nav className="desktop-nav" aria-label="Main navigation">
           {links.map(([label, id]) => (
             <a key={id} href={`#${id}`} data-cyber={label}>
@@ -172,12 +175,9 @@ export function Header() {
               <a
                 className="mobile-resume-button"
                 href={profile.resume}
-                target="_blank"
-                rel="noopener noreferrer"
                 onClick={() => setOpen(false)}
-                aria-label="My Resume (PDF on Google Drive, opens in a new tab)"
               >
-                My Resume <Icon name="arrow-up-right" />
+                Résumé (PDF) <Icon name="arrow-up-right" />
               </a>
             </motion.nav>
           )}

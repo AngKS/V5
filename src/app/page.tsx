@@ -31,6 +31,35 @@ export default function Home() {
       <main id="main">
         <section className="intro-hero wrap" aria-labelledby="hero-title">
           <div className="intro-grid">
+            <div className="intro-copy">
+              <h1 id="hero-title" className="comic-heading">
+                <ComicInk>KAH SHIN ANG</ComicInk>
+                <span className="glitch-dot" aria-hidden="true">
+                  .
+                </span>
+              </h1>
+              <p className="intro-statement">
+                I build AI tools and the infrastructure that runs them.
+              </p>
+              <p className="intro-description">
+                I’m a Solutions Architect at GroundCrew.io and study Computer
+                Science and Design at SUTD.
+              </p>
+              <div className="intro-actions">
+                <a className="intro-primary" href="#portfolio">
+                  Selected work{" "}
+                  <span aria-hidden="true">
+                    <Icon name="arrow-down" />
+                  </span>
+                </a>
+                <a className="intro-secondary" href={profile.resume}>
+                  Résumé (PDF){" "}
+                  <span aria-hidden="true">
+                    <Icon name="arrow-up-right" />
+                  </span>
+                </a>
+              </div>
+            </div>
             <figure className="portrait-panel">
               <div className="portrait-stage">
                 <span className="portrait-star" aria-hidden="true">
@@ -42,41 +71,11 @@ export default function Home() {
                   alt="Illustrated portrait of Kah Shin wearing glasses and a hoodie"
                   width={1460}
                   height={1099}
-                  sizes="(max-width: 700px) 115vw, (max-width: 1200px) 60vw, 700px"
+                  sizes="(max-width: 700px) 365px, (max-width: 1200px) 60vw, 700px"
                   preload
                 />
               </div>
             </figure>
-            <div className="intro-copy">
-              <p className="intro-greeting">Hey, I’m</p>
-              <h1 id="hero-title" className="comic-heading">
-                <ComicInk>KAH SHIN</ComicInk>
-                <span className="glitch-dot">.</span>
-              </h1>
-              <p className="intro-statement">
-                Curious about intelligence.
-                <br />
-                Serious about building things.
-              </p>
-              <p className="intro-description">
-                I explore computer vision, explainable AI, and the
-                infrastructure that brings ideas to life.
-              </p>
-              <div className="intro-actions">
-                <a className="intro-primary" href="#portfolio">
-                  EXPLORE MY WORK{" "}
-                  <span aria-hidden="true">
-                    <Icon name="arrow-up-right" />
-                  </span>
-                </a>
-                <a className="intro-secondary" href="#about">
-                  A LITTLE ABOUT ME{" "}
-                  <span aria-hidden="true">
-                    <Icon name="arrow-down" />
-                  </span>
-                </a>
-              </div>
-            </div>
           </div>
         </section>
         <InterestsMarquee />
