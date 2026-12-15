@@ -77,12 +77,32 @@ export function extract(
     source: origin,
   };
 }
+// Accept a hostname copied from a dashboard, while keeping requests HTTPS-only.
+export function firecrawlBase(value: string) {
+  const address = value
+    .trim()
+    .replace(/^(['"])(.*)\1$/, "$2")
+    .trim();
+  if (!address || address.startsWith("/") || address.includes("\\"))
+    throw Error("Invalid Firecrawl host");
+  const base = new URL(
+    address.includes("://") ? address : "https://" + address,
+  );
+  if (
+    base.protocol !== "https:" ||
+    base.username ||
+    base.password ||
+    base.search ||
+    base.hash
+  )
+    throw Error("Expected HTTPS origin");
+  return base;
+}
 export async function readRepository(item: Source): Promise<RepoInfo> {
-  const key = process.env.FIRECRAWL_API_KEY;
+  const key = process.env.FIRECRAWL_API_KEY?.trim();
   if (key && process.env.FIRECRAWL_API_URL) {
     try {
-      const base = new URL(process.env.FIRECRAWL_API_URL);
-      if (base.protocol !== "https:") throw Error("Expected HTTPS");
+      const base = firecrawlBase(process.env.FIRECRAWL_API_URL);
       const res = await fetch(new URL("/v2/scrape", base), {
         method: "POST",
         redirect: "error",
