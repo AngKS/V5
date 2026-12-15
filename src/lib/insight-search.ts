@@ -1,6 +1,6 @@
 import type { Encoder } from "./embeddings";
 import { languageStats, type Fact, type Insights } from "./insight-data";
-import { type Block, type View } from "./view-plan";
+import { type Block, type View, sources } from "./view-plan";
 import { localAnswer } from "./playground";
 
 const stop = new Set(
@@ -20,7 +20,18 @@ const concepts: [RegExp, string][] = [
   ],
   [/\b(cloud|infrastructure|serverless)\b/i, "aws lambda serverless"],
   [/\b(identity checks?|onboarding|compliance)\b/i, "kyc aml verification"],
-  [/\b(search|retrieval|rag)\b/i, "retrieval faiss indexing"],
+  [
+    /\b(search|retrieval|rag|documents?|paperwork)\b/i,
+    "retrieval faiss indexing document",
+  ],
+  [/\b(e-?commerce|shopping|online store)\b/i, "storefront catalog shopping"],
+  [/\b(spirals?|parkinsons?|illness|handwriting)\b/i, "hand drawn spirals"],
+  [/\b(finance|financial|insurance|insurtech)\b/i, "fwd chatbot insurance"],
+  [/\b(machine learning|ai|deep learning)\b/i, "models ml engineering"],
+  [
+    /\b(how .+ built|how did \w+ build|architect\w*|implementation|tech stack)\b/i,
+    "engineered pipeline runtime",
+  ],
 ];
 function terms(text: string) {
   return (
@@ -65,6 +76,12 @@ export function searchFacts(query: string, facts: Fact[], encode?: Encoder) {
       )
       .map((f) => f.id),
   );
+  const leadership =
+    /\b(leadership|manag\w+ (?:a |the )?(?:people|teams?))\b/i.test(query);
+  const namedProjects =
+    query
+      .toLowerCase()
+      .match(/\b(sundown|lychee|mocha|dothi|fwd|groundcrew|mindef)\b/g) ?? [];
   const ranked = facts
     .map((fact) => {
       const title = terms(fact.title);
@@ -87,7 +104,9 @@ export function searchFacts(query: string, facts: Fact[], encode?: Encoder) {
         (titleHit ? 0.5 : 0) +
         coverage * 0.76 +
         cosine +
-        related * 0.42;
+        related * 0.42 +
+        (namedProjects.some((name) => title.includes(name)) ? 1.3 : 0) +
+        (leadership && /\b(led|president)\b/i.test(fact.text) ? 1 : 0);
       return { fact, score, exact, coverage, cosine, related };
     })
     .filter(({ fact, exact, coverage, cosine, related }) => {
@@ -149,7 +168,7 @@ function activityAnswer(query: string, data: Insights) {
   const month = activity.months.find((m) => {
     const [name, year] = monthLabel(m.month).split(" ");
     return (
-      query.toLowerCase().includes(name.toLowerCase()) &&
+      new RegExp("\\b" + name + "[a-z]*\\b", "i").test(query) &&
       (query.includes(year) ||
         (!/\b20\d\d\b/.test(query) && year === activity.to.slice(0, 4)))
     );
@@ -186,7 +205,7 @@ function languageAnswer(query: string, data: Insights) {
   const { count, languages, stars, starred } = repoStats(data);
   if (!count)
     return "GitHub’s repository statistics are unavailable right now.";
-  if (/\bstars?|starred\b/i.test(query))
+  if (/\b(stars?|starred)\b/i.test(query))
     return (
       "The " +
       count +
@@ -207,6 +226,77 @@ function languageAnswer(query: string, data: Insights) {
       : "")
   );
 }
+function recentAnswer(query: string, data: Insights) {
+  if (!data.recent)
+    return "GitHub’s recent activity feed is unavailable right now.";
+  const selected = data.recent.find((r) =>
+    compact(query).includes(compact(r.repo.split("/")[1])),
+  );
+  const row = selected ?? data.recent[0];
+  if (!row)
+    return "No pushes or pull request events appear in GitHub’s latest public sample.";
+  return (
+    "GitHub’s recent public feed shows " +
+    row.pushes +
+    " pushes and " +
+    row.pullRequests +
+    " pull request events for " +
+    row.repo +
+    "."
+  );
+}
+function summarize(matches: Fact[], query: string, data: Insights) {
+  const lead = matches[0];
+  const repoList = matches.filter((m) => m.type === "GitHub");
+  if (
+    repoList.length > 1 &&
+    /\b(compare|versus|vs|and|difference)\b/i.test(query)
+  ) {
+    return repoList
+      .slice(0, 2)
+      .map((f) => {
+        const source = sources.find((s) => s.repo === f.title);
+        const project = data.projects.find((p) => p.name === f.title);
+        return (
+          (source?.name ?? f.title) +
+          (project?.language ? " (" + project.language + ")" : "") +
+          " — " +
+          (source?.summary ?? f.text).slice(0, 125)
+        );
+      })
+      .join(" ")
+      .slice(0, 530);
+  }
+  if (lead.type === "GitHub") {
+    const source = sources.find((s) => s.repo === lead.title);
+    const project = data.projects.find((p) => p.name === lead.title);
+    return (
+      (source?.name ?? lead.title) +
+      " — " +
+      (source?.summary ?? project?.description ?? lead.text).slice(0, 360)
+    );
+  }
+  if (lead.text.startsWith("Led an 8-person"))
+    return (
+      "At MINDEF, Kah Shin led eight people as project manager and lead developer." +
+      (matches.some((f) => f.text.startsWith("President, SUTD"))
+        ? " His résumé also lists the presidency of SUTD’s AI Interest Group."
+        : "")
+    );
+  if (
+    lead.title === "Sundown" &&
+    /\b(built|build|architecture|how)\b/i.test(query)
+  )
+    return "Sundown uses Bluetooth beacons to estimate indoor positions. A serverless AWS pipeline sends updates to a live floor plan in under three seconds in project tests.";
+  return (
+    lead.title +
+    " — “" +
+    (lead.text.length > 295
+      ? lead.text.slice(0, 290).replace(/\s+\S*$/, "") + "…"
+      : lead.text) +
+    "”"
+  );
+}
 export function localInsight(
   query: string,
   view: View,
@@ -219,17 +309,18 @@ export function localInsight(
   let answer = localAnswer(view);
   const order: Block[] = [...(view.order ?? [])];
   if (first === "Contributions") answer = activityAnswer(query, data);
+  else if (first === "Recent") answer = recentAnswer(query, data);
   else if (first === "Languages") answer = languageAnswer(query, data);
-  else if (lead && first !== "Writing" && first !== "Metrics") {
+  else if (
+    lead &&
+    first !== "Metrics" &&
+    !(
+      first === "Writing" &&
+      /\b(blog|writing|articles?|posts?|medium)\b/i.test(query)
+    )
+  ) {
     order.unshift("Sources");
-    const quote =
-      lead.text.length > 295
-        ? lead.text.slice(0, 290).replace(/\s+\S*$/, "") + "…"
-        : lead.text;
-    answer =
-      lead.type === "Résumé"
-        ? lead.title + " — “" + quote + "”"
-        : lead.title + " — " + quote;
+    answer = summarize(matches, query, data);
   }
   const selected = order.includes("Sources") ? matches.map((f) => f.id) : [];
   return {

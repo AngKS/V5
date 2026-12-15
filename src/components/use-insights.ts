@@ -17,7 +17,12 @@ function load() {
       if (!res.ok) throw Error("Public portfolio unavailable");
       return (await res.json()) as Insights;
     })
-    .catch(() => ({ facts: publicFacts([]), projects: [], activity: null })));
+    .catch(() => ({
+      facts: publicFacts([]),
+      projects: [],
+      activity: null,
+      recent: null,
+    })));
 }
 function encoder() {
   return (model ??= fetch("/potion-2m-q8.bin", {

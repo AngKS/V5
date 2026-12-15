@@ -23,6 +23,7 @@ import { profile } from "@/content/profile";
 import { routes } from "@/lib/guide";
 import { createSurface, profiles } from "@/lib/playground";
 import { localSurface, routeQuestion } from "@/lib/needle-routing";
+import { checkRouting } from "@/lib/check-routing";
 import { blocks, original, restoreView, type View } from "@/lib/view-plan";
 import {
   trackPortfolioEvent as track,
@@ -56,6 +57,7 @@ const labels: Record<RoutingEvent, string> = {
 const links = {
   Sources: ["Sources", "sources"],
   Contributions: ["Contributions", "contributions"],
+  Recent: ["Recent activity", "recent"],
   Languages: ["Repositories", "languages"],
   Metrics: ["Key figures", "metrics"],
   Career: ["Experience", "experience"],
@@ -83,7 +85,10 @@ function Panda() {
   );
 }
 
-export function PortfolioGuide(sections: Sections) {
+export function PortfolioGuide({
+  preview,
+  ...sections
+}: Sections & { preview?: boolean }) {
   const router = useRouter();
   const reduced = useReducedMotion();
   const [accepted, accept] = useState<boolean | null>(null);
@@ -93,6 +98,7 @@ export function PortfolioGuide(sections: Sections) {
   const [notice, setNotice] = useState("");
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState("");
+  const [diagnostic, setDiagnostic] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const [modal, setModal] = useState<"terms" | "profiles" | "usage" | null>(
     null,
@@ -215,6 +221,26 @@ export function PortfolioGuide(sections: Sections) {
     setPersonalise(false);
     track("guide_step", "reset");
     window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  async function verify() {
+    if (!preview || job.current) return;
+    const controller = new AbortController();
+    job.current = controller;
+    setBusy("Checking routing…");
+    setDiagnostic("Checking Needle…");
+    try {
+      setDiagnostic(
+        await checkRouting(infer, controller.signal, () =>
+          setDiagnostic("Needle passed. Checking Anthropic…"),
+        ),
+      );
+    } catch {
+      if (!controller.signal.aborted)
+        setDiagnostic("Routing test interrupted.");
+    } finally {
+      job.current = null;
+      setBusy("");
+    }
   }
   async function ask() {
     const q = question.trim();
@@ -541,6 +567,17 @@ export function PortfolioGuide(sections: Sections) {
                     Handoffs count requests to the site. Completed handoffs
                     count valid AI responses.
                   </small>
+                  {preview && (
+                    <div className="routing-check">
+                      <Button type="button" onClick={verify} disabled={!!busy}>
+                        Test routing
+                      </Button>
+                      <p role="status">
+                        {diagnostic ||
+                          "Two sample questions, one live handoff. Excluded from these counts."}
+                      </p>
+                    </div>
+                  )}
                 </div>
               ) : null}
             </div>

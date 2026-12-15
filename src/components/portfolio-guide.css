@@ -421,6 +421,20 @@ body:has(.guide-dialog[open]) {
 .usage small {
   line-height: 1.5;
 }
+.routing-check {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #aaa;
+}
+.routing-check button {
+  background: var(--accent);
+  color: white;
+  border-radius: 0;
+  padding: 10px 16px;
+}
+.routing-check button:disabled {
+  opacity: 0.7;
+}
 @media (max-width: 700px) {
   .play-answer {
     align-items: flex-start;

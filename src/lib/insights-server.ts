@@ -1,7 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fetchSearchProjects } from "./projects";
-import { type Insights, publicFacts, parseCalendar } from "./insight-data";
+import {
+  type Insights,
+  publicFacts,
+  parseCalendar,
+  recentWork,
+} from "./insight-data";
 import { type Encoder, loadEncoder } from "./embeddings";
 
 async function calendar() {
@@ -14,11 +19,19 @@ async function calendar() {
 }
 
 export async function getInsights(): Promise<Insights> {
-  const [activity, projects] = await Promise.all([
+  const [activity, projects, recent] = await Promise.all([
     calendar().catch(() => null),
     fetchSearchProjects().catch(() => []),
+    fetch("https://api.github.com/users/AngKS/events/public?per_page=100", {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(4000),
+    })
+      .then(async (response) =>
+        response.ok ? recentWork(await response.json()) : null,
+      )
+      .catch(() => null),
   ]);
-  return { activity, projects, facts: publicFacts(projects) };
+  return { activity, projects, recent, facts: publicFacts(projects) };
 }
 let encoder: Promise<Encoder | undefined> | undefined;
 export function serverEncoder() {

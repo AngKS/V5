@@ -39,6 +39,7 @@ import "./page-renderer.css";
 import {
   SourceCards,
   Contributions as ActivityGraph,
+  RecentActivity,
   Languages as RepositoryGraph,
   Metrics as KeyFigures,
 } from "./portfolio-metrics";
@@ -317,6 +318,12 @@ const Contributions = defineComponent({
   props: z.object({}),
   component: ActivityGraph,
 });
+const Recent = defineComponent({
+  name: "Recent",
+  description: "Recent GitHub pushes and pull request events by repository",
+  props: z.object({}),
+  component: RecentActivity,
+});
 const Languages = defineComponent({
   name: "Languages",
   description: "Primary languages and stars",
@@ -343,6 +350,7 @@ const Page = defineComponent({
         Evidence.ref,
         Sources.ref,
         Contributions.ref,
+        Recent.ref,
         Languages.ref,
         Metrics.ref,
       ]),
@@ -364,6 +372,7 @@ const library = createLibrary({
     Evidence,
     Sources,
     Contributions,
+    Recent,
     Languages,
     Metrics,
   ],

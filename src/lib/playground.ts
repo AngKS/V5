@@ -60,6 +60,7 @@ export function updateSurface(view: View, answer: string) {
           focus: view.focus,
           stories: view.stories ?? [],
           matches: view.matches ?? [],
+          starred: view.starred ?? false,
           answer,
         },
         ...children.map((id) => ({ id, component: id })),
@@ -80,6 +81,7 @@ const root = z.strictObject({
     .max(sources.length - 1),
   stories: storyIds,
   matches: z.array(z.string().regex(factID)).max(3).optional(),
+  starred: z.boolean().optional(),
   answer: z.string().max(540),
 });
 const message = z.strictObject({
@@ -109,6 +111,7 @@ export function readSurface(data: unknown) {
       order,
       stories,
       ...(page.matches?.length ? { matches: page.matches } : {}),
+      ...(page.starred ? { starred: true } : {}),
     },
     answer,
   };
@@ -131,15 +134,24 @@ export function localView(text: string, previous: View, explicit = -1): View {
   const order: Block[] = [];
   if (text) {
     if (
+      /\b(push(?:es|ed)?|pull requests?|prs|contributed|recent (?:work|github|activity|contributions?))\b/i.test(
+        text,
+      ) ||
+      (/\b(repos?|repositor(?:y|ies))\b/i.test(text) &&
+        /\b(contributions?|activity)\b/i.test(text))
+    )
+      order.push("Recent");
+    if (
       /\b(contributions?|commits?|activity|active days?|streak|busiest month)\b/i.test(
         text,
       )
     )
       order.push("Contributions");
     if (
-      /\b(languages?|stars?|most starred|repo(?:sitory)? stats|github stats|how many repos(?:itories)?)\b/i.test(
+      /\b(languages?|stars?|starred|repo(?:sitory)? stats|github stats|how many repos(?:itories)?)\b/i.test(
         text,
-      )
+      ) &&
+      !/\b(resume|cv|skills)\b|résumé/i.test(text)
     )
       order.push("Languages");
     if (
@@ -147,7 +159,7 @@ export function localView(text: string, previous: View, explicit = -1): View {
       !order.length
     )
       order.push("Metrics");
-    if (/\b(blog|writing|articles?|posts?|medium|read)\b/i.test(text))
+    if (/\b(blog|writing|articles?|posts?|medium)\b/i.test(text))
       order.push("Writing");
     if (focus >= 0 || /\b(github|repositories|repos?|code)\b/i.test(text))
       order.push("Repos");
@@ -165,10 +177,18 @@ export function localView(text: string, previous: View, explicit = -1): View {
       order.push("Bio");
   }
   if (explicit < 0 && match(text) < 0 && order[0] === "Career") layout = 0;
-  return { layout, project, focus, order };
+  return {
+    layout,
+    project,
+    focus,
+    order,
+    ...(/\b(stars?|starred)\b/i.test(text) ? { starred: true } : {}),
+  };
 }
 export function localAnswer(view: View) {
   const first = blocks(view)[0];
+  if (first === "Recent")
+    return "Recent public pushes and pull request events from GitHub.";
   if (first === "Contributions")
     return "Kah Shin’s GitHub contribution calendar is shown by month.";
   if (first === "Languages")

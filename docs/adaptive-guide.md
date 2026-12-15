@@ -10,6 +10,22 @@ The homepage has a fixed layout. Its hero link and floating compass open `/playg
 - A worker or model download failure uses a local fallback. It does not send a question to the server. If a handoff fails, a local layout is still available.
 - The server needs `ANTHROPIC_API_KEY` and the same Vercel rate limit rule as terminal Q&A. Local development and missing configuration fail closed.
 
+## Evidence and charts
+
+After acknowledgement the client loads `/api/insights` and a self-hosted 2.2 MB quantized [Potion Base 2M](https://huggingface.co/minishlab/potion-base-2M) model. The endpoint accepts no search terms. The same hybrid search runs in the browser for local answers and on the server for an Anthropic handoff. It combines cosine similarity with exact names, term coverage and domain vocabulary. If the model fails to load, name and term matching still work. Rebuild the checked-in model asset with `node scripts/pack-search.mjs`. The packer verifies the upstream file hashes.
+
+| A2UI section | What it shows | Example question |
+| --- | --- | --- |
+| `Sources` | Up to three linked résumé excerpts or public repository cards | Compare Layer and MelonSpeak |
+| `Metrics` | Résumé figures with their units and project context | What impact did he have? |
+| `Contributions` | Monthly profile contributions and active days | Which month had the most GitHub contributions? |
+| `Recent` | Public push and pull request events grouped by repository | Which repos has he contributed to? |
+| `Languages` | Repository counts by primary language and the most starred projects | Which GitHub repos have the most stars? |
+
+The catalog uses the public résumé extraction, public repository descriptions, topics, selected README summaries and reviewed project notes. It excludes empty, archived and forked repositories from statistics. GitHub requests use fixed endpoints with hourly revalidation. Contribution totals must match the public profile calendar. The first and last months can be partial. The calendar combines activity types and may include anonymous private activity. It cannot attribute commits to repositories. Recent work uses up to 100 public events, shows the ten busiest matching repositories and counts events rather than distinct pull requests. Missing data remains unavailable.
+
+The model can arrange the catalog. Application code chooses the source IDs, constructs the links and calculates every chart from source data. A saved layout stores public reference IDs and chart state. It contains no search text or vectors.
+
 ## Usage
 
 Open the chart icon at the top right of the playground for this tab's counts. For aggregate counts on the production domain, filter Umami events by `/playground` and compare the following event totals for the same period.
@@ -25,6 +41,8 @@ Open the chart icon at the top right of the playground for this tab's counts. Fo
 Needle's resolution share is `needle_decision / (needle_decision + llm_handoff)`. Profile buttons do not contribute. Handoffs measure routing, so use the provider dashboard for billable requests and token usage. A single handoff can involve multiple model steps. An interrupted visit can leave a handoff without a recorded outcome.
 
 Umami respects the existing production hostname and privacy controls. Preview counts are tab-local. Analytics exclude message text, model reasoning and exact confidence.
+
+In Vercel Preview, **Model usage → Test routing** runs two fixed prompts through the real worker. It expects a local résumé decision followed by one handoff for a question about Sundown. A passing run requires a validated A2UI answer from the guarded terminal endpoint. Diagnostics have separate counters. A live test consumes provider quota.
 
 ## Storage and controls
 

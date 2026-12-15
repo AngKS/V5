@@ -1,5 +1,5 @@
 "use client";
-import { useContext, useState, type ReactNode } from "react";
+import { useContext, useState, useEffect, type ReactNode } from "react";
 import {
   ArrowUpRight,
   FileText,
@@ -138,7 +138,9 @@ export function Contributions() {
   const [selected, select] = useState("");
   const activity = data?.activity;
   const months = activity?.months ?? [];
-  const max = Math.max(1, ...months.map((m) => m.count));
+  const peak = Math.max(1, ...months.map((m) => m.count));
+  const step = 10 ** Math.floor(Math.log10(peak / 4));
+  const max = Math.max(4, 4 * Math.ceil(peak / 4 / step) * step);
   const row = months.find((m) => m.month === selected);
   return (
     <Panel title="Contributions" id="contributions">
@@ -161,6 +163,11 @@ export function Contributions() {
             role="group"
             aria-label="Contributions by month"
           >
+            <div className="chart-axis" aria-hidden>
+              {[4, 3, 2, 1, 0].map((i) => (
+                <span key={i}>{num((i * max) / 4)}</span>
+              ))}
+            </div>
             {months.map((m) => {
               const label = monthLabel(m.month);
               const name = label + " · " + num(m.count) + " contributions";
@@ -191,9 +198,54 @@ export function Contributions() {
     </Panel>
   );
 }
+export function RecentActivity() {
+  const data = useContext(InsightData);
+  return (
+    <Panel title="Recent activity" id="recent">
+      {!data?.recent ? (
+        <Missing loading={!data} />
+      ) : !data.recent.length ? (
+        <p>No push or pull request events in the latest public sample.</p>
+      ) : (
+        <div className="recent-work">
+          <table>
+            <caption>
+              Push and pull request events in GitHub’s latest public sample
+            </caption>
+            <thead>
+              <tr>
+                <th>Repository</th>
+                <th>Pushes</th>
+                <th>PR events</th>
+                <th>Latest</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.recent.slice(0, 10).map((row) => (
+                <tr key={row.repo}>
+                  <th scope="row">
+                    <a href={"https://github.com/" + row.repo}>
+                      {row.repo}
+                      <ArrowUpRight size={16} />
+                    </a>
+                  </th>
+                  <td>{row.pushes}</td>
+                  <td>{row.pullRequests}</td>
+                  <td>{row.latest}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Panel>
+  );
+}
 export function Languages() {
   const data = useContext(InsightData);
-  const [stars, setStars] = useState(false);
+  const { starred } = useGuideLayout();
+  const [stars, setStars] = useState(!!starred);
+  useEffect(() => setStars(!!starred), [starred]);
   const stats = data && repoStats(data);
   const rows: [string, number][] = stats
     ? stars
@@ -249,7 +301,9 @@ export function Languages() {
                     )}
                   </dt>
                   <dd>
-                    <i style={{ width: (100 * n) / max + "%" }} />
+                    <span>
+                      <i style={{ width: (100 * n) / max + "%" }} />
+                    </span>
                     {num(n)}
                   </dd>
                 </div>

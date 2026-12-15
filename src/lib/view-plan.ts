@@ -87,6 +87,7 @@ export const catalog = [
   "Writing",
   "Sources",
   "Contributions",
+  "Recent",
   "Languages",
   "Metrics",
 ] as const;
@@ -100,6 +101,7 @@ export type View = {
   order?: Block[];
   stories?: number[];
   matches?: string[];
+  starred?: boolean;
 };
 export const original: View = { layout: -1, project: 0, focus: -1 };
 export function restoreView(saved: string | null): View {
@@ -118,6 +120,7 @@ export function restoreView(saved: string | null): View {
         project: v.project,
         focus: v.focus,
         ...(v.pinned === true ? { pinned: true } : {}),
+        ...(v.starred === true ? { starred: true } : {}),
         ...(Array.isArray(v.matches) &&
         v.matches.length <= 3 &&
         v.matches.every(

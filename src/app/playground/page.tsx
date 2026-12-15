@@ -16,6 +16,7 @@ export const metadata: Metadata = {
 export default function Playground() {
   return (
     <PortfolioGuide
+      preview={process.env.VERCEL_ENV === "preview"}
       work={<WorkSection />}
       writing={<WritingSection />}
       career={<CareerOverview />}

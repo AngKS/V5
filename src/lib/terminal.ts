@@ -123,7 +123,7 @@ export function questionRefusal(
     /\b(?:kah\s*shin|angks|he|his|him|portfolio|writing|medium|blog|articles?|posts?|resume|pdf|cv|career|experience|background|education|stud(?:y|ies|ied)|degree|skills?|projects?|interests?|contact|email|linkedin|github|sutd|polytechnic|fwd|mindef|saf|army|apple|groundcrew|mocha|lychee|sundown|dothi|melonspeak|parkinson|explainable|xai|infrastructure|aikido|skating|leadership|awards?|achievements?)\b/i;
   const viewRequest =
     playground &&
-    /\b(recruiter|business|hiring|engineering|code|tech stack|architecture|aws|layer|git gud|request console|truthstake|results?|clients?|collaboration|case studies|repos?|repositor(?:y|ies)|contributions?|commits?|stars?|most starred|languages?|metrics?|active days?|busiest month|impact|work history|qualifications|tell me more|explain that|show me another)\b|résumé/i.test(
+    /\b(recruiter|business|hiring|engineering|code|tech stack|architecture|aws|layer|git gud|request console|truthstake|results?|clients?|collaboration|case studies|repos?|repositor(?:y|ies)|contributions?|contributed|pull requests?|pushes|commits?|stars?|most starred|languages?|metrics?|active days?|busiest month|impact|work history|qualifications|tell me more|explain that|show me another|led|manage teams?|computer vision|machine learning|chatbot|python|swiftui|typescript|javascript|web development|cloud infrastructure|recent activity)\b|résumé/i.test(
       text,
     );
   if (injection.test(text) || (!topic.test(text) && !viewRequest))

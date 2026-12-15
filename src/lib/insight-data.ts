@@ -28,7 +28,49 @@ export type Insights = {
   facts: Fact[];
   projects: Repository[];
   activity: Activity | null;
+  recent: Recent[] | null;
 };
+
+export type Recent = {
+  repo: string;
+  pushes: number;
+  pullRequests: number;
+  latest: string;
+};
+// Only aggregates from the public feed. The same PR can trigger several events.
+export function recentWork(events: unknown): Recent[] | null {
+  if (!Array.isArray(events)) return null;
+  const grouped = new Map<string, Recent>();
+  for (const event of events.slice(0, 100)) {
+    const name = event?.repo?.name;
+    if (
+      event?.public !== true ||
+      event.actor?.login?.toLowerCase() !== "angks" ||
+      !["PushEvent", "PullRequestEvent"].includes(event.type) ||
+      typeof name !== "string" ||
+      !/^[\w-]{1,39}\/(?!\.{1,2}$)[\w.-]{1,100}$/.test(name) ||
+      !/^\d{4}-\d\d-\d\dT/.test(event.created_at) ||
+      !Number.isFinite(Date.parse(event.created_at))
+    )
+      continue;
+    const day = event.created_at.slice(0, 10);
+    const row = grouped.get(name) ?? {
+      repo: name,
+      pushes: 0,
+      pullRequests: 0,
+      latest: day,
+    };
+    if (day > row.latest) row.latest = day;
+    if (event.type === "PushEvent") row.pushes++;
+    else row.pullRequests++;
+    grouped.set(name, row);
+  }
+  return [...grouped.values()].sort(
+    (a, b) =>
+      b.pushes + b.pullRequests - a.pushes - a.pullRequests ||
+      b.latest.localeCompare(a.latest),
+  );
+}
 
 // Index each bullet under its own job or project, including the technology line
 // so a stack query can retrieve the work behind it. Keep verbatim PDF excerpts.
