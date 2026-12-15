@@ -21,7 +21,7 @@ import {
   Newspaper,
   Braces,
 } from "lucide-react";
-import { PreviewLink } from "./live-preview";
+import { PreviewButton } from "./live-preview";
 import { type Sections, useGuideLayout } from "./adaptive-page";
 import { selectedWork } from "@/content/profile";
 import {
@@ -135,7 +135,10 @@ function Projects() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: reduced ? 0 : timing.switch }}
         >
-          <h3>{source.name}</h3>
+          <h3>
+            {source.name}
+            <PreviewButton repo={source.repo} name={source.name} />
+          </h3>
           <p>{source.summary}</p>
           <div className="project-readme">
             <strong>
@@ -201,7 +204,6 @@ function Projects() {
           >
             Open GitHub <ArrowUpRight size={18} />
           </a>
-          <PreviewLink repo={source.repo} />
           {fetching && !data && <small>Loading README…</small>}
         </motion.article>
       </div>

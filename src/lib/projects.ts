@@ -1,7 +1,9 @@
 import { unstable_cache } from "next/cache";
+import { projectWebsite } from "./demos";
 export type Project = {
   repo: string;
   url: string;
+  homepage?: string | null;
   description: string;
   language: string | null;
   stars: number;
@@ -17,6 +19,7 @@ export type ProjectPage = {
 };
 type Repo = {
   name: string;
+  homepage?: string | null;
   description: string | null;
   language: string | null;
   stargazers_count: number;
@@ -62,7 +65,7 @@ export function paginateProjects(
     approximate: items.some((item) => item.activitySource === "push"),
   };
 }
-export async function fetchRankedProjects() {
+async function fetchCatalog() {
   const repos: Repo[] = [];
   // Fetch the entire public catalog before ranking, not each GitHub page in isolation.
   for (let page = 1; ; page++) {
@@ -72,14 +75,27 @@ export async function fetchRankedProjects() {
     if (!Array.isArray(batch)) throw new Error("Invalid GitHub response");
     repos.push(
       ...batch.filter(
-        (repo) =>
-          !repo.fork && !repo.private && !repo.archived && repo.size > 0,
+        (repo) => !repo.private && !repo.archived && repo.size > 0,
       ),
     );
     if (batch.length < 100) break;
     if (page >= 20)
       throw new Error("Repository catalog exceeds supported size");
   }
+  return repos;
+}
+
+export async function fetchProjectHomepages() {
+  const homepages: Record<string, string> = Object.create(null);
+  for (const repo of await fetchCatalog()) {
+    const website = projectWebsite(repo.homepage);
+    if (website) homepages[repo.name] = website;
+  }
+  return homepages;
+}
+
+export async function fetchRankedProjects() {
+  const repos = (await fetchCatalog()).filter((repo) => !repo.fork);
   const result: Project[] = [];
   let cursor = 0;
   // Bound concurrent requests; each commit response and the complete ranking are cached.
@@ -105,6 +121,7 @@ export async function fetchRankedProjects() {
         }
         result.push({
           repo: repo.name,
+          homepage: projectWebsite(repo.homepage),
           url: `https://github.com/AngKS/${encodeURIComponent(repo.name)}`,
           description:
             repo.description ||
@@ -121,6 +138,6 @@ export async function fetchRankedProjects() {
 }
 export const getRankedProjects = unstable_cache(
   fetchRankedProjects,
-  ["github-ranked-projects-v1"],
+  ["github-ranked-projects-v2"],
   { revalidate: 3600 },
 );

@@ -50,6 +50,7 @@ export const education = [
   },
 ] as const;
 export const selectedWork: ReadonlyArray<{
+  repo?: string;
   id: string;
   name: string;
   description: string;
@@ -59,6 +60,7 @@ export const selectedWork: ReadonlyArray<{
 }> = [
   {
     id: "lychee-ai",
+    repo: "custom-agentic-browser-panel",
     name: "Lychee AI",
     description: "A Chrome side-panel assistant that can work with the page you’re browsing.",
     contribution:

@@ -4,6 +4,7 @@ import {
   rankProjects,
   paginateProjects,
   fetchRankedProjects,
+  fetchProjectHomepages,
   type Project,
 } from "../src/lib/projects";
 const project = (repo: string, stars: number, activity: string): Project => ({
@@ -44,6 +45,7 @@ test("catalog filters forks and archives, uses commit time instead of push time 
         return Response.json([
           {
             name: "older-push",
+            homepage: "example.com",
             size: 1,
             stargazers_count: 2,
             pushed_at: "2020-01-01",
@@ -61,7 +63,18 @@ test("catalog filters forks and archives, uses commit time instead of push time 
             stargazers_count: 0,
             pushed_at: "2025-01-01",
           },
-          { name: "fork", fork: true, size: 1 },
+          {
+            name: "fork",
+            fork: true,
+            size: 1,
+            homepage: "https://fork.example.com/",
+          },
+          {
+            name: "private",
+            private: true,
+            size: 1,
+            homepage: "https://private.example.com",
+          },
           { name: "archive", archived: true, size: 1 },
           { name: "empty", size: 0 },
         ]);
@@ -80,6 +93,15 @@ test("catalog filters forks and archives, uses commit time instead of push time 
     assert.deepEqual(
       ranked.map((p) => p.repo),
       ["older-push", "recent-push", "fallback"],
+    );
+    assert.equal(ranked[0].homepage, "https://example.com/");
+    assert.equal(ranked[1].homepage, null);
+    assert.deepEqual(
+      { ...(await fetchProjectHomepages()) },
+      {
+        "older-push": "https://example.com/",
+        fork: "https://fork.example.com/",
+      },
     );
     assert.equal(ranked[0].activitySource, "commit");
     assert.equal(ranked[2].activitySource, "push");

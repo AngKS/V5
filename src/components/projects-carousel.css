@@ -76,6 +76,7 @@
   flex: 1;
   min-height: 0;
   padding-top: 24px;
+  container-type: inline-size;
 }
 .repo-copy {
   flex: 1;
@@ -311,6 +312,19 @@
   .repo-carousel :is(button, a):active,
   .repo-carousel .is-active {
     transform: none;
+  }
+}
+
+/* Keep the play control adjacent to long titles on narrow archive cards. */
+@container (max-width: 255px) {
+  .repo-card:not(.repo-card-featured) .repo-details h3 {
+    font-size: clamp(23px, 14cqi, 34px);
+    margin: 6px 0 14px;
+    gap: 6px;
+  }
+  .repo-card:not(.repo-card-featured) .repo-copy .preview-play {
+    flex-basis: 34px;
+    height: 34px;
   }
 }
 

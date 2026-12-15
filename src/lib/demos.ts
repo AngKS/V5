@@ -1,46 +1,33 @@
-// Only visitor-facing pages reviewed in an actual cross-origin frame belong here.
-// Repository metadata and generated text must never supply the frame URL.
-export const demos = [
-  {
-    repo: "SUTD-Git-Gud-2026-Workshop",
-    name: "Git Gud",
-    title: "Git Gud · Bounty wall",
-    url: "https://angks.github.io/SUTD-Git-Gud-2026-Workshop/",
-  },
-  {
-    repo: "SUTD-ReQuest",
-    name: "ReQuest",
-    title: "ReQuest · Helper console",
-    url: "https://angks.github.io/SUTD-ReQuest/",
-  },
-  {
-    repo: "PolyHack2023_DevBeans",
-    name: "Mindful Beans",
-    title: "Mindful Beans · Project page",
-    url: "https://angks.github.io/PolyHack2023_DevBeans/",
-  },
-  {
-    repo: "BED-Workshop",
-    name: "S.E.E.D.",
-    title: "S.E.E.D. · Workshop notes",
-    url: "https://angks.github.io/BED-Workshop/",
-  },
-] as const;
-export type Demo = (typeof demos)[number];
-export function findDemo(repo: string) {
-  return demos.find((item) => item.repo === repo);
-}
-export function standalone(repo: string) {
-  switch (repo) {
-    case "BED-React-Store":
-      return "https://bed-react-store.netlify.app/";
-    case "PolyHack2023_DevBeans":
-      return "https://mindful-beans.netlify.app/";
-    case "InfinityPacific":
-      return "https://angks.github.io/InfinityPacific/";
-    case "SUTD-DDW-Midterm-Revision":
-      return "https://sutd-ddw-midterm-revision.streamlit.app/";
-    case "SUTD-Computational-Thinking-for-Design-1D-Project":
-      return "https://angks-sutd-ctd.streamlit.app/";
+// GitHub's Website field accepts bare hostnames. Never use the repository's
+// HTML/API URL or README links as the iframe source.
+export function projectWebsite(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const raw = value.trim();
+  if (!raw || /[\\\s]/.test(raw) || raw.startsWith("/")) return null;
+  try {
+    const url = new URL(/^https?:\/\//i.test(raw) ? raw : "https://" + raw);
+    if (
+      url.username ||
+      url.password ||
+      !url.hostname.includes(".") ||
+      /(^|\.)(localhost|local|internal)$|\.\d+$/i.test(url.hostname) ||
+      url.port
+    )
+      return null;
+    url.protocol = "https:";
+    return url.href;
+  } catch {
+    return null;
   }
+}
+
+export const initialHeight = 72;
+export const minimumHeight = 32;
+
+// Retain the chosen height on slow drags. Only a deliberate flick or
+// dragging well below the minimum should dismiss the sheet.
+export function settleSheet(height: number, travel: number, velocity: number) {
+  if (height < 22 || (travel > 36 && velocity > 0.65)) return 0;
+  if (height >= 94 || (travel < -36 && velocity < -0.65)) return 100;
+  return Math.max(minimumHeight, Math.round(height));
 }

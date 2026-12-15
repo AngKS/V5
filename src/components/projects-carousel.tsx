@@ -5,7 +5,7 @@ import {
   analyticsAttributes,
   trackPortfolioEvent,
 } from "@/lib/portfolio-analytics";
-import { PreviewLink } from "./live-preview";
+import { PreviewButton } from "./live-preview";
 import { PanelLoader } from "./panel-loader";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
@@ -304,7 +304,15 @@ export function ProjectsCarousel() {
               }}
             >
               {featured.map(
-                ({ id, name, description, contribution, outcome, link }) => (
+                ({
+                  id,
+                  name,
+                  repo,
+                  description,
+                  contribution,
+                  outcome,
+                  link,
+                }) => (
                   <article className="repo-card repo-card-featured" key={id}>
                     <div className="repo-details">
                       <div className="repo-copy">
@@ -313,6 +321,7 @@ export function ProjectsCarousel() {
                           data-portfolio-view-kind="project"
                         >
                           {name}
+                          {repo && <PreviewButton repo={repo} name={name} />}
                         </h3>
                         <p>{description}</p>
                         <p>{contribution}</p>
@@ -374,6 +383,10 @@ export function ProjectsCarousel() {
                               .replaceAll("_", " ")
                               .replaceAll("-", " ")}
                           </a>
+                          <PreviewButton
+                            repo={project.repo}
+                            homepage={project.homepage}
+                          />
                         </h3>
                         <p>{project.description}</p>
                       </div>
@@ -399,7 +412,6 @@ export function ProjectsCarousel() {
                         >
                           View repository
                         </a>
-                        <PreviewLink repo={project.repo} />
                       </div>
                     </div>
                   </article>
