@@ -51,7 +51,11 @@ import {
   restoreView,
   sources,
 } from "../src/lib/view-plan";
-import { extract, readRepository } from "../src/lib/repository-context";
+import {
+  extract,
+  firecrawlBase,
+  readRepository,
+} from "../src/lib/repository-context";
 test("only valid local plans can rebuild the page", () => {
   for (const bad of [
     "{",
@@ -116,5 +120,22 @@ test("Firecrawl can only fetch the selected public page and authentication never
     else process.env.FIRECRAWL_API_URL = url;
     if (key === undefined) delete process.env.FIRECRAWL_API_KEY;
     else process.env.FIRECRAWL_API_KEY = key;
+  }
+});
+
+test("Firecrawl accepts a hostname or quoted HTTPS address and rejects insecure configuration", () => {
+  assert.equal(firecrawlBase(" example.test ").origin, "https://example.test");
+  assert.equal(
+    firecrawlBase('"https://example.test/"').origin,
+    "https://example.test",
+  );
+  for (const invalid of [
+    "",
+    "/api",
+    "http://example.test",
+    "https://user@example.test",
+    "https://example.test?x=y",
+  ]) {
+    assert.throws(() => firecrawlBase(invalid));
   }
 });

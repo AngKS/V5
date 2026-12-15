@@ -6,7 +6,12 @@ import { sources, type RepoMessage } from "@/lib/view-plan";
 // Fixed public catalog. No visitor data, arbitrary URLs or model output are accepted.
 const load = unstable_cache(
   async (index: number) => readRepository(sources[index]),
-  ["guide-repos-v2"],
+  [
+    "guide-repos-v3",
+    process.env.FIRECRAWL_API_KEY && process.env.FIRECRAWL_API_URL
+      ? "crawler"
+      : "github",
+  ],
   { revalidate: 3600 },
 );
 export async function POST() {
