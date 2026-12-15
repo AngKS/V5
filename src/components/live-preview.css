@@ -1,0 +1,212 @@
+.demo-list,
+.demo-toolbar,
+.demo-caption,
+.preview-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.demo-list {
+  margin: -16px 0 18px;
+}
+.demo-list strong {
+  margin-right: 8px;
+  font-size: 16px;
+}
+.demo-list button,
+.preview-links button,
+.demo-toolbar button,
+.demo-toolbar a,
+.preview-links a {
+  color: inherit;
+  border: 0;
+  background: none;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  cursor: pointer;
+}
+.demo-list button {
+  border: 1px solid #888;
+  padding: 7px 13px;
+  font-size: 14px;
+}
+.demo-list button:is(:hover, [aria-pressed="true"]) {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+}
+.demo-panel {
+  position: relative;
+  margin: 0 0 32px;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  color: var(--ink);
+  background: var(--paper);
+  scroll-margin-block: 24px 0;
+}
+.demo-panel[open] {
+  display: flex;
+  flex-direction: column;
+}
+.demo-panel:modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: 96vw;
+  height: 94dvh;
+}
+.demo-panel::backdrop {
+  background: rgb(12 12 14/0.78);
+}
+body:has(.demo-panel:modal) {
+  overflow: hidden;
+}
+.demo-toolbar {
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding: 5px 9px;
+  border-bottom: 2px solid var(--ink);
+}
+.demo-toolbar strong {
+  font:
+    700 22px/1.1 var(--font-display),
+    sans-serif;
+  text-transform: uppercase;
+  margin: 0 auto 0 8px;
+}
+.demo-toolbar button,
+.demo-toolbar a {
+  width: 42px;
+  flex-shrink: 0;
+}
+.demo-toolbar svg {
+  width: 19px;
+  height: 19px;
+}
+.demo-toolbar :is(button, a):hover,
+.preview-links button:hover {
+  background: var(--accent);
+  color: white;
+}
+.demo-window {
+  position: relative;
+  background: #343434;
+  height: clamp(240px, min(65dvh, 100dvh - 314px), 810px);
+  min-height: 0;
+  flex: 1 1 auto;
+}
+.demo-window iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  border: 0;
+  background: white;
+}
+.demo-panel[data-compact="true"] iframe {
+  max-width: 390px;
+}
+.demo-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  background: var(--paper);
+  pointer-events: none;
+  color: var(--accent);
+}
+.demo-caption {
+  padding: 10px 16px;
+  border-top: 1px solid var(--ink);
+  font-size: 13px;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+}
+.demo-caption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-weight: bold;
+  color: var(--accent);
+}
+.preview-links button {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 0 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.repo-desk .preview-links {
+  display: inline-flex;
+  margin-left: 14px;
+}
+.repo-card .preview-links {
+  display: inline-flex;
+  margin-top: 4px;
+}
+.repo-card .preview-links button {
+  min-height: 36px;
+}
+@media (max-width: 700px) {
+  .demo-toolbar .demo-size {
+    display: none;
+  }
+  .demo-toolbar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .demo-toolbar strong {
+    width: 100%;
+    margin: 6px 4px 0;
+  }
+  .demo-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .demo-list strong {
+    grid-column: span 2;
+    margin-bottom: 4px;
+  }
+  .demo-list button {
+    padding: 6px;
+    font-size: 13px;
+  }
+  .demo-panel {
+    scroll-margin-block: 74px 0;
+  }
+  .demo-window {
+    height: clamp(200px, min(65dvh, 100dvh - 414px), 740px);
+  }
+  .demo-panel:modal {
+    width: 100vw;
+    height: 100dvh;
+  }
+  .repo-desk .preview-links {
+    display: flex;
+    margin: 10px 0 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-panel[open] {
+    animation: demo-show 0.22s ease-out;
+  }
+  @keyframes demo-show {
+    from {
+      opacity: 0.2;
+      transform: translateY(7px);
+    }
+  }
+}

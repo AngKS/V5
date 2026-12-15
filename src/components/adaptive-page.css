@@ -97,13 +97,6 @@ main[data-layout="show_resume"] .career-overview {
     grid-template-areas: "copy portrait";
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
-  main[data-layout="see_business_results"]
-    .repo-card-featured
-    .repo-card-bottom {
-    order: -1;
-    border-bottom: 1px solid;
-    padding-bottom: 12px;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .profile-lens,

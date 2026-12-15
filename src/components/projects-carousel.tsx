@@ -5,6 +5,7 @@ import {
   analyticsAttributes,
   trackPortfolioEvent,
 } from "@/lib/portfolio-analytics";
+import { PreviewLink } from "./live-preview";
 import { PanelLoader } from "./panel-loader";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
@@ -15,6 +16,7 @@ import {
 } from "motion/react";
 import { useGuideLayout } from "./adaptive-page";
 import { selectedWork } from "@/content/profile";
+import { blocks } from "@/lib/view-plan";
 import { formatProjectDate } from "@/lib/project-date";
 import type { ProjectPage } from "@/lib/projects";
 import {
@@ -51,7 +53,9 @@ export function ProjectsCarousel() {
     totalPages === null ? page < featuredPages : page < totalPages - 1;
   const busy =
     !showingFeatured && (loading || (!error && data?.page !== archivePage));
-  const { layout, project } = useGuideLayout();
+  const view = useGuideLayout();
+  const { layout, project } = view;
+  const hasResults = blocks(view).includes("Evidence");
   const projects =
     layout === 1 || layout === 2
       ? [selectedWork[project], ...selectedWork.filter((_, i) => i !== project)]
@@ -303,12 +307,7 @@ export function ProjectsCarousel() {
                 ({ id, name, description, contribution, outcome, link }) => (
                   <article className="repo-card repo-card-featured" key={id}>
                     <div className="repo-details">
-                      <div
-                        className="repo-copy"
-                        tabIndex={0}
-                        role="region"
-                        aria-label={`About ${name}`}
-                      >
+                      <div className="repo-copy">
                         <h3
                           data-portfolio-view={id}
                           data-portfolio-view-kind="project"
@@ -318,21 +317,23 @@ export function ProjectsCarousel() {
                         <p>{description}</p>
                         <p>{contribution}</p>
                       </div>
-                      <div className="repo-card-bottom">
-                        <p>{outcome}</p>
-                        {link && (
-                          <a
-                            href={link.href}
-                            {...analyticsAttributes(
-                              "outbound_clicked",
-                              id,
-                              "selected_work",
-                            )}
-                          >
-                            {link.label}
-                          </a>
-                        )}
-                      </div>
+                      {(!hasResults || link) && (
+                        <div className="repo-card-bottom">
+                          {!hasResults && <p>{outcome}</p>}
+                          {link && (
+                            <a
+                              href={link.href}
+                              {...analyticsAttributes(
+                                "outbound_clicked",
+                                id,
+                                "selected_work",
+                              )}
+                            >
+                              {link.label}
+                            </a>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </article>
                 ),
@@ -398,6 +399,7 @@ export function ProjectsCarousel() {
                         >
                           View repository
                         </a>
+                        <PreviewLink repo={project.repo} />
                       </div>
                     </div>
                   </article>

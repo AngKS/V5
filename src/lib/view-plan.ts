@@ -42,6 +42,25 @@ export const sources = [
     keywords:
       /\b(v5|vercel|next\.?js|this (site|portfolio|website)|engine room)\b/i,
   },
+  {
+    repo: "SUTD-Git-Gud-2026-Workshop",
+    name: "Git Gud",
+    area: "Interactive workshop",
+    summary: "A bounty wall for SUTD’s version control workshop.",
+    detail:
+      "Each poster on the wall came from a participant’s GitHub pull request.",
+    keywords: /\bgit[ -]?gud\b|bounty wall|live demos?/i,
+  },
+  {
+    repo: "SUTD-ReQuest",
+    name: "ReQuest",
+    area: "Hardware interface",
+    summary: "A browser console for an ESP32 assistance device.",
+    detail:
+      "Explore the controls for voice messages, proximity pings and assistance requests. Connecting hardware requires opening the site directly.",
+    keywords:
+      /\b([Ee][Ss][Pp]32|[Hh]elper console|SUTD-ReQuest|[Rr]equest console)\b|\bReQuest\b/,
+  },
 ] as const;
 export type Source = (typeof sources)[number];
 export type RepoInfo = {

@@ -14,11 +14,14 @@ import { DefaultChatTransport } from "ai";
 import {
   ArrowUpRight,
   BookOpen,
+  GitPullRequest,
+  Radio,
   Layers,
   AudioLines,
   Newspaper,
   Braces,
 } from "lucide-react";
+import { PreviewLink } from "./live-preview";
 import { type Sections, useGuideLayout } from "./adaptive-page";
 import { selectedWork } from "@/content/profile";
 import {
@@ -97,7 +100,14 @@ function Projects() {
           className="repo-choices"
         >
           {sources.map((item, i) => {
-            const Icon = [AudioLines, Layers, Newspaper, Braces][i];
+            const Icon = [
+              AudioLines,
+              Layers,
+              Newspaper,
+              Braces,
+              GitPullRequest,
+              Radio,
+            ][i];
             return (
               <button
                 key={item.repo}
@@ -191,6 +201,7 @@ function Projects() {
           >
             Open GitHub <ArrowUpRight size={18} />
           </a>
+          <PreviewLink repo={source.repo} />
           {fetching && !data && <small>Loading README…</small>}
         </motion.article>
       </div>
@@ -224,7 +235,7 @@ function Outcomes() {
                 <strong>
                   {layout === 1 ? item.contribution : item.outcome}
                 </strong>
-                <p>{layout === 1 ? item.outcome : item.contribution}</p>
+                {layout === 1 && <p>{item.outcome}</p>}
                 <a
                   href="#portfolio"
                   onClick={() => pick(i)}

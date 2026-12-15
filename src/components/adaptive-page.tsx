@@ -12,6 +12,7 @@ import { ArrowUpRight, CodeXml, BookOpen, Compass } from "lucide-react";
 import { profile, selectedWork } from "@/content/profile";
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { original, restoreView, sources, type View } from "@/lib/view-plan";
+import { PreviewProvider } from "./live-preview";
 import { ComicArt } from "./art";
 import { motion, useReducedMotion } from "motion/react";
 import { timing } from "./motion";
@@ -69,10 +70,12 @@ export function AdaptivePage({
         pick: (project) => apply({ ...view, project }),
       }}
     >
-      {header}
-      <main id="main" tabIndex={-1} data-layout={routes[view.layout]?.name}>
-        {children}
-      </main>
+      <PreviewProvider view={view.layout}>
+        {header}
+        <main id="main" tabIndex={-1} data-layout={routes[view.layout]?.name}>
+          {children}
+        </main>
+      </PreviewProvider>
     </Layout.Provider>
   );
 }
