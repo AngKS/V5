@@ -95,6 +95,7 @@ export function WritingCarousel({ articles }: { articles: Article[] }) {
       </div>
       <div
         className="writing-track"
+        role="group"
         id={id}
         ref={track}
         tabIndex={0}
@@ -108,13 +109,7 @@ export function WritingCarousel({ articles }: { articles: Article[] }) {
         }}
       >
         {articles.map((article, index) => (
-          <article
-            className="writing-card"
-            key={article.url}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${articles.length}`}
-          >
+          <article className="writing-card" key={article.url}>
             <a
               href={article.url}
               target="_blank"

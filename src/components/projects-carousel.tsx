@@ -1,7 +1,7 @@
 "use client";
 import "./projects-carousel.css";
 import { PanelLoader } from "./panel-loader";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   AnimatePresence,
   motion,
@@ -22,6 +22,7 @@ export function ProjectsCarousel({
 }) {
   const region = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
+  const viewportId = useId();
   const navigating = useRef(false);
   const wheel = useRef({ last: 0, distance: 0, fired: false });
   const visible = useInView(region, { once: true, margin: "200px" });
@@ -180,6 +181,7 @@ export function ProjectsCarousel({
       </div>
       <div
         ref={viewport}
+        id={viewportId}
         className="repo-window"
         data-peek-previous={!error && !!data?.items.length && data.page > 0}
         data-peek-next={
@@ -243,13 +245,7 @@ export function ProjectsCarousel({
               transition={{ duration: reduced ? 0 : 0.22, ease: "easeOut" }}
             >
               {data?.items.map((project, index) => (
-                <article
-                  className="repo-card"
-                  key={project.repo}
-                  role="group"
-                  aria-roledescription="slide"
-                  aria-label={`${data.page * data.pageSize + index + 1} of ${data.total}: ${project.repo}`}
-                >
+                <article className="repo-card" key={project.repo}>
                   <div className="repo-card-top">
                     <span className="repo-rank">
                       {String(data.page * data.pageSize + index + 1).padStart(
@@ -257,10 +253,7 @@ export function ProjectsCarousel({
                         "0",
                       )}
                     </span>
-                    <span
-                      className="repo-stars"
-                      aria-label={`${project.stars} stars`}
-                    >
+                    <span className="repo-stars">
                       {project.stars.toLocaleString("en-US")} stars
                     </span>
                   </div>
@@ -308,7 +301,9 @@ export function ProjectsCarousel({
       <div className="repo-pagination">
         <button
           onClick={() => go(page - 1)}
-          disabled={loading || page === 0}
+          type="button"
+          aria-disabled={loading || page === 0}
+          aria-controls={viewportId}
           aria-label="Previous projects"
         >
           <span>Previous</span>
@@ -332,7 +327,9 @@ export function ProjectsCarousel({
         </div>
         <button
           onClick={() => go(page + 1)}
-          disabled={loading || !totalPages || page >= totalPages - 1}
+          type="button"
+          aria-disabled={loading || !totalPages || page >= totalPages - 1}
+          aria-controls={viewportId}
           aria-label="Next projects"
         >
           <span>Next</span>

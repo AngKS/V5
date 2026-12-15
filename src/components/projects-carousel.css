@@ -171,7 +171,7 @@
   cursor: pointer;
   transition: background-color 180ms ease;
 }
-.repo-pagination button:hover:not(:disabled),
+.repo-pagination button:hover:not([aria-disabled="true"]),
 .repo-message button:hover,
 .repo-pagination button.is-hover {
   background: var(--repo-accent);
@@ -180,7 +180,7 @@
 .repo-carousel .is-active {
   transform: translateY(1px);
 }
-.repo-pagination button:disabled {
+.repo-pagination button[aria-disabled="true"] {
   color: var(--repo-on-dark);
   background: var(--repo-skeleton);
   cursor: not-allowed;
