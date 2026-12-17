@@ -11,8 +11,7 @@
   margin: 10px 0;
 }
 .cv-frame p,
-.cv-jobs li,
-.cv-skills li {
+.cv-jobs li {
   font: 18px/1.43 var(--serif);
   margin: 10px 0 0;
 }
@@ -202,19 +201,6 @@
   padding: 12px 16px;
   box-shadow: inset -1px -1px var(--rule);
 }
-.cv-skills ul {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  gap: 16px 25px;
-}
-.cv-skills li {
-  margin: 0;
-  border-left: 4px solid var(--accent);
-  padding-left: 12px;
-}
 .cv-case h3 {
   display: flex;
   align-items: center;
@@ -390,10 +376,6 @@
   .cv-choices .ui-button {
     padding: 10px;
     font-size: 14px;
-  }
-  .cv-skills ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
   }
   .cv-case li {
     padding: 15px 0;

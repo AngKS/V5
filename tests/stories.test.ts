@@ -5,6 +5,7 @@ import { localInsight } from "../src/lib/insight-search";
 import { localView, readSurface, updateSurface } from "../src/lib/playground";
 import { blocks, original, restoreView } from "../src/lib/view-plan";
 import { jobs, skillAreas } from "../src/lib/resume-stories";
+import { skills } from "../src/lib/skill-groups";
 import { questionRefusal } from "../src/lib/terminal";
 
 const projects = [
@@ -23,6 +24,25 @@ const data = {
   recent: null,
 };
 const ask = (q: string) => localInsight(q, localView(q, original), data);
+
+test("the skill browser groups every résumé entry once and retains its details", () => {
+  const facts = resumeFacts().filter((fact) => fact.detail === "Skills");
+  assert.equal(new Set(skills.map((area) => area.tab)).size, 7);
+  for (const area of skills) {
+    assert.equal(area.groups.length, 2, area.title);
+    const entries = area.groups.flatMap((group) =>
+      group.entries.map(({ name, detail }) =>
+        detail ? name + " (" + detail + ")" : name,
+      ),
+    );
+    const source = facts.find((fact) => fact.title === area.title);
+    assert.deepEqual(
+      entries.sort(),
+      source?.text.split(" · ").sort(),
+      area.title,
+    );
+  }
+});
 
 test("focused résumé panels survive both A2UI and saved view validation", () => {
   for (const [query, block, id, answer] of [

@@ -16,14 +16,7 @@ import {
   BriefcaseBusiness,
   Search,
 } from "lucide-react";
-import {
-  jobs,
-  cases,
-  awards,
-  skillAreas,
-  type Spotlight,
-} from "@/lib/resume-stories";
-import { resumeFacts } from "@/lib/insight-data";
+import { jobs, cases, awards, type Spotlight } from "@/lib/resume-stories";
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { profile, selectedWork } from "@/content/profile";
 import { useGuideLayout } from "./guide-layout";
@@ -259,39 +252,6 @@ export function EducationPanel() {
             </article>
           ),
         )}
-      </div>
-    </Panel>
-  );
-}
-const skillFacts = resumeFacts().filter((f) => f.detail === "Skills");
-const skills = skillAreas.map((area) => ({
-  ...area,
-  text: skillFacts.find((f) => f.title === area.title)?.text ?? area.summary,
-}));
-export function SkillsPanel() {
-  const [item, select] = useSelection(skills);
-  return (
-    <Panel id="skills" title="Technical skills" source="Résumé">
-      <div className="cv-frame cv-skills">
-        <div className="cv-choices" role="group" aria-label="Skill areas">
-          {skills.map((s) => (
-            <Button
-              variant="ghost"
-              key={s.id}
-              aria-pressed={s === item}
-              onClick={() => select(s)}
-            >
-              {s.title}
-            </Button>
-          ))}
-        </div>
-        <Detail key={item.id}>
-          <ul>
-            {item.text.split(" · ").map((skill) => (
-              <li key={skill}>{skill}</li>
-            ))}
-          </ul>
-        </Detail>
       </div>
     </Panel>
   );

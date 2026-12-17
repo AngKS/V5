@@ -26,10 +26,10 @@ import {
   LeadershipPanel,
   AchievementsPanel,
   EducationPanel,
-  SkillsPanel,
   CasePanel,
   ArchivePanel,
 } from "./resume-panels";
+import { SkillsPanel } from "./skills-panel";
 import { PreviewButton } from "./live-preview";
 import { type Sections, useGuideLayout } from "./guide-layout";
 import { selectedWork } from "@/content/profile";
