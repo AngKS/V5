@@ -16,9 +16,9 @@ export const engineStations: EngineStation[] = [
     position: [-4.3, -3.4],
     height: 2.2,
     description:
-      "I host Barlow Condensed and DM Sans on this site. I use CSS for layout and Motion for animation.",
+      "I paired bold Barlow Condensed headlines with DM Sans for the smaller print. I host both fonts here and use CSS for layout and Motion for animation.",
     detail:
-      "I built the factory with Three.js. The browser loads its code separately from the home page. The animation pauses off screen and follows your reduced motion settings.",
+      "I built this factory in Three.js. Your browser only loads its code when you visit the engine room. The animation pauses off screen and respects your reduced motion settings.",
   },
   {
     id: "render",
@@ -27,9 +27,9 @@ export const engineStations: EngineStation[] = [
     position: [0, -3.4],
     height: 3.3,
     description:
-      "I use the Next.js App Router and React to render pages. TypeScript defines the data each component and API accepts.",
+      "I use React and the Next.js App Router for the interactive pages. Field notes uses static HTML so you can jump straight to a story without waiting for React.",
     detail:
-      "The home page requests projects and articles in parallel. It refreshes the data once an hour. React components in the browser handle interactions.",
+      "The home page fetches projects and articles in parallel and refreshes them hourly. TypeScript defines the data each component and API accepts.",
   },
   {
     id: "delivery",
@@ -49,9 +49,9 @@ export const engineStations: EngineStation[] = [
     position: [-4.3, 0.2],
     height: 2.6,
     description:
-      "The site reads titles, images, excerpts and links from my Medium feed. It caches the results for an hour.",
+      "When I publish on Medium, this site picks up the title, image, excerpt and link through my feed. It keeps a copy for an hour.",
     detail:
-      "The site sets a time limit on the request. If the request fails, the site uses a saved copy of the feed. If Medium returns an empty feed, the page shows no articles.",
+      "If Medium takes too long to respond or the request fails, you can still read the saved previews. An empty feed leaves the section blank.",
   },
   {
     id: "archive",
@@ -82,9 +82,9 @@ export const engineStations: EngineStation[] = [
     position: [-4.3, 3.8],
     height: 2.3,
     description:
-      "The site lists my public GitHub repositories. It excludes forks, archived repositories and empty projects.",
+      "I pull my project list straight from GitHub, leaving out forks, archived repositories and empty projects.",
     detail:
-      "The site caches the list. It sorts projects by star count and then by the latest commit. Agent tools filter the same list by repository, language or search terms.",
+      "The most starred projects appear first, with the latest commit breaking ties. The agent tools search that same cached list by repository, language or keyword.",
   },
   {
     id: "ai",
@@ -93,7 +93,7 @@ export const engineStations: EngineStation[] = [
     position: [0, 3.8],
     height: 2.8,
     description:
-      "The terminal sends questions you ask with qn to Anthropic's Claude Haiku. It uses public portfolio records to answer them.",
+      "When you ask a question with qn, the terminal sends it to Anthropic's Claude Haiku. It can look up the answer in my public portfolio records.",
     detail:
       "Each question can have up to 600 characters. The server limits the reply length and allows two rounds of tool calls within 20 seconds. It sends no chat history. Closing the terminal cancels the request and clears the session.",
   },

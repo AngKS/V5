@@ -5,7 +5,7 @@ export const interests = [
     project: "Lychee AI",
     station: "Browser tools",
     description:
-      "I built a Chrome assistant that asks for permission before it runs sensitive tools.",
+      "I built Lychee AI to work beside the page you're reading in Chrome. It asks before it runs sensitive tools.",
   },
   {
     kind: "vision",
@@ -21,7 +21,7 @@ export const interests = [
     project: "HiResCAM",
     station: "Model testing",
     description:
-      "I used heatmaps to see which parts of a drawing affected a model's prediction.",
+      "Which strokes mattered most to the model? I used HiResCAM heatmaps to trace its prediction back to the drawing.",
   },
   {
     kind: "infra",
@@ -37,7 +37,7 @@ export const interests = [
     project: "Sundown",
     station: "Field research",
     description:
-      "I studied how nurses locate residents before I designed a dashboard with a live floor plan.",
+      "I visited a nursing home to see how staff located residents. That visit informed the live floor plan I designed for Sundown.",
   },
   {
     kind: "human",
@@ -45,6 +45,6 @@ export const interests = [
     project: "FWD VoiceBot",
     station: "Speech testing",
     description:
-      "I built a tool that lets testers replay a recording and check the transcript against it.",
+      "I added audio playback to the chat history so testers could hear exactly where a VoiceBot transcript went wrong.",
   },
 ] as const;

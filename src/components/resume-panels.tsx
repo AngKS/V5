@@ -124,35 +124,35 @@ const leads = [
     title: "Lead developer",
     org: "MINDEF / SAF",
     when: "2023 to 2025",
-    copy: "I led a team of eight. We digitised over 60% of the unit's paper records and workflows. I reviewed progress with base command each week.",
+    copy: "I led a team of eight as we digitised over 60% of the unit's paper records and workflows. Each week, I reviewed our progress with base command.",
   },
   {
     id: "sutd",
     title: "President",
     org: "SUTD AI Interest Group",
     when: "March 2026 to March 2027",
-    copy: "I organise AI and machine learning workshops and events. I also coordinate the group's partnerships.",
+    copy: "I work with our partners to organise AI and machine learning workshops and events for students at SUTD.",
   },
   {
     id: "mocha",
     title: "Co-founder and chief technology officer",
     org: "Mocha Docs",
     when: "2023",
-    copy: "I built the document processor and search service. The client acquired Mocha Docs after a three-month pilot.",
+    copy: "I led engineering and built the search service and document processor. After a three-month pilot, the client acquired Mocha Docs.",
   },
   {
     id: "dothi",
     title: "Chief technology officer",
     org: "DoThi AI",
     when: "May 2026",
-    copy: "I led the technical design. Our team in Hanoi presented a simulation of how new developments affect traffic.",
+    copy: "In Hanoi, I led the technical design for a simulation that would let planners compare how new developments affect traffic.",
   },
   {
     id: "sundown",
     title: "Product research",
     org: "Sundown",
     when: "SUTD",
-    copy: "I visited the nursing home and wrote the product requirements for our team of five.",
+    copy: "I visited the nursing home to see how nurses located residents, then wrote the product requirements for our team of five.",
   },
 ] as const;
 export function LeadershipPanel() {
@@ -228,7 +228,7 @@ const schools = [
     degree: "Bachelor of Engineering in Computer Science and Design",
     note: "Expected graduation in 2029",
     subjects:
-      "I study algorithms, graph theory and software engineering. I use Python for machine learning.",
+      "My coursework covers algorithms, graph theory and software engineering. In machine learning, I build models with Python.",
   },
   {
     id: "poly",
@@ -238,7 +238,7 @@ const schools = [
     degree: "Diploma in Applied AI & Analytics",
     note: "Completed 2023",
     subjects:
-      "I studied deep learning and how to deploy models. I also studied data warehousing and full stack development.",
+      "I learnt how to train and deploy deep learning models alongside my work in data warehousing and full stack development.",
   },
 ] as const;
 export function EducationPanel() {

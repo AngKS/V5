@@ -308,7 +308,7 @@ function summarize(matches: Fact[], query: string, data: Insights) {
     lead.title === "Sundown" &&
     /\b(built|build|architecture|how)\b/i.test(query)
   )
-    return "Sundown uses Bluetooth beacons to estimate indoor positions. A service on Amazon Web Services sends updates to a floor plan. In project tests, each update took under three seconds.";
+    return "Sundown uses Bluetooth beacons to estimate where residents are indoors. In project tests, the service on Amazon Web Services sent each location to the floor plan in under three seconds.";
   return `Kah Shin's résumé lists "${excerpt(lead.text, 295)}" under "${lead.title}".`;
 }
 export function localInsight(
@@ -355,7 +355,7 @@ export function localInsight(
       },
       answer:
         showNotes && research
-          ? "At FWD, Kah Shin studied sentiment in Thai chatbot feedback. He researched computer vision and natural language processing for identity checks. He also tested how to package a sentiment model for AWS Lambda."
+          ? "At FWD, Kah Shin explored whether a model could recognise frustration in Thai chatbot feedback and how to package a sentiment model for AWS Lambda. He also researched computer vision and natural language processing for identity checks."
           : showNotes && specific
             ? notes[0].summary
             : localAnswer(view),

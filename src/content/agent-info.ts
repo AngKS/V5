@@ -14,7 +14,7 @@ export const agentResources = {
     name: "Kah Shin Ang",
     shortName: profile.name,
     biography:
-      "Kah Shin builds AI tools and the infrastructure they run on. He studies how computer vision models make predictions. In one experiment, he used heatmaps to identify which parts of a drawing affected a prediction.",
+      "Kah Shin builds AI tools and the infrastructure they run on. In his computer vision research, he used heatmaps to see which strokes in a hand-drawn spiral influenced a model's prediction.",
     interests: interests.map(({ name }) => name),
     source: `${site.url}/#about`,
   },

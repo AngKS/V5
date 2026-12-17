@@ -124,9 +124,9 @@ export default function Knowledge({ script }: { script: string }) {
             Field notes<span className="accent">.</span>
           </h1>
           <p>
-            At FWD, I studied how customers expressed frustration in Thai
-            chatbot messages. These notes cover that research and the design
-            choices in my projects.
+            Could a model pick up frustration in a Thai insurance chat? That was
+            one of my questions at FWD. Here are a few of the experiments and
+            design decisions behind my work.
           </p>
           <div className="field-meta">
             <span>Kah Shin Ang</span>

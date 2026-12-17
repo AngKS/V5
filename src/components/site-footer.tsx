@@ -15,7 +15,10 @@ export function SiteFooter() {
           </em>
         </h2>
         <div className="contact-bottom">
-          <p>Do you have a question about a project or a role?</p>
+          <p>
+            Curious about a project? Have an idea you want to try? I&apos;d love
+            to hear about it.
+          </p>
           <a
             className="contact-link comic-link"
             href={`mailto:${profile.email}`}

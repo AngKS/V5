@@ -7,12 +7,12 @@ export const profile = {
   resume: "/resume.pdf",
 };
 export const biography = {
-  lead: "I study how computer vision models make predictions.",
+  lead: "What can a computer vision model tell from a hand-drawn spiral?",
   research:
-    "In an experiment on Parkinson's disease, I used heatmaps to see which parts of a hand-drawn spiral affected the result.",
-  work: "I led a move to Amazon Web Services for an Army logistics team. At GroundCrew.io, I design how clients sign up and submit documents.",
+    "I tested whether a model could spot signs of Parkinson's disease in drawings. To understand its predictions, I used heatmaps to see which strokes mattered most.",
+  work: "In the Singapore Army, I led a logistics team's move to Amazon Web Services. These days at GroundCrew.io, I design how clients verify their identity and sign documents online.",
   study:
-    "I lead the AI Interest Group at the Singapore University of Technology and Design. I expect to graduate in 2029.",
+    "At SUTD, I study Computer Science and Design and lead the AI Interest Group. I expect to graduate in 2029.",
 };
 export type Experience = {
   role: string;
@@ -33,7 +33,7 @@ export const experience: Experience[] = [
     company: "GroundCrew.io",
     dates: "Since October 2026",
     description:
-      "I work remotely as a freelance architect in Singapore. I design identity checks and document approvals for corporate clients.",
+      "I work remotely from Singapore as a freelance architect. I design how corporate clients verify their identity and how staff review and approve their documents.",
     current: true,
   },
   {
@@ -41,7 +41,7 @@ export const experience: Experience[] = [
     company: "Apple",
     dates: "Since August 2026",
     description:
-      "I work part time and help customers choose Apple products and services.",
+      "I work part time at Apple. I help customers choose products and services that fit how they use their devices.",
     current: true,
   },
   {
@@ -49,7 +49,7 @@ export const experience: Experience[] = [
     company: "Apple",
     dates: "August 2025 to March 2026",
     description:
-      "I worked part time and helped customers choose products that worked with their devices.",
+      "In this part-time role, I helped customers choose products that worked with the devices they already owned.",
     current: false,
   },
   {
@@ -57,7 +57,7 @@ export const experience: Experience[] = [
     company: "Singapore Army",
     dates: "August 2024 to July 2025",
     description:
-      "I led a supply unit's technology team. We replaced paper forms with digital records. I managed releases and our move to serverless infrastructure on Amazon Web Services.",
+      "Our supply unit still relied on paper forms. I led the team that digitised those records and managed our releases as we moved to serverless infrastructure on Amazon Web Services.",
     current: false,
   },
   {
@@ -65,7 +65,7 @@ export const experience: Experience[] = [
     company: "Singapore Army",
     dates: "December 2023 to August 2024",
     description:
-      "My cloud development role covered AWS CloudFormation and AWS Identity and Access Management.",
+      "I used AWS CloudFormation to set up cloud resources and AWS Identity and Access Management to control who could use them.",
     current: false,
   },
   {
@@ -80,7 +80,7 @@ export const experience: Experience[] = [
     company: "FWD Insurance",
     dates: "July 2023 to September 2023",
     description:
-      "I worked remotely in Singapore on a full-time contract. I helped product teams add recommendations to the commerce platform.",
+      "After my diploma, I returned to FWD on a full-time contract. I worked remotely from Singapore with regional product teams to add recommendations to the commerce platform.",
     current: false,
   },
   {
@@ -88,7 +88,7 @@ export const experience: Experience[] = [
     company: "FWD Insurance",
     dates: "January 2023 to February 2023",
     description:
-      "I studied identity verification with computer vision and natural language processing. I built an internal tool to test a voice assistant.",
+      "I studied how computer vision and natural language processing could help verify identities. I also built a tool so VoiceBot testers could replay what they said alongside the transcript.",
     current: false,
   },
   {
@@ -96,7 +96,7 @@ export const experience: Experience[] = [
     company: "FWD Insurance",
     dates: "March 2022 to February 2023",
     description:
-      "I helped teams in Southeast Asia use machine learning and develop the commerce platform.",
+      "I spent a year working with teams across Southeast Asia on machine learning and FWD's commerce platform. One of my research questions was how to recognise frustration in Thai chatbot feedback.",
     current: false,
   },
 ];
@@ -121,7 +121,7 @@ export const education = [
       "Cadet lieutenant, National Cadet Corps Singapore, October 2021",
     ],
     description:
-      "I joined the Information Technology course through the Early Admissions Exercise. I specialised in Data Science and Analytics. The Polytechnic Technology Programme placed me with FWD Group Innovations for my internship and final project.",
+      "I joined Information Technology through the Early Admissions Exercise, then specialised in Data Science and Analytics. Through the Polytechnic Technology Programme, I joined FWD Group Innovations for my internship and final project.",
   },
 ] as const;
 export const selectedWork: ReadonlyArray<{
@@ -137,9 +137,10 @@ export const selectedWork: ReadonlyArray<{
     id: "lychee-ai",
     repo: "custom-agentic-browser-panel",
     name: "Lychee AI",
-    description: "Lychee AI reads the current page in Chrome's side panel.",
+    description:
+      "Lychee AI sits beside the page you're reading in Chrome, so you can ask about it without switching tabs.",
     contribution:
-      "I added support for several AI providers. The extension saves sessions so you can resume work. It asks for permission before it runs sensitive tools.",
+      "I added support for several AI providers and saved sessions so you can pick up where you left off. Lychee AI asks before it runs sensitive tools.",
     outcome: "I published Lychee AI on the Chrome Web Store.",
     link: {
       label: "View Lychee AI on the Chrome Web Store",
@@ -150,19 +151,19 @@ export const selectedWork: ReadonlyArray<{
     id: "sundown",
     name: "Sundown",
     description:
-      "Sundown uses Bluetooth beacons to show indoor locations on a nursing home's floor plan.",
+      "Sundown helps nurses locate residents indoors using Bluetooth beacons and a live floor plan.",
     contribution:
-      "I studied how staff worked on site. I built the dashboard and the serverless system that sent it location updates.",
+      "I visited the nursing home to see how staff kept track of residents. Then I built the dashboard and the serverless service behind it.",
     outcome:
-      "In our tests, the dashboard showed each location less than three seconds after the signal.",
+      "In our tests, the map showed each location less than three seconds after the signal.",
   },
   {
     id: "mocha-docs",
     name: "Mocha Docs",
     description:
-      "Teams use Mocha Docs to search scanned and digital documents.",
+      "With Mocha Docs, teams can search a stack of scanned paperwork and digital files in one place.",
     contribution:
-      "I co-founded Mocha Docs and led engineering. I built the document processor and combined keyword search with semantic search.",
+      "As co-founder and CTO, I built the document processor and paired keyword search with semantic search so people could find a passage without knowing its exact wording.",
     outcome:
       "The enterprise client acquired the platform after a three-month pilot.",
   },
@@ -171,19 +172,19 @@ export const selectedWork: ReadonlyArray<{
 export const featuredProjects = [
   {
     repo: "Parkinsons_Disease_Experiment",
-    title: "Parkinson's research with hand drawings",
+    title: "What a model sees in a spiral",
     category: "Computer vision and explainable AI",
     art: "vision",
     description:
-      "I tested whether a model can detect signs of Parkinson's in drawings of spirals and meanders. Heatmaps showed which parts of each drawing affected the prediction.",
+      "I tested whether a model could detect signs of Parkinson's in hand-drawn spirals and meanders, then used heatmaps to see which strokes influenced its predictions.",
   },
   {
     repo: "melonspeak",
-    title: "Web page reader",
+    title: "Listen to the page",
     category: "Browser tools and on-device AI",
     art: "sound",
     description:
-      "MelonSpeak reads web pages aloud. The speech model runs on your device.",
+      "MelonSpeak reads a paragraph or an entire page aloud. Once you've downloaded a voice, the speech model runs on your device.",
   },
   {
     repo: "Youtube-Utility-Microservice",
@@ -191,6 +192,6 @@ export const featuredProjects = [
     category: "Infrastructure and developer tools",
     art: "system",
     description:
-      "This service transcribes YouTube videos and summarises the transcripts.",
+      "Looking for one point in a long video? This service turns a YouTube video into a transcript and a short summary.",
   },
 ] as const;

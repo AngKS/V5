@@ -10,7 +10,7 @@ export const sources = [
     summary:
       "MelonSpeak reads articles or selected text aloud in Chrome and Firefox.",
     detail:
-      "Readers choose a voice and speed in the side panel. After the initial model download, the device generates the speech.",
+      "Choose a voice and set the pace in the side panel. Once you've downloaded the model, your device can read the page aloud offline.",
     keywords: /\b(melonspeak|speech|voice|tts|on.device|accessibility)\b/i,
   },
   {
@@ -20,7 +20,7 @@ export const sources = [
     summary:
       "Layer lets designers sketch interfaces on an iPad with Apple Pencil and export SwiftUI code.",
     detail:
-      "A rectangle defines the phone frame. Designers draw and edit titles, images, text and buttons inside it.",
+      "Start with a rectangle for the phone, then sketch a button or an image inside it. You can edit each element before exporting the code.",
     keywords: /\b(layer|ipad|swiftui|sketch|design tools?)\b/i,
   },
   {
@@ -28,9 +28,9 @@ export const sources = [
     name: "TruthStake",
     area: "News literacy",
     summary:
-      "TruthStake uses a prediction market where readers rate news stories with virtual credits.",
+      "In TruthStake's prediction market, you rate a news story with virtual credits before you find out who published it.",
     detail:
-      "Readers rate the article before they see who published it. The team built TruthStake for HackOMania 2026.",
+      "Would knowing the publisher change your judgement? That's the question the team explored at HackOMania 2026.",
     keywords: /\b(truthstake|hackomania|news|prediction market)\b/i,
   },
   {
@@ -38,9 +38,9 @@ export const sources = [
     name: "This portfolio",
     area: "Web engineering",
     summary:
-      "Kah Shin built this comic portfolio with Next.js, TypeScript and Motion. Vercel hosts it.",
+      "Kah Shin built this portfolio in the style of a comic book using Next.js, TypeScript and Motion. Vercel hosts it.",
     detail:
-      "The engine room explains how the site displays pages, retrieves project data and answers questions.",
+      "In the engine room you can see how a GitHub project ends up on this page and what happens when you ask a question.",
     keywords:
       /\b(v5|vercel|next\.?js|this (site|portfolio|website)|engine room)\b/i,
   },
@@ -49,8 +49,9 @@ export const sources = [
     name: "Git Gud",
     area: "Interactive workshop",
     summary:
-      "Git Gud is a gallery of bounty posters for a version control workshop at SUTD.",
-    detail: "Each participant submitted a poster in a GitHub pull request.",
+      "At SUTD's Git Gud workshop, participants learnt version control by adding their own bounty posters to a shared gallery.",
+    detail:
+      "Each participant submitted a poster in a pull request. Once it merged, GitHub Actions published the updated gallery.",
     keywords: /\bgit[ -]?gud\b|bounty wall/i,
   },
   {

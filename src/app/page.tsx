@@ -54,11 +54,11 @@ export default function Home() {
                 </h1>
 
                 <p className="intro-statement">
-                  I build AI tools and the systems that run them.
+                  I build AI tools and the infrastructure they run on.
                 </p>
                 <p className="intro-description">
-                  I&apos;m a solutions architect at GroundCrew.io. I study
-                  Computer Science and Design at SUTD.
+                  I&apos;m a solutions architect at GroundCrew.io and a Computer
+                  Science and Design student at SUTD.
                 </p>
                 <div className="intro-actions">
                   <a

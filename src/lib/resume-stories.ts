@@ -38,10 +38,10 @@ export const jobs = [
     period: "Since October 2026",
     type: "Remote contract",
     story:
-      "Kah Shin designs client onboarding and compliance systems at GroundCrew.io. The systems use AI to help corporate services teams check client documents.",
+      "At GroundCrew.io, Kah Shin designs how new clients verify their identity and how corporate services teams use AI to check the documents they submit.",
     points: [
       "I designed a sign-up process where clients verify their identity and complete anti-money laundering certification.",
-      "I mapped how staff draft and approve client documents. I also planned how clients sign them online.",
+      "I mapped how a document moves through drafting and approval before the client signs it online.",
     ],
     tools: "AI agents · Document automation · Identity checks",
   },
@@ -52,7 +52,7 @@ export const jobs = [
     period: "August 2025 to March 2026",
     type: "Part-time",
     story:
-      "Kah Shin advised customers on Apple products and services during a fixed-term retail role.",
+      "During his seasonal role at Apple, Kah Shin helped customers choose products and services that worked with the devices they already owned.",
     points: [
       "I helped customers choose products and services that worked with their devices.",
     ],
@@ -65,9 +65,9 @@ export const jobs = [
     period: "November 2023 to July 2025",
     type: "National Service · Supply Base North",
     story:
-      "Kah Shin led eight people at Supply Base North. The team digitised more than 60% of the unit's paper records and workflows.",
+      "At Supply Base North, Kah Shin led a team of eight that digitised more than 60% of the unit's paper records and workflows.",
     points: [
-      "I led a team of eight. We digitised more than 60% of the unit's paper records and workflows.",
+      "I led a team of eight as we digitised more than 60% of the unit's paper records and workflows.",
       "I reviewed progress and system health with base command each week.",
       "I managed the product requirements, releases and monthly maintenance.",
     ],
@@ -80,7 +80,7 @@ export const jobs = [
     period: "July to September 2023",
     type: "Full-time contract · Innovation",
     story:
-      "At FWD, Kah Shin worked with product teams across Southeast Asia on product recommendations and a customer support chatbot.",
+      "After his diploma, Kah Shin returned to FWD to work on product recommendations across Southeast Asia and a chatbot that handled thousands of questions a day.",
     points: [
       "I worked with regional product owners to add product recommendations.",
       "I maintained a chatbot that answered thousands of customer questions a day.",
@@ -94,10 +94,10 @@ export const jobs = [
     period: "2023",
     type: "Enterprise search",
     story:
-      "Kah Shin co-founded Mocha Docs. Hundreds of employees tested it in a three-month pilot. The client then acquired the platform.",
+      "Kah Shin co-founded Mocha Docs to help teams search scanned paperwork alongside digital files. After hundreds of employees tried it in a three-month pilot, the client acquired the platform.",
     points: [
       "I built a service that extracted text from scans and digital documents.",
-      "I combined keyword and semantic search. GPT used the search results to answer questions.",
+      "I combined keyword and semantic search so GPT could answer questions even when the wording differed from the document.",
       "The client acquired the platform after a three-month pilot.",
     ],
     tools: "OCR · FAISS · Hybrid retrieval · GPT",
@@ -109,7 +109,7 @@ export const jobs = [
     period: "March 2022 to February 2023",
     type: "Polytechnic Technology Programme",
     story:
-      "During his year at FWD, Kah Shin connected the Fi Chatbot interface to AI services. He presented his research to engineering leads.",
+      "During his year at FWD, Kah Shin connected Fi Chatbot to AI services and studied how customers expressed frustration in Thai. He presented his identity verification research to engineering leads.",
     points: [
       "I built and released updates to Fi Chatbot.",
       "I researched how computer vision and natural language processing can help verify customer identities.",
@@ -126,16 +126,19 @@ export const cases = [
     metric: "30+",
     unit: "tools",
     story:
-      "Lychee AI runs in Chrome's side panel. It asks for permission before it takes a sensitive action on a page.",
+      "Lychee AI can work with the page you're reading in Chrome. It asks before taking a sensitive action and saves your place if a task gets interrupted.",
     steps: [
-      ["Read", "The extension reads page text, screenshots and documents."],
+      [
+        "Read",
+        "Lychee AI can read the page you're on, a screenshot or a document.",
+      ],
       [
         "Decide",
         "The assistant uses the Vercel AI SDK to select a tool. It asks for permission before sensitive actions.",
       ],
       [
         "Recover",
-        "The extension saves progress on the device so users can resume an interrupted task.",
+        "If you get interrupted, you can pick up where you left off. Lychee AI saves your progress on your device.",
       ],
     ],
     stack: "React · TypeScript · MCP · QuickJS-WASM · IndexedDB",
@@ -147,11 +150,11 @@ export const cases = [
     metric: "<3s",
     unit: "in project tests",
     story:
-      "Sundown uses Bluetooth signals to locate patients indoors. In project tests, the dashboard showed a location less than three seconds after the signal.",
+      "Kah Shin built Sundown's dashboard to help nurses locate residents indoors. In project tests, a Bluetooth signal became a point on the floor plan in under three seconds.",
     steps: [
       [
         "Observe",
-        "Kah Shin visited the nursing home to learn how staff located patients.",
+        "Kah Shin visited a nursing home to see how staff kept track of residents during a shift.",
       ],
       [
         "Locate",
@@ -159,7 +162,7 @@ export const cases = [
       ],
       [
         "Display",
-        "A service on Amazon Web Services sends updates over WebSockets. The dashboard plots each location on a floor plan.",
+        "The dashboard plots each location on a floor plan as updates arrive over WebSockets from Amazon Web Services.",
       ],
     ],
     stack: "ESP32-C6 · Vue · SQS · Lambda · DynamoDB · EventBridge",
@@ -171,15 +174,15 @@ export const cases = [
     metric: "2",
     unit: "weeks",
     story:
-      "Kah Shin led the technical design of DoThi AI in Hanoi. The team proposed a simulation to estimate how new developments affect traffic.",
+      "In Hanoi, Kah Shin's team asked how planners could estimate traffic before approving a new development. He led the technical design of their proposed simulation.",
     steps: [
       [
         "Reframe",
-        "The team focused on how new developments affect traffic. Its first idea was to route existing traffic.",
+        "The team first considered rerouting drivers, then turned to the traffic a new development could generate.",
       ],
       [
         "Simulate",
-        "The team proposed that planners test a development plan before approval.",
+        "The proposed simulation would let planners compare traffic estimates for different development plans.",
       ],
       [
         "Pitch",
@@ -203,7 +206,7 @@ export const awards = [
   {
     id: "showcase",
     story:
-      "Sundown received 5 nominations at the SUTD IDeA Showcase. One was for the LKYCIC Design AI Award.",
+      "Sundown received 5 nominations at the SUTD IDeA Showcase, including one for the LKYCIC Design AI Award.",
     name: "SUTD IDeA Showcase",
     result: "5 nominations",
     date: "Sundown",
@@ -409,7 +412,7 @@ export function storyAnswer(view: View, block: Block) {
     case "Education":
       return focus === "poly"
         ? "Kah Shin completed a diploma in Applied AI & Analytics at Singapore Polytechnic in May 2023."
-        : "Kah Shin studies Computer Science and Design at SUTD. He expects to graduate in 2029. He holds a diploma in Applied AI & Analytics.";
+        : "After a diploma in Applied AI & Analytics, Kah Shin went on to study Computer Science and Design at SUTD. He expects to graduate in 2029.";
     case "Skills":
       return (
         skillAreas.find((area) => area.id === focus)?.summary ??
@@ -423,7 +426,7 @@ export function storyAnswer(view: View, block: Block) {
           : focus === "mocha"
             ? jobs[4].story
             : focus === "sundown"
-              ? "Kah Shin studied how nursing home staff work. He wrote the product requirements for the five people on the Sundown team."
+              ? "Kah Shin used what he learnt on a nursing home visit to write the product requirements for Sundown's five-person team."
               : "Kah Shin led eight people at MINDEF. He is president of the SUTD AI Interest Group.";
     case "Achievements": {
       const item = awards.find((a) => a.id === focus);

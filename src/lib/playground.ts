@@ -203,7 +203,7 @@ export function localAnswer(view: View) {
   if (first === "Languages")
     return "GitHub lists a primary language for each repository where it can identify one.";
   if (first === "Metrics")
-    return "Kah Shin's résumé lists a team of eight at MINDEF. It also describes a three-month pilot at Mocha Docs.";
+    return "Kah Shin's résumé describes how his team of eight digitised over 60% of the unit's paper records and workflows at MINDEF. At Mocha Docs, a three-month pilot led to an acquisition.";
   if (first === "Sources")
     return "These excerpts match your question about Kah Shin's work.";
   if (first === "Repos")
@@ -211,13 +211,13 @@ export function localAnswer(view: View) {
       .summary;
   if (first === "Career") return routes[0].copy;
   if (first === "Writing")
-    return "Kah Shin writes on Medium about how he rebuilt this portfolio.";
+    return "On Medium, Kah Shin explains why his old portfolio no longer reflected his work and what he changed when he rebuilt it.";
   if (first === "Bio")
-    return "Kah Shin studies Computer Science and Design at SUTD. He leads the AI Interest Group there.";
+    return "Kah Shin studies Computer Science and Design at SUTD, where he leads the AI Interest Group. One of his projects explores how a model interprets hand-drawn spirals.";
   if (first === "Work" || first === "Evidence")
     return [
-      "Lychee AI reads the active page in Chrome's side panel.",
-      "Sundown uses Bluetooth beacons to show locations on a nursing home's floor plan.",
+      "Lychee AI lets you ask about the page you're reading in Chrome and pick up a task if you get interrupted.",
+      "Kah Shin visited a nursing home to learn how staff located residents. He built Sundown's live floor plan around what he learnt there.",
       routes[2].copy,
     ][view.project];
   return routes[view.layout].copy;

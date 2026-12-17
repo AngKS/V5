@@ -4,7 +4,7 @@ export const routes = [
     label: "Hiring",
     title: "Experience and résumé",
     description: "Hiring, work history, qualifications and CV",
-    copy: "Kah Shin led an Army logistics team's move to Amazon Web Services. He now designs client onboarding at GroundCrew.io.",
+    copy: "In the Singapore Army, Kah Shin led a logistics team's move to Amazon Web Services. Now he designs how clients sign up and verify their identity at GroundCrew.io.",
     links: [
       ["Experience", "#experience"],
       ["Résumé PDF", "/resume.pdf"],
@@ -16,7 +16,7 @@ export const routes = [
     title: "Project engineering",
     description:
       "Engineering, software architecture, AI agents, AWS and source code",
-    copy: "MelonSpeak reads web pages aloud on your device. Designers use Layer to sketch interfaces with Apple Pencil and export SwiftUI code.",
+    copy: "Kah Shin built MelonSpeak so you can listen to a web page on your own device. With Layer, you can turn an Apple Pencil sketch into an editable SwiftUI interface.",
     links: [
       ["Selected work", "#portfolio"],
       ["Engine room", "/engine"],
@@ -28,7 +28,7 @@ export const routes = [
     title: "The Mocha Docs acquisition",
     description:
       "Client work, business results, product outcomes and collaboration",
-    copy: "Kah Shin co-founded Mocha Docs and built its document search. The enterprise client acquired the platform after a three-month pilot.",
+    copy: "Kah Shin co-founded Mocha Docs and built the search tool that hundreds of employees tried during a three-month pilot. The enterprise client went on to acquire the platform.",
     links: [
       ["Selected work", "#portfolio"],
       ["Contact me", "#contact"],
@@ -39,7 +39,7 @@ export const routes = [
     label: "Explore",
     title: "Writing and interests",
     description: "Personal interests, writing, surprises and a general tour",
-    copy: "Kah Shin studies how computer vision models make predictions. He writes about his projects on Medium.",
+    copy: "Kah Shin used heatmaps to see what a model picked up in a hand-drawn spiral. On Medium, he writes about the choices behind his projects, including this portfolio.",
     links: [
       ["About", "#about"],
       ["Writing", "#writing"],

@@ -21,9 +21,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Sentiment in Thai chatbot feedback",
     kind: "Language research",
     summary:
-      "During his FWD internship, Kah Shin tested whether a pretrained transformer recognised sentiment in Thai feedback on Fi Chatbot.",
+      "During his FWD internship, Kah Shin tested whether a pretrained transformer could recognise sentiment in Thai feedback on Fi Chatbot.",
     detail:
-      "He prepared chat transcripts and tested transfer learning with Hugging Face models. He looked for signs of frustration or satisfaction in insurance conversations. He did not publish an accuracy score.",
+      "He prepared transcripts of insurance conversations and tried transfer learning with Hugging Face models. He wanted to see how well they picked up the ways customers expressed frustration or satisfaction. He didn't publish an accuracy score.",
     basis: "Internship research journal and sentiment analysis plan",
   },
   {
@@ -32,9 +32,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Live support on WhatsApp",
     kind: "WhatsApp prototype",
     summary:
-      "Kah Shin built a WhatsApp prototype of FWD's Fi Chatbot. It let a live support agent take over a conversation.",
+      "Kah Shin built a WhatsApp prototype of FWD's Fi Chatbot so a live support agent could pick up the conversation where the bot left off.",
     detail:
-      "The web chat displayed choices in a row. Kah Shin tested how to present those choices in WhatsApp. He tested how to check agent availability. He also tested replies in both directions within one conversation.",
+      "On the web, Fi displayed a row of choices. How would those choices work in WhatsApp? He tested different ways to present them, check whether an agent was available and keep replies in the same conversation.",
     basis: "Fi integration reports, phases one and two",
   },
   {
@@ -43,9 +43,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "VoiceBot recordings and transcripts",
     kind: "VoiceBot testing tool",
     summary:
-      "Kah Shin built a web tool to test FWD's VoiceBot. The tool lets testers replay audio beside the transcript.",
+      "Kah Shin built a web tool so FWD's VoiceBot testers could replay a recording alongside its transcript and check exactly where the two differed.",
     detail:
-      "The browser's speech recognition returned only text. Kah Shin changed the tool to record speech before transcription. He added playback to the chat history so testers can check each transcript against the recording.",
+      "The browser's speech recognition gave testers the words, but they also needed the audio. He changed the tool to record speech before transcription and added playback to the chat history.",
     basis: "VoiceBot development journal and internship reflection",
   },
   {
@@ -54,9 +54,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Packaging a model for AWS Lambda",
     kind: "Model deployment experiment",
     summary:
-      "Kah Shin tested a Hugging Face sentiment model on his laptop. He then investigated how to package the model for AWS Lambda.",
+      "After testing a Hugging Face sentiment model on his laptop, Kah Shin explored how to package it for AWS Lambda.",
     detail:
-      "He ran one prediction in Python. He then worked on a Docker image and a CloudFormation template to reuse the model and its dependencies. His journal describes a prototype.",
+      "He started with a single prediction in Python, then worked on a Docker image and a CloudFormation template so he could reuse the same setup for the next experiment. His journal describes a prototype.",
     basis: "Model inference task plan and engineering journal",
   },
   {
@@ -65,9 +65,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Electronic identity checks",
     kind: "Identity research",
     summary:
-      "In January and February 2023, Kah Shin researched electronic identity verification at FWD. He studied computer vision and natural language processing.",
+      "In January and February 2023, Kah Shin explored how computer vision and natural language processing could help FWD with electronic identity verification.",
     detail:
-      "He presented his findings on Know Your Customer checks to engineering leads. His résumé and LinkedIn profile give no accuracy figures or evidence of a production release.",
+      "He presented his research on Know Your Customer checks to engineering leads. His résumé and LinkedIn profile document the research, with no reported accuracy figures or production release.",
     basis: "LinkedIn role summary and résumé",
   },
   {
@@ -76,9 +76,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Intent recognition in customer messages",
     kind: "July to September 2023",
     summary:
-      "Kah Shin returned to FWD as a full stack engineer. He added product recommendations and worked on intent recognition for the chatbot.",
+      "Kah Shin returned to FWD as a full stack engineer to work on product recommendations and intent recognition for the chatbot.",
     detail:
-      "He fine-tuned an open source language model to distinguish clear requests from noisy or ambiguous messages. His earlier sentiment research examined how customers expressed satisfaction or frustration.",
+      "His internship research asked how customers felt about a conversation. This time, he wanted to understand what they were asking for. He fine-tuned an open source language model to distinguish clear requests from noisy or ambiguous messages.",
     basis: "Contract work summary and résumé",
   },
   {
@@ -87,9 +87,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Location updates for nursing staff",
     kind: "Design research and prototype",
     summary:
-      "Kah Shin studied how nursing home staff tracked residents' movements. He designed Sundown to show where each resident had spent time.",
+      "On a visit to a nursing home, Kah Shin studied how staff kept track of residents. That visit helped shape Sundown, a floor plan that shows where residents have spent time.",
     detail:
-      "A serverless service estimated positions using Bluetooth beacon signals. Kah Shin built a dashboard to plot those positions on a floor plan. In project tests, updates appeared less than three seconds after the signal. The team also proposed a way for nurses to save observations for later review.",
+      "A serverless service estimated each location using signals from Bluetooth beacons. In project tests, Kah Shin's dashboard showed the position on the map less than three seconds after the signal. The team also proposed a way for nurses to save observations for later review.",
     basis: "Design presentation, dashboard requirements and résumé",
   },
   {
@@ -98,9 +98,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Search across scans and digital files",
     kind: "Enterprise pilot",
     summary:
-      "Kah Shin co-founded Mocha Docs and led engineering. He built a search service for scanned paperwork and digital files.",
+      "Kah Shin co-founded Mocha Docs so employees could search scanned paperwork and digital files together, even if they couldn't remember the exact wording.",
     detail:
-      "Optical character recognition extracted text from scans. Keyword search found exact phrases. FAISS found passages with similar meanings. GPT used those passages to answer questions. Kah Shin's résumé reports that the client acquired Mocha Docs after a three-month pilot.",
+      "He led engineering and used optical character recognition to extract text from scans. Keyword search found exact phrases, while FAISS found passages with similar meanings. GPT used both sets of results to answer questions. His résumé reports that the client acquired Mocha Docs after a three-month pilot.",
     basis: "Project outline and résumé",
   },
   {
@@ -109,9 +109,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "A Chrome assistant for the active tab",
     kind: "Published extension",
     summary:
-      "Kah Shin first demonstrated Lychee AI to the SUTD AI Interest Group. The extension reads the active tab in Chrome's side panel.",
+      "Kah Shin first demonstrated Lychee AI to the SUTD AI Interest Group. It runs in Chrome's side panel so you can ask questions about the page you're reading.",
     detail:
-      "Kah Shin added checkpoints so users can resume interrupted tasks. Lychee AI asks for permission before sensitive actions. The browser runs the tools on the device. The extension sends model requests directly to the provider the user selects.",
+      "If a task gets interrupted, Lychee AI saves your place with checkpoints. It runs tools on your device, asks before sensitive actions and sends model requests directly to the provider you choose.",
     basis: "Workshop introduction, résumé and public README",
     repo: "custom-agentic-browser-panel",
   },
@@ -121,9 +121,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Traffic estimates for proposed developments",
     kind: "Planning proposal",
     summary:
-      "The DoThi AI team in Hanoi first considered ways to reroute drivers onto quieter roads. The team then investigated how planners can estimate the traffic impact of a development before approval.",
+      "In Hanoi, the DoThi AI team started with an idea for rerouting drivers onto quieter roads. Then they asked what planners could learn about traffic before approving a new development.",
     detail:
-      "Kah Shin led technical design for the SUTD and VinUniversity team. He helped design a simulation to compare development plans. He proposed a subscription for the service. The proposal gives no measured reduction in congestion.",
+      "Kah Shin led technical design for the SUTD and VinUniversity team. He helped design a simulation to compare plans and proposed a subscription for the service. The proposal reports no measured reduction in congestion.",
     basis: "Hanoi programme reflection and résumé",
   },
   {
@@ -132,9 +132,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Filters for harmful posts",
     kind: "PolyHack 2023 prototype",
     summary:
-      "The Mindful Beans team built a Chrome extension to filter harmful posts. A React dashboard let readers review their browsing habits.",
+      "At PolyHack 2023, the Mindful Beans team built a Chrome extension that used the topic and tone of a post to filter harmful content.",
     detail:
-      "The prototype analysed the topic and tone of posts. The team also explored ways to suggest kinder wording while someone drafted a reply.",
+      "Readers could review their browsing habits in a React dashboard. The team also explored how the extension could suggest kinder wording as someone drafted a reply.",
     basis: "Hackathon proof of concept and public README",
     repo: "PolyHack2023_DevBeans",
   },
@@ -144,9 +144,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "How do readers judge an unsigned article?",
     kind: "Media literacy prototype",
     summary:
-      "TruthStake hides the publisher's name. Readers use virtual credits to rate the credibility of a news story.",
+      "TruthStake asks you to judge a news story before you know who published it. You use virtual credits to rate its credibility.",
     detail:
-      "The team wanted to test how a publisher's reputation affects readers' ratings. Readers placed their predictions in a market and could review them after they saw the publisher's name.",
+      "Once the publisher's name appears, you can look back at your prediction. The team designed the market to explore how much a publisher's reputation influences a reader's judgement.",
     basis: "Product requirements and public README",
     repo: "HackOMania-2026",
   },
@@ -156,9 +156,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Publishing a poster with a pull request",
     kind: "SUTD workshop",
     summary:
-      "At the Git Gud workshop, participants practised version control by adding their own bounty posters to a shared gallery.",
+      "At the Git Gud workshop, participants learnt version control by publishing their own bounty posters in a shared gallery.",
     detail:
-      "Each participant opened a pull request. After a merge, GitHub Actions rebuilt the gallery. Participants saw their posters on GitHub Pages.",
+      "Each poster started as a pull request. Once it merged, GitHub Actions rebuilt the gallery and participants could see their work on GitHub Pages.",
     basis: "Workshop notes and public README",
     repo: "SUTD-Git-Gud-2026-Workshop",
   },
@@ -168,9 +168,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Offline speech for web pages",
     kind: "Browser extension",
     summary:
-      "MelonSpeak reads web pages aloud on the reader's device. The reader downloads a voice model once.",
+      "MelonSpeak reads a passage or a whole article aloud on your device. You only need to download the voice model once.",
     detail:
-      "Readers can select a passage or listen to the full article. They can change the speed or voice. The extension uses ONNX and WebAssembly to generate speech on the device, so the text and audio can stay there.",
+      "You can change the voice and speed as you listen. The extension generates speech locally with ONNX and WebAssembly, so both the text and the audio can stay on your device.",
     basis: "Technical writing outline and public README",
     repo: "melonspeak",
   },
@@ -180,9 +180,9 @@ export const fieldNotes: readonly FieldNote[] = [
     title: "Editable interfaces with Apple Pencil",
     kind: "iPad design tool",
     summary:
-      "Designers draw interface elements in Layer with Apple Pencil. Layer generates SwiftUI code for the design.",
+      "With Layer, you can sketch a phone interface on an iPad with Apple Pencil, edit the individual elements and export the design as SwiftUI code.",
     detail:
-      "A tall rectangle defines the phone frame. A crossed box marks an image. Lines represent body text. Designers can edit each element before they open the generated code.",
+      "Draw a tall rectangle for the phone, a crossed box for an image and a few lines for body text. Each mark becomes an element you can change before you open the code.",
     basis: "Technical writing outline and public README",
     repo: "Layer",
   },
