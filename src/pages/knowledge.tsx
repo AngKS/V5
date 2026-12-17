@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { PageConfig } from "next";
+import Head from "next/head";
+import { site } from "@/content/site";
 import { Icon } from "@/components/icon";
-import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -12,14 +13,32 @@ import {
 import { fieldNotes, knowledgeDate } from "@/content/knowledge";
 import { profile } from "@/content/profile";
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
-import "./knowledge.css";
 
-export const metadata: Metadata = {
-  title: "Field notes",
-  description:
-    "Kah Shin Ang explains his research at FWD and how he built his projects.",
-  alternates: { canonical: "/knowledge" },
-};
+// The contents, disclosure and permalinks use native HTML. Keep this single
+// document out of React hydration, including on the first pointer event.
+export const config: PageConfig = { unstable_runtimeJS: false };
+
+export async function getStaticProps() {
+  const { build } = await import("esbuild");
+  const result = await build({
+    entryPoints: ["src/lib/field-notes-browser.ts"],
+    bundle: true,
+    write: false,
+    minify: true,
+    platform: "browser",
+    target: "es2020",
+    define: {
+      "process.env.VERCEL_ENV": JSON.stringify(process.env.VERCEL_ENV ?? ""),
+    },
+  });
+  return { props: { script: result.outputFiles[0].text } };
+}
+
+const title = "Field notes | Kah Shin Ang";
+const description =
+  "Kah Shin Ang explains his research at FWD and how he built his projects.";
+const canonical = site.url + "/knowledge";
+const image = site.url + site.image;
 
 const number = (index: number) => String(index + 1).padStart(2, "0");
 
@@ -38,22 +57,66 @@ function Contents() {
   );
 }
 
-export default function Knowledge() {
+export default function Knowledge({ script }: { script: string }) {
   return (
     <main id="main" className="field-edition">
+      <Head>
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={canonical} />
+        <meta name="author" content="Kah Shin Ang" />
+        <meta name="application-name" content={site.name} />
+        <meta name="category" content="technology" />
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:site_name" content={site.name} />
+        <meta property="og:locale" content="en_SG" />
+        <meta property="og:type" content="website" />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:alt" content={site.imageAlt} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={image} />
+        <meta name="twitter:image:alt" content={site.imageAlt} />
+        <link rel="icon" href="/icon.png" />
+        <link rel="apple-touch-icon" href="/apple-icon.png" />
+        <link
+          rel="alternate"
+          type="text/markdown"
+          href="/KNOWLEDGE.md"
+          title="Kah Shin Ang's field notes"
+        />
+        <link
+          rel="alternate"
+          type="application/json"
+          href="/api/agent"
+          title="Public portfolio data for agents"
+        />
+        <link
+          rel="alternate"
+          type="text/plain"
+          href="/llms.txt"
+          title="Portfolio information for AI agents"
+        />
+      </Head>
       <nav className="field-nav" aria-label="Portfolio">
-        <Link href="/">
+        <a href="/">
           <ArrowLeft size={16} /> Home
-        </Link>
-        <Link href="/" className="wordmark" aria-label="Kah Shin Ang home">
+        </a>
+        <a href="/" className="wordmark" aria-label="Kah Shin Ang home">
           ANGKS
           <span>
             <Icon name="starburst" />
           </span>
-        </Link>
-        <Link href="/playground">
+        </a>
+        <a href="/playground">
           Playground <ArrowRight size={16} />
-        </Link>
+        </a>
       </nav>
       <header>
         <div>
@@ -137,11 +200,13 @@ export default function Knowledge() {
               </footer>
             </article>
           ))}
-          <Link className="text-link" href="/playground">
+          <a className="text-link" href="/playground">
             Open the playground
-          </Link>
+          </a>
         </div>
       </div>
+      {/* Only the bundled local entry point, never article text or visitor input. */}
+      <script type="module" dangerouslySetInnerHTML={{ __html: script }} />
     </main>
   );
 }

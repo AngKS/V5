@@ -6,9 +6,10 @@ import { useEffect, useState } from "react";
 import {
   activateAnalytics,
   analyticsHostname,
+  analyticsId,
   analyticsPermitted,
   deactivateAnalytics,
-  trackAnalyticsElement,
+  trackPortfolioClick,
   trackPortfolioEvent,
   trackPortfolioPage,
 } from "@/lib/portfolio-analytics";
@@ -123,30 +124,13 @@ export function PortfolioAnalytics() {
   }, []);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || !pathname) return;
     trackPortfolioPage(pathname);
     return observeViews();
   }, [enabled, pathname]);
 
   useEffect(() => {
     if (!enabled) return;
-    const onClick = (event: MouseEvent) => {
-      if (
-        !event.isTrusted ||
-        event.defaultPrevented ||
-        (event.type === "auxclick" && event.button !== 1) ||
-        !(event.target instanceof Element)
-      )
-        return;
-      const element = event.target.closest<HTMLElement>(
-        "[data-portfolio-event]",
-      );
-      if (
-        element &&
-        !element.closest('[disabled], [aria-disabled="true"], [inert]')
-      )
-        trackAnalyticsElement(element);
-    };
     const onToggle = (event: Event) => {
       const element = event.target;
       if (
@@ -159,18 +143,18 @@ export function PortfolioAnalytics() {
           element.open ? "open" : "closed",
         );
     };
-    document.addEventListener("click", onClick, {
+    document.addEventListener("click", trackPortfolioClick, {
       capture: true,
       passive: true,
     });
-    document.addEventListener("auxclick", onClick, {
+    document.addEventListener("auxclick", trackPortfolioClick, {
       capture: true,
       passive: true,
     });
     document.addEventListener("toggle", onToggle, true);
     return () => {
-      document.removeEventListener("click", onClick, true);
-      document.removeEventListener("auxclick", onClick, true);
+      document.removeEventListener("click", trackPortfolioClick, true);
+      document.removeEventListener("auxclick", trackPortfolioClick, true);
       document.removeEventListener("toggle", onToggle, true);
     };
   }, [enabled]);
@@ -181,7 +165,7 @@ export function PortfolioAnalytics() {
       id="umami-portfolio"
       src="https://cloud.umami.is/script.js"
       strategy="lazyOnload"
-      data-website-id="4d01b6f6-daec-4914-b416-9e58384f523a"
+      data-website-id={analyticsId}
       data-domains={analyticsHostname}
       data-auto-track="false"
       data-exclude-hash="true"

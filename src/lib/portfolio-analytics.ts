@@ -1,3 +1,4 @@
+export const analyticsId = "4d01b6f6-daec-4914-b416-9e58384f523a";
 export const analyticsHostname = "www.thatasiandude.com";
 
 export const routingEvents = [
@@ -181,6 +182,22 @@ export function analyticsAttributes(
     "data-portfolio-target": target,
     "data-portfolio-placement": placement,
   };
+}
+
+export function trackPortfolioClick(event: MouseEvent) {
+  if (
+    !event.isTrusted ||
+    event.defaultPrevented ||
+    (event.type === "auxclick" && event.button !== 1) ||
+    !(event.target instanceof Element)
+  )
+    return;
+  const element = event.target.closest<HTMLElement>("[data-portfolio-event]");
+  if (
+    element &&
+    !element.closest('[disabled], [aria-disabled="true"], [inert]')
+  )
+    trackAnalyticsElement(element);
 }
 
 export function trackAnalyticsElement(element: HTMLElement) {
