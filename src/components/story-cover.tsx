@@ -119,6 +119,14 @@ export function Contents({
           })}
           <Item asChild>
             <a
+              href="/knowledge"
+              {...analyticsAttributes("guide_action", "knowledge", "contents")}
+            >
+              Field notes <ArrowUpRight size={16} />
+            </a>
+          </Item>
+          <Item asChild>
+            <a
               href={profile.resume}
               {...analyticsAttributes("resume_clicked", "pdf", "contents")}
             >
@@ -179,6 +187,7 @@ function headline(view: View, first: Block, question: string) {
     if (first === "Skills" && skill) return skill.title;
   }
   if (first === "Sources" && view.matches?.length) {
+    if (view.matches[0].startsWith("note.")) return "Field notes";
     const repos = view.matches.filter((id) => id.startsWith("repo."));
     if (!repos.length) return "From the résumé";
     if (repos.length === view.matches.length)

@@ -1,3 +1,4 @@
+import { fieldNotes } from "../content/knowledge";
 import { resumeDocument } from "../content/resume";
 import { terminalSources } from "../content/terminal-sources";
 import { sources } from "./view-plan";
@@ -14,7 +15,7 @@ export type Fact = {
   title: string;
   detail: string;
   text: string;
-  type: "Résumé" | "GitHub";
+  type: "Résumé" | "GitHub" | "Field note";
 };
 export type Month = { month: string; count: number; active: number };
 export type Activity = {
@@ -125,6 +126,15 @@ export function resumeFacts() {
 
 export function publicFacts(projects: Repository[]) {
   const facts = resumeFacts();
+  for (const note of fieldNotes) {
+    facts.push({
+      id: "note." + note.slug,
+      type: "Field note",
+      title: note.subject + " — " + note.title,
+      detail: note.kind,
+      text: note.summary + " " + note.detail,
+    });
+  }
   const readmes = new Map(
     terminalSources.github.map((item) => [
       item.source.split("/")[4],

@@ -1,4 +1,11 @@
 import { portfolioTools } from "./webmcp";
+import {
+  fwdNoteSlugs,
+  fieldNotes,
+  knowledgeAttribution,
+  knowledgeDate,
+} from "../content/knowledge";
+import { markdownUrl, notesUrl, resourceOrigin } from "./knowledge-resources";
 import { agentResources } from "../content/agent-info";
 import { resumeDocument } from "../content/resume";
 import { terminalSources } from "../content/terminal-sources";
@@ -48,6 +55,14 @@ type Evidence = {
 };
 export function portfolioEvidence(): Evidence[] {
   return [
+    ...fieldNotes.map((note) => ({
+      id: "note." + note.slug,
+      title: note.subject + " — " + note.title,
+      text: [note.kind, note.summary, note.detail].join("\n"),
+      url: notesUrl + "#" + note.slug,
+      asOf: knowledgeDate,
+      attribution: knowledgeAttribution + " " + note.basis + ".",
+    })),
     ...Object.keys(headings).map((section) => ({
       id: `resume:${section}`,
       title: `Resume: ${section}`,
@@ -107,15 +122,44 @@ const evidenceIndex = portfolioEvidence().map((entry) => {
   return { entry, text, lower: text.toLowerCase() };
 });
 export function searchEvidence(query: string) {
-  const tokens = terms(query);
+  // Citation IDs resolve to one passage, even when the slug also contains topic words.
+  const id = query.trim().toLowerCase();
+  if (id.startsWith("note.")) {
+    const hit = evidenceIndex.find(({ entry }) => entry.id === id);
+    if (!hit) return [];
+    const { text, ...entry } = hit.entry;
+    return [
+      {
+        ...entry,
+        matchedTerms: [id],
+        score: 1,
+        excerpt: hit.text.slice(0, 600),
+        truncated: hit.text.length > 600,
+      },
+    ];
+  }
+  const tokens = terms(query.replace(/[?!,]/g, "")).filter(
+    (t) =>
+      !/^(the|his|he|what|for|did|was|at|how|it|to|about|tell|me|in|is|a|an|and|on|of|kah|shin)$/.test(
+        t,
+      ),
+  );
+  const focus = fwdNoteSlugs(query).map((slug) => "note." + slug);
   return evidenceIndex
     .map(({ entry, text, lower }) => {
       const matchedTerms = tokens.filter((token) => lower.includes(token));
-      const score = matchedTerms.length;
+      const position = focus.indexOf(entry.id);
+      const score =
+        position >= 0
+          ? 20 - position
+          : matchedTerms.length +
+            matchedTerms.filter((token) =>
+              entry.title.toLowerCase().includes(token),
+            ).length;
       const first = Math.min(
         ...matchedTerms.map((token) => lower.indexOf(token)),
       );
-      const start = Math.max(0, first - 100);
+      const start = Number.isFinite(first) ? Math.max(0, first - 100) : 0;
       return {
         id: entry.id,
         title: entry.title,
@@ -188,6 +232,11 @@ export async function executeAgentTool(
           "Use result URL, attribution and asOf; preserve known source disagreements.",
       },
       sources: {
+        knowledge: {
+          url: markdownUrl,
+          asOf: knowledgeDate,
+          attribution: knowledgeAttribution,
+        },
         resume: {
           url: pdfUrl,
           asOf: "2026-11-11",
@@ -202,8 +251,9 @@ export async function executeAgentTool(
       },
       sourceDifferences: terminalSources.sourceDifferences,
       links: {
-        resources: `${site.url}/api/agent`,
-        guide: `${site.url}/llms.txt`,
+        resources: `${resourceOrigin}/api/agent`,
+        guide: `${resourceOrigin}/llms.txt`,
+        fieldNotes: notesUrl,
       },
     };
   } else if (name === "get_portfolio_resume") {
@@ -223,7 +273,7 @@ export async function executeAgentTool(
       ...paginate(searchEvidence(String(args.query)), args),
       query: args.query,
       coverage:
-        "Bundled resume, biography, LinkedIn snapshot and curated GitHub summaries. Lexical matching; not the live catalog or web.",
+        "Ranked keyword matches from the résumé, biography, LinkedIn snapshot, field notes and curated GitHub summaries.",
       sourceDifferences: terminalSources.sourceDifferences,
     };
   } else {

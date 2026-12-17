@@ -1,5 +1,9 @@
 import { agentResources } from "@/content/agent-info";
-import { site } from "@/content/site";
+import {
+  resourceOrigin,
+  markdownUrl,
+  notesUrl,
+} from "@/lib/knowledge-resources";
 
 export function GET() {
   return new Response(
@@ -8,19 +12,21 @@ export function GET() {
 > ${agentResources.profile.biography}
 
 ## Public information
-- [Engine room](${site.url}/engine): Interactive factory explaining the site’s design, rendering, content, deployment, AI and security.
-- [Resource index](${site.url}/api/agent): JSON directory of public resources.
-- [Profile](${site.url}/api/agent?resource=profile): Biography and interests.
-- [Experience](${site.url}/api/agent?resource=experience): Verified entries or explicit unavailable status, plus LinkedIn.
-- [Education](${site.url}/api/agent?resource=education): LinkedIn-sourced qualifications, study dates, activities and snapshot date.
-- [Contact and resume](${site.url}/api/agent?resource=contact): Public contact links, resume PDF URL, full extracted resume text, page count and document hash.
-- [Featured projects](${site.url}/api/agent?resource=featuredProjects): Curated project descriptions.
-- [GitHub projects](${site.url}/api/projects?page=0&pageSize=3): Paginated public repositories, stars then latest commit. Increment page; pageSize is 1 or 3.
-- [Writing](${site.url}/api/agent?resource=writing): Available Medium articles or configuration status.
+- [Field notes in Markdown](${markdownUrl}): Project decisions, FWD internship research and prototypes, and later contract work. Each note includes a citation ID, stage and link to the [readable edition](${notesUrl}).
+- For a focused lookup, use search_portfolio with keywords such as "FWD Thai sentiment" or an exact ID such as "note.fwd-voicebot". Preserve the distinction between a proposal, an experiment and a deployed product.
+- [Engine room](${resourceOrigin}/engine): Interactive factory explaining the site’s design, rendering, content, deployment, AI and security.
+- [Resource index](${resourceOrigin}/api/agent): JSON directory of public resources.
+- [Profile](${resourceOrigin}/api/agent?resource=profile): Biography and interests.
+- [Experience](${resourceOrigin}/api/agent?resource=experience): Verified entries or explicit unavailable status, plus LinkedIn.
+- [Education](${resourceOrigin}/api/agent?resource=education): LinkedIn-sourced qualifications, study dates, activities and snapshot date.
+- [Contact and resume](${resourceOrigin}/api/agent?resource=contact): Public contact links, resume PDF URL, full extracted resume text, page count and document hash.
+- [Featured projects](${resourceOrigin}/api/agent?resource=featuredProjects): Curated project descriptions.
+- [GitHub projects](${resourceOrigin}/api/projects?page=0&pageSize=3): Paginated public repositories, stars then latest commit. Increment page; pageSize is 1 or 3.
+- [Writing](${resourceOrigin}/api/agent?resource=writing): Available Medium articles or configuration status.
 
 ## Focused agent tools
-- [Tool guide](${site.url}/api/agent-tools?tool=get_portfolio_guide): Start here for source dates, known discrepancies and task workflows.
-- [Resume sections](${site.url}/api/agent-tools?tool=get_portfolio_resume): Full PDF text by default; pass input={"section":"skills"} as a URL-encoded query value to narrow it.
+- [Tool guide](${resourceOrigin}/api/agent-tools?tool=get_portfolio_guide): Start here for source dates, known discrepancies and task workflows.
+- [Resume sections](${resourceOrigin}/api/agent-tools?tool=get_portfolio_resume): Full PDF text by default; pass input={"section":"skills"} as a URL-encoded query value to narrow it.
 - search_portfolio: Required query, optional page and limit; ranked lexical excerpts with citation IDs, URLs and asOf dates. Searches bundled evidence, not the web.
 - find_portfolio_projects: Optional query, repo, language, page and limit; filters the cached public GitHub catalog without reading arbitrary files.
 

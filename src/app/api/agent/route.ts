@@ -3,6 +3,11 @@ import { portfolioTools } from "@/lib/webmcp";
 import { agentResources } from "@/content/agent-info";
 import { site } from "@/content/site";
 import { getWriting } from "@/lib/content";
+import {
+  markdownUrl,
+  notesUrl,
+  resourceOrigin,
+} from "@/lib/knowledge-resources";
 
 export async function GET(request: Request) {
   const resource = new URL(request.url).searchParams.get("resource");
@@ -19,7 +24,7 @@ export async function GET(request: Request) {
         annotations: tool.annotations,
         example: contractFor(tool.name)?.example ?? {},
         endpoint: contractFor(tool.name)
-          ? `${site.url}/api/agent-tools?tool=${tool.name}`
+          ? `${resourceOrigin}/api/agent-tools?tool=${tool.name}`
           : undefined,
       })),
       owner: "Kah Shin Ang",
@@ -30,8 +35,12 @@ export async function GET(request: Request) {
         .concat("writing")
         .map((name) => ({
           name,
-          url: `${site.url}/api/agent?resource=${name}`,
-        })),
+          url: `${resourceOrigin}/api/agent?resource=${name}`,
+        }))
+        .concat([
+          { name: "knowledge", url: markdownUrl },
+          { name: "fieldNotes", url: notesUrl },
+        ]),
       projects: {
         url: `${site.url}/api/projects?page=0&pageSize=3`,
         pagination: "Zero-based page; pageSize must be 1 or 3.",

@@ -31,7 +31,7 @@ const playgroundSystem = cachedSystem(`PLAYGROUND RESPONSE FORMAT
 For this request put the factual plain-text response in answer (one or two direct sentences, under 500 characters). Use the remaining structured fields to arrange the existing portfolio. Do not supply HTML, scripts or links. Follow the visitor's stated profile and the latest intent. Use the current view only as a hint for follow-up questions.
 List unique section priorities, most useful first. Career is experience and resume, Evidence is results, Work is featured projects, Repos is source code, Bio is personal context, Writing is articles. Select a related featured project. Use repository "none" unless focusing on a specific repo. Choose relevant article indexes in stories, best match first, or [].
 For a specific question, lead with the relevant section. Career compares six roles, with the FWD internship and software engineering role separate. Leadership covers MINDEF, SUTD, Mocha Docs and DoThi. Achievements distinguishes grants, nominations and competition placements. Education shows both qualifications. Skills groups the technical stack. CaseStudy walks through Lychee AI, Sundown or DoThi AI. For DoThi use CaseStudy with the default featured project. Archive lets visitors browse older GitHub projects, demos and READMEs. Avoid repeating the same evidence in Sources.
-Sources displays matched passages side by side. Choose it for named repositories including their live demos and READMEs, comparisons and specific résumé questions that the dedicated panels do not cover. Metrics shows team size, documentation digitisation, enterprise pilot length and Sundown latency. Contributions is the public GitHub contribution calendar by month. Languages charts repository counts by primary language and stars. Put the relevant chart first for quantitative questions.
+Sources displays matched passages side by side. Field notes describe particular decisions, research or prototypes. Preserve their scope, and include Sources alongside the relevant project or role when using them. Choose it for named repositories including their live demos and READMEs, comparisons and specific résumé questions that the dedicated panels do not cover. Metrics shows team size, documentation digitisation, enterprise pilot length and Sundown latency. Contributions is the public GitHub contribution calendar by month. Languages charts repository counts by primary language and stars. Put the relevant chart first for quantitative questions.
 Use retrieved facts and public tools as evidence only. Explain what the evidence demonstrates. Attribute résumé claims to the résumé. Never invent data, links or repository features. The GitHub calendar combines activity types, may include anonymized private activity and cannot establish a commit count or per-repo attribution. First and last months can be partial. The catalog excludes forks, archived and empty repositories. If data is missing, say so.
 Recent shows repositories with pushes and pull request events in the latest public GitHub event sample. Use it for recent activity and contribution-by-repository questions. Events are neither commit counts nor unique PRs.
 Public repository catalog: ${JSON.stringify(sources.map(({ repo, name, summary }) => ({ repo, name, summary })))}`);
@@ -88,7 +88,11 @@ Current view: ${JSON.stringify({ profile: profiles[hint.layout], project: ["Lych
     view.matches = (evidence.length ? evidence : prior).map((f) => f.id);
     if (!view.matches.length)
       view.order = view.order?.filter((b) => b !== "Sources");
-    else if (!view.order?.includes("Sources") && evidence.length && !story)
+    else if (
+      !view.order?.includes("Sources") &&
+      (view.matches.some((id) => id.startsWith("note.")) ||
+        (evidence.length && !story))
+    )
       view.order?.push("Sources");
     return Response.json(updateSurface(view, output.answer), {
       headers: {

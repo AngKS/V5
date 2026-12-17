@@ -33,7 +33,7 @@ const eventNames = [
 ] as const;
 
 type EventName = (typeof eventNames)[number];
-type Page = "/" | "/playground" | "/engine" | "/404";
+type Page = "/" | "/playground" | "/engine" | "/knowledge" | "/404";
 type TrackerPayload = Record<string, unknown>;
 type AnalyticsEntry = {
   page: Page;
@@ -55,6 +55,7 @@ const pageTitles: Record<Page, string> = {
   "/": "Portfolio",
   "/playground": "Playground",
   "/engine": "Engine room",
+  "/knowledge": "Field notes",
   "/404": "Page not found",
 };
 
@@ -77,7 +78,12 @@ export function analyticsPermitted() {
 }
 
 export function analyticsPage(pathname: string): Page {
-  if (pathname === "/" || pathname === "/engine" || pathname === "/playground")
+  if (
+    pathname === "/" ||
+    pathname === "/engine" ||
+    pathname === "/playground" ||
+    pathname === "/knowledge"
+  )
     return pathname;
   return "/404";
 }

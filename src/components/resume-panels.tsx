@@ -59,6 +59,26 @@ function Detail({ children }: { children: ReactNode }) {
     </motion.div>
   );
 }
+const fieldLinks: Partial<Record<Spotlight, string>> = {
+  intern: "fwd-sentiment",
+  fwd: "fwd-contract",
+  mocha: "mocha-docs",
+  lychee: "lychee",
+  dothi: "dothi",
+  sundown: "sundown",
+};
+function FieldNotesLink({ id }: { id: Spotlight }) {
+  const slug = fieldLinks[id];
+  if (!slug) return null;
+  return (
+    <a
+      href={"/knowledge#" + slug}
+      {...analyticsAttributes("guide_action", id, "field_notes")}
+    >
+      Field notes <ArrowUpRight size={15} />
+    </a>
+  );
+}
 export function CareerPanel() {
   const [item, select] = useSelection(jobs);
   return (
@@ -95,7 +115,10 @@ export function CareerPanel() {
               <li key={point}>{point}</li>
             ))}
           </ul>
-          <footer>{item.tools}</footer>
+          <footer>
+            <span>{item.tools}</span>
+            <FieldNotesLink id={item.id} />
+          </footer>
         </Detail>
       </div>
     </Panel>
@@ -306,7 +329,10 @@ export function CasePanel() {
               </li>
             ))}
           </ol>
-          <footer>{item.stack}</footer>
+          <footer>
+            <span>{item.stack}</span>
+            <FieldNotesLink id={item.id} />
+          </footer>
         </Detail>
       </div>
     </Panel>

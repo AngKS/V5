@@ -1,3 +1,4 @@
+import { noteById } from "../content/knowledge";
 import { spotlights, type Spotlight } from "./resume-stories";
 import type { UIMessage } from "ai";
 
@@ -98,7 +99,9 @@ export const catalog = [
   "CaseStudy",
   "Archive",
 ] as const;
-export const factID = /^(?:cv\.\d{1,4}|repo\.[\w.-]{1,100})$/;
+export function validFactId(id: string) {
+  return /^(?:cv\.\d{1,4}|repo\.[\w.-]{1,100})$/.test(id) || !!noteById(id);
+}
 export type Block = (typeof catalog)[number];
 export type View = {
   layout: number;
@@ -133,7 +136,7 @@ export function restoreView(saved: string | null): View {
         ...(Array.isArray(v.matches) &&
         v.matches.length <= 3 &&
         v.matches.every(
-          (id: unknown) => typeof id === "string" && factID.test(id),
+          (id: unknown) => typeof id === "string" && validFactId(id),
         )
           ? { matches: [...new Set<string>(v.matches)] }
           : {}),

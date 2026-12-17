@@ -1,3 +1,4 @@
+import { fwdNoteSlugs, noteById } from "../content/knowledge";
 import type { Encoder } from "./embeddings";
 import { languageStats, type Fact, type Insights } from "./insight-data";
 import { type Block, type View, sources } from "./view-plan";
@@ -72,6 +73,16 @@ export function searchFacts(query: string, facts: Fact[], encode?: Encoder) {
     .filter(([pattern]) => pattern.test(query))
     .flatMap(([, words]) => words.split(" "));
   const needle = compact(query);
+  const focus = fwdNoteSlugs(query).map((slug) => "note." + slug);
+  if (
+    focus.length &&
+    !/\b(github|repos?|resume|cv|readmes?|demos?|mindef|groundcrew|apple|mocha|sundown|dothi|lychee|mindful beans)\b|résumé/i.test(
+      query,
+    )
+  ) {
+    const notes = focus.flatMap((id) => facts.find((f) => f.id === id) ?? []);
+    if (notes.length) return notes;
+  }
   const vector = encode?.([...tokens, ...expanded]);
   const github =
     /\b(github|repos?|repositor(?:y|ies)|open source|readmes?|live demos?)\b/i.test(
@@ -114,7 +125,10 @@ export function searchFacts(query: string, facts: Fact[], encode?: Encoder) {
           ? vector.reduce((sum, x, i) => sum + x * embedding[i], 0)
           : 0;
       const related = expanded.filter((t) => words.includes(t)).length;
+      const note = noteById(fact.id);
+      const namedNote = note && needle.includes(compact(note.subject));
       const score =
+        (namedNote ? 0.75 : 0) +
         (exact ? 3 : 0) +
         (titleHit ? 0.5 : 0) +
         coverage * 0.76 +
@@ -126,6 +140,7 @@ export function searchFacts(query: string, facts: Fact[], encode?: Encoder) {
     })
     .filter(({ fact, exact, coverage, cosine, related }) => {
       if (exact) return true;
+      if ((github || resume) && fact.type === "Field note") return false;
       if (github !== resume && (fact.type === "GitHub") !== github)
         return false;
       return coverage > 0 || related > 0 || cosine >= 0.59;
@@ -147,6 +162,18 @@ export function searchFacts(query: string, facts: Fact[], encode?: Encoder) {
     )
       continue;
     matches.push(fact);
+  }
+  // An exact repo match can otherwise crowd out its own design notes.
+  const lead = matches[0];
+  if (
+    matches.length === 1 &&
+    lead.type === "GitHub" &&
+    named.has(lead.id) &&
+    !github &&
+    !resume
+  ) {
+    const companion = facts.find((f) => noteById(f.id)?.repo === lead.title);
+    if (companion) matches.push(companion);
   }
   return matches;
 }
@@ -282,6 +309,8 @@ function summarize(matches: Fact[], query: string, data: Insights) {
       .join(" ")
       .slice(0, 530);
   }
+  const note = noteById(lead.id);
+  if (note) return note.summary;
   if (lead.type === "GitHub") {
     const source = sources.find((s) => s.repo === lead.title);
     const project = data.projects.find((p) => p.name === lead.title);
@@ -330,11 +359,38 @@ export function localInsight(
       queryTerms(query).some((word) =>
         terms(lead.title + " " + lead.text).includes(word),
       ));
-  if (first && resumeStory(query)?.block === first && !showProject)
+  if (first && resumeStory(query)?.block === first && !showProject) {
+    const notes = matches.flatMap((f) => noteById(f.id) ?? []);
+    const showNotes =
+      notes.length > 0 && (first === "Career" || first === "CaseStudy");
+    // Keep the role or project in focus, then show the supporting evidence.
+    const research =
+      notes.some((n) => n.slug === "fwd-sentiment") &&
+      notes.some((n) => n.slug === "fwd-identity");
+    const specific =
+      /research|sentiment|thai|whats[ -]?app|voice|inference|intent|kyc|origin|design|user study|problem|routing|training|prototype|speech|handoff|mlops|retrieval|transformer|\bfi\b/i.test(
+        query,
+      );
     return {
-      view: { ...view, matches: matches.map((f) => f.id) },
-      answer: localAnswer(view),
+      view: {
+        ...view,
+        ...(showNotes
+          ? {
+              order: [
+                ...new Set<Block>([first, "Sources", ...(view.order ?? [])]),
+              ],
+            }
+          : {}),
+        matches: matches.map((f) => f.id),
+      },
+      answer:
+        showNotes && research
+          ? "At FWD, Kah Shin researched sentiment in Thai chatbot feedback and the use of computer vision and NLP for identity checks. He also explored packaging a sentiment model for AWS Lambda."
+          : showNotes && specific
+            ? notes[0].summary
+            : localAnswer(view),
     };
+  }
   let answer = localAnswer(view);
   const order: Block[] = [...(view.order ?? [])];
   if (first === "Contributions") answer = activityAnswer(query, data);

@@ -8,6 +8,7 @@ import {
   Star,
 } from "lucide-react";
 import { PreviewButton } from "./live-preview";
+import { noteById } from "@/content/knowledge";
 import { profile } from "@/content/profile";
 import {
   type RoutingEvent,
@@ -71,6 +72,7 @@ export function SourceCards() {
       {results.length ? (
         <div className="insight-sources">
           {results.map((fact) => {
+            const note = noteById(fact.id);
             const github = fact.type === "GitHub";
             const project = github
               ? data?.projects.find((p) => p.name === fact.title)
@@ -78,27 +80,34 @@ export function SourceCards() {
             return (
               <article key={fact.id}>
                 <a
+                  aria-label={note ? "Field note — " + fact.title : undefined}
                   href={
-                    github
-                      ? profile.github + "/" + encodeURIComponent(fact.title)
-                      : profile.resume
+                    note
+                      ? "/knowledge#" + note.slug
+                      : github
+                        ? profile.github + "/" + encodeURIComponent(fact.title)
+                        : profile.resume
                   }
                   {...analyticsAttributes(
                     "guide_action",
-                    github ? "repository" : "resume",
+                    note ? "knowledge" : github ? "repository" : "resume",
                     "sources",
                   )}
                 >
                   {github ? <GitFork size={17} /> : <FileText size={17} />}
-                  {fact.type}
+                  {note ? note.subject : fact.type}
                   <ArrowUpRight size={17} />
                 </a>
                 <h3>
-                  {fact.title}
-                  {github && <PreviewButton repo={fact.title} />}
+                  {note?.title ?? fact.title}
+                  {note?.repo && !matches?.includes("repo." + note.repo) ? (
+                    <PreviewButton repo={note.repo} />
+                  ) : (
+                    github && <PreviewButton repo={fact.title} />
+                  )}
                 </h3>
                 {fact.detail && <small>{fact.detail}</small>}
-                <p>{fact.text}</p>
+                <p>{note?.detail ?? fact.text}</p>
                 {project && (
                   <span>
                     <Star size={15} />

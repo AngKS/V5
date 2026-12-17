@@ -582,6 +582,16 @@ test("playground keeps the same public prefix for different questions and report
     assert.equal(body.updateComponents.components[1].component, "Work");
     assert.equal(body.updateComponents.components[2].component, "Writing");
     const first = assertCacheBoundary(sent, true);
+    assert.match(first[2].text, /note\.sundown/);
+    assert.doesNotMatch(first[2].text, /note\.fwd-whatsapp/);
+    assert.ok(
+      body.updateComponents.components[0].matches.includes("note.sundown"),
+    );
+    assert.ok(
+      body.updateComponents.components.some(
+        (c: { component: string }) => c.component === "Sources",
+      ),
+    );
     assert.doesNotMatch(
       JSON.stringify(first.slice(0, 2)),
       /How was Sundown built\?/,

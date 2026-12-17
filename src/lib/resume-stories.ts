@@ -1,3 +1,4 @@
+import { fwdNoteSlugs } from "../content/knowledge";
 import type { Block, View } from "./view-plan";
 
 // Bounded selection IDs are the only résumé state stored in a layout.
@@ -264,19 +265,22 @@ export function resumeStory(
   text: string,
 ): { block: Block; spotlight?: Spotlight } | undefined {
   const q = text.toLowerCase();
+  const focused = fwdNoteSlugs(q);
   const employer: Spotlight | undefined = /\b(groundcrew|ground crew)\b/.test(q)
     ? "groundcrew"
     : /\b(army|saf|mindef|supply base)\b/.test(q)
       ? "mindef"
       : /\bapple\b(?! pencil)/.test(q)
         ? "apple"
-        : /\bintern(ship)?\b/.test(q)
-          ? "intern"
-          : /\bfwd\b/.test(q)
-            ? "fwd"
-            : /\bmocha\b/.test(q)
-              ? "mocha"
-              : undefined;
+        : focused[0] === "fwd-contract"
+          ? "fwd"
+          : focused.length > 0
+            ? "intern"
+            : /\bfwd\b/.test(q)
+              ? "fwd"
+              : /\bmocha\b/.test(q)
+                ? "mocha"
+                : undefined;
   const project = cases.find((item) => q.includes(item.id))?.id;
   if (
     /\b(achievements?|awards?|grants?|nominations?|competitions?|hackathons?|hacksingapore|polyhack|finalist|baby shark|showcase|did he win)\b/.test(

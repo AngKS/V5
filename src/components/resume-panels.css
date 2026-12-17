@@ -20,6 +20,13 @@
   font: 600 13px/1.45 var(--font-body);
   color: var(--accent);
 }
+.cv-detail footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
 .cv-frame footer {
   margin-top: auto;
   padding-top: 15px;

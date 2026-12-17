@@ -3,7 +3,7 @@ import {
   blocks,
   catalog,
   defaultSource,
-  factID,
+  validFactId,
   sources,
   repoIndex,
   type Block,
@@ -84,7 +84,7 @@ const root = z.strictObject({
     .min(-1)
     .max(sources.length - 1),
   stories: storyIds,
-  matches: z.array(z.string().regex(factID)).max(3).optional(),
+  matches: z.array(z.string().refine(validFactId)).max(3).optional(),
   starred: z.boolean().optional(),
   answer: z.string().trim().min(1).max(540),
 });

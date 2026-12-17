@@ -98,9 +98,26 @@ The `/files/resume.pdf` route falls back to the Google Drive resume when the Blo
 
 The repository’s `main` branch is connected to the Vercel project `kahshin-portfolio-v5`; pushes trigger production deployments. For your own fork, import it into Vercel, select the Next.js preset, and configure environment variables in your own project. No custom `vercel.json` is required.
 
+## Field notes
+
+Edit the public records in `src/content/knowledge.ts`. Keep each slug stable
+so existing citations and saved playground views resolve. Include the source
+type and project stage, then update the review date when revising content.
+Use public summaries only. The site never connects to a personal vault.
+
+The same records feed the readable `/knowledge` page, the generated
+`/KNOWLEDGE.md` resource, the playground’s local index and the agent tools.
+A2UI selects IDs from this index. The server passes matched passages to the
+model after its static prompt cache boundary. The terminal uses the same
+read-only search tool as WebMCP.
+
+For a focused lookup, call `search_portfolio` with `{"query":"FWD research"}`
+or `{"query":"note.fwd-whatsapp"}`. HTTP clients can GET
+`/api/agent-tools?tool=search_portfolio&input=%7B%22query%22%3A%22FWD%20research%22%7D`.
+
 ## AI agent access
 
-The homepage registers six read-only tools when the experimental
+The homepage registers ten read-only tools when the experimental
 `document.modelContext` WebMCP API is available:
 
 - `get_portfolio_profile`: owner-supplied biography and interests.
@@ -109,6 +126,10 @@ The homepage registers six read-only tools when the experimental
 - `get_portfolio_contact`: public contact, resume, and source links.
 - `get_portfolio_writing`: public article metadata or availability status.
 - `list_portfolio_projects`: paginated public GitHub repositories (`page`, zero-based).
+- `get_portfolio_guide` provides source dates, tools and limitations.
+- `get_portfolio_resume` reads the full PDF text or a section.
+- `search_portfolio` returns ranked evidence, attribution and citation links.
+- `find_portfolio_projects` filters the public repository catalog.
 
 No tools call OpenAI, send messages, navigate the page, mutate data, or access
 visitor storage. External repository/feed content is marked untrusted. Tools

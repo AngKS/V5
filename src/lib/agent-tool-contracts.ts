@@ -57,7 +57,7 @@ export const agentToolContracts = [
     name: "search_portfolio",
     title: "Search public portfolio evidence",
     description:
-      "Find keyword evidence across the bundled resume, site biography, dated LinkedIn experience/education and curated project summaries. Returns ranked excerpts with stable citation IDs, source URLs and source dates. This is local lexical search, not web search or an exhaustive GitHub search. No match is not proof of absence.",
+      "Find keyword evidence in the résumé, biography, LinkedIn snapshot, field notes on FWD research and projects, and GitHub summaries. Returns ranked excerpts with stable citation IDs, URLs and source dates. Search by keywords or a note ID. No match is not proof of absence.",
     properties: { query, page, limit },
     required: ["query"],
     example: { query: "AWS serverless", limit: 3 },

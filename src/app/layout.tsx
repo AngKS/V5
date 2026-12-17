@@ -95,6 +95,12 @@ export default function RootLayout({
       <head>
         <link
           rel="alternate"
+          type="text/markdown"
+          href="/KNOWLEDGE.md"
+          title="Kah Shin Ang’s field notes"
+        />
+        <link
+          rel="alternate"
           type="application/json"
           href="/api/agent"
           title="Public portfolio data for agents"
