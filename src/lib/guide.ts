@@ -16,7 +16,7 @@ export const routes = [
     title: "Inside the build",
     description:
       "Engineering, software architecture, AI agents, AWS and source code",
-    copy: "Lychee AI recovers interrupted sessions and asks for approval before sensitive tool calls. Explore the projects or see how this site works.",
+    copy: "MelonSpeak reads web pages aloud on your device. Layer turns Apple Pencil sketches into editable SwiftUI code.",
     links: [
       ["Selected work", "#portfolio"],
       ["Engine Room", "/engine"],
@@ -49,17 +49,20 @@ export const routes = [
 export const tools = [
   [
     "show_resume",
-    "Show the resume, CV, hiring qualifications, career or work experience",
+    "Show a resume, work experience, career, education, skills and leadership for recruiters",
   ],
   [
-    "show_technical_projects",
-    "Show engineering projects, tech stack, architecture, GitHub source code or demos",
+    "show_github_projects",
+    "Show GitHub projects, code repositories, contributions, stars, languages and engineering activity",
   ],
   [
-    "show_client_results",
-    "Show client outcomes, business impact or case studies",
+    "show_business_results",
+    "Show business results, client case studies and impact metrics",
   ],
-  ["show_blog_posts", "Show blog articles, writing and personal interests"],
+  [
+    "show_blog_posts",
+    "Show writing, blog posts, Medium articles and personal interests",
+  ],
 ].map(([name, description]) => ({
   name,
   description,

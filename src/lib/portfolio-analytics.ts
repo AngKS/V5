@@ -2,10 +2,13 @@ export const analyticsHostname = "www.thatasiandude.com";
 
 export const routingEvents = [
   "needle_decision",
+  "local_layout",
+  "layout_cache_hit",
+  "llm_skipped",
+  "needle_unavailable",
   "llm_handoff",
   "llm_success",
   "llm_failed",
-  "needle_unavailable",
 ] as const;
 export type RoutingEvent = (typeof routingEvents)[number];
 
@@ -142,7 +145,15 @@ export function trackPortfolioEvent(
   // Count each completed routing step once, even after repeated identical
   // decisions. No prompt, confidence, profile or distinctive label is sent.
   if (routingEvents.some((event) => event === name)) {
-    enqueue({ page, name });
+    if (
+      name === "llm_failed" &&
+      target &&
+      /^(configuration|access|firewall|rate_limit|origin|scope|invalid|provider|network|timeout)$/.test(
+        target,
+      )
+    )
+      enqueue({ page, name, data: { target } });
+    else enqueue({ page, name });
     return;
   }
   const data = { target: safeLabel(target), placement: safeLabel(placement) };

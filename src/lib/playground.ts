@@ -82,7 +82,7 @@ const root = z.strictObject({
   stories: storyIds,
   matches: z.array(z.string().regex(factID)).max(3).optional(),
   starred: z.boolean().optional(),
-  answer: z.string().max(540),
+  answer: z.string().trim().min(1).max(540),
 });
 const message = z.strictObject({
   version: z.literal(version),
@@ -142,7 +142,7 @@ export function localView(text: string, previous: View, explicit = -1): View {
     )
       order.push("Recent");
     if (
-      /\b(contributions?|commits?|activity|active days?|streak|busiest month)\b/i.test(
+      /\b(contributions?|commits?|activity|active days?|streak|busiest month|active .{0,40}github)\b/i.test(
         text,
       )
     )
@@ -173,7 +173,7 @@ export function localView(text: string, previous: View, explicit = -1): View {
       order.push("Evidence");
     if (requested >= 0 || /\b(projects?|portfolio|demos?)\b/i.test(text))
       order.push("Work");
-    if (/\b(about|background|education|interests?)\b/i.test(text))
+    if (/\b(about|background|education|interests?|hobbies)\b/i.test(text))
       order.push("Bio");
   }
   if (explicit < 0 && match(text) < 0 && order[0] === "Career") layout = 0;
@@ -199,7 +199,8 @@ export function localAnswer(view: View) {
     return "Matching passages from Kah Shin’s public work.";
   if (first === "Repos" && view.focus >= 0) return sources[view.focus].summary;
   if (first === "Career") return routes[0].copy;
-  if (first === "Writing") return "Here’s Kah Shin’s writing on Medium.";
+  if (first === "Writing")
+    return "On Medium, Kah Shin writes about rebuilding this portfolio and the design choices behind it.";
   if (first === "Bio")
     return "Kah Shin studies Computer Science and Design at SUTD and leads its AI Interest Group.";
   if (first === "Work" || first === "Evidence")

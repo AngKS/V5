@@ -326,26 +326,34 @@ export function UsageChart({
 }) {
   const needle = counts.needle_decision ?? 0,
     handoff = counts.llm_handoff ?? 0;
-  const total = needle + handoff;
-  const fraction = total ? (100 * needle) / total : 0;
+  const local =
+    needle +
+    (counts.local_layout ?? 0) +
+    (counts.layout_cache_hit ?? 0) +
+    (counts.needle_unavailable ?? 0) +
+    (counts.llm_skipped ?? 0);
+  const total = local + handoff;
+  const inferences =
+    total - (counts.layout_cache_hit ?? 0) - (counts.needle_unavailable ?? 0);
+  const fraction = inferences ? (100 * needle) / inferences : 0;
   return (
     <div className="usage-share">
       <div
         style={{
-          background: total
+          background: inferences
             ? "conic-gradient(var(--accent) " + fraction + "%, var(--ink) 0)"
             : "#dadbd8",
         }}
       >
-        <strong>{total ? Math.round(fraction) + "%" : "—"}</strong>
+        <strong>{inferences ? Math.round(fraction) + "%" : "—"}</strong>
       </div>
       <div>
-        <b>Decided on device</b>
+        <b>Needle decision rate</b>
         <span>
-          {needle} of {total} routed messages
+          {needle} decisions in {inferences} runs
         </span>
         <span>
-          {counts.llm_success ?? 0} of {handoff} handoffs completed
+          {local} of {total} messages stayed local
         </span>
       </div>
     </div>

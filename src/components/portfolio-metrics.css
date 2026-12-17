@@ -341,17 +341,6 @@
   font-size: 14px;
   margin-top: 5px;
 }
-.usage dl > div:is(:first-child, :nth-child(2)) dt:before {
-  content: "";
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  background: var(--accent);
-  margin-right: 8px;
-}
-.usage dl > div:nth-child(2) dt:before {
-  background: var(--ink);
-}
 .usage dd {
   margin-left: 10px;
 }

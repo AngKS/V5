@@ -74,6 +74,7 @@ test("missing key returns a helpful offline response without a provider call", a
       request(JSON.stringify({ question: "What does Kah Shin build?" })),
     );
     assert.equal(response.status, 503);
+    assert.equal(response.headers.get("X-Playground-Failure"), "configuration");
     assert.match(await response.text(), /isn't connected yet/);
   } finally {
     if (previous !== undefined) process.env.ANTHROPIC_API_KEY = previous;
@@ -217,6 +218,7 @@ test("missing, failing or malformed quota protection fails closed; quotas return
       };
       const response = await POST(questionRequest());
       assert.equal(response.status, 503);
+      assert.equal(response.headers.get("X-Playground-Failure"), "firewall");
       assert.doesNotMatch(await response.text(), /SECRET/);
     }
     globalThis.fetch = async () => {

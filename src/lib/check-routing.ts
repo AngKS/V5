@@ -1,4 +1,9 @@
-import { routeQuestion, type Inference } from "./needle-routing";
+import {
+  failureLabels,
+  failureReason,
+  routeQuestion,
+  type Inference,
+} from "./needle-routing";
 import { original } from "./view-plan";
 import type { RoutingEvent } from "./portfolio-analytics";
 
@@ -26,7 +31,9 @@ export async function checkRouting(
           throw Error("Unexpected route");
         onHandoff();
         const res = await request(url, init);
-        if (res.status === 503) {
+        if (!res.ok && res.headers.has("X-Playground-Failure"))
+          failure = failureLabels[failureReason(res)] + ".";
+        else if (res.status === 503) {
           const message = await res.clone().text();
           failure = message.includes("isn't connected")
             ? "Anthropic is not configured for this deployment."

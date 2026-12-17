@@ -183,3 +183,473 @@ main[data-layout="show_resume"] .guide-career .career-overview {
     background: #e1ebfa;
   }
 }
+
+/* Each A2UI child keeps its identity when two adjacent sections share a row. */
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: clamp(20px, 2.8vw, 40px);
+}
+.story-grid > [data-section] {
+  min-width: 0;
+  grid-column: 1/-1;
+  position: relative;
+  padding-block: 24px clamp(38px, 4.5vw, 64px);
+  border-top: 3px double var(--ink);
+}
+.story-grid > [data-section]:before {
+  content: attr(data-number);
+  position: absolute;
+  left: 0;
+  top: 28px;
+  font:
+    700 18px/1 var(--font-display),
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: var(--accent);
+  color: white;
+  padding: 7px 9px;
+  transform: skew(-6deg);
+}
+.story-grid .wrap,
+.story-grid .section,
+.story-grid .guide-results {
+  padding: 0;
+  width: 100%;
+  margin: 0;
+  scroll-margin-top: 0;
+}
+.story-grid
+  :is(
+    .guide-projects,
+    .guide-results,
+    .guide-career,
+    .writing,
+    .about,
+    .insight-panel,
+    .portfolio
+  )
+  :is(h2.comic-heading, .career-heading h3),
+.story-grid .writing #writing-title,
+.story-grid .insight-panel header h2 {
+  margin: 0;
+  font:
+    800 clamp(34px, 3.5vw, 46px)/1.05 var(--font-display),
+    sans-serif;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+  color: var(--ink);
+  padding-left: 47px;
+  min-height: 40px;
+}
+.story-grid :is(.comic-heading, .insight-panel h2) > span:last-child {
+  color: var(--accent);
+}
+.story-grid
+  :is(
+    .insight-panel header,
+    .career-heading,
+    .writing-grid,
+    .section-heading,
+    .about-title
+  ),
+.story-grid :is(.guide-projects, .guide-results) h2.comic-heading {
+  margin-bottom: 22px;
+}
+.story-grid :is(.guide-results, .writing, .portfolio) {
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+}
+.story-grid
+  :is(
+    .insight-graph,
+    .insight-measures,
+    .repo-desk,
+    .result-grid,
+    .writing-card,
+    .insight-sources article
+  ) {
+  box-shadow: var(--shadow);
+  background: var(--sheet);
+}
+.story-grid .insight-sources article {
+  display: flex;
+  flex-direction: column;
+}
+.story-grid .insight-sources article > span {
+  margin-top: auto;
+  padding-top: 12px;
+}
+.story-grid .insight-sources article p {
+  margin: 16px 0;
+  max-width: 68ch;
+  font: 19px/1.48 var(--serif);
+}
+.story-grid .insight-sources article:only-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+  gap: 12px 36px;
+}
+.story-grid .insight-sources article:only-child p {
+  grid-column: 2;
+  grid-row: 1/5;
+  align-self: center;
+  margin: 0;
+}
+.story-grid .insight-sources article:only-child h3 {
+  margin: 0;
+}
+.story-grid .insight-measures > div {
+  padding: 22px;
+}
+.story-grid .insight-measures dt {
+  font-size: 13px;
+}
+.story-grid .insight-measures dd:first-of-type {
+  font-size: clamp(36px, 4vw, 54px);
+}
+.story-grid .insight-measures dd:last-child {
+  line-height: 1.35;
+  font-size: 15px;
+}
+.story-grid .guide-results .proposal {
+  color: var(--accent);
+  margin-top: 18px;
+}
+.story-grid .result-grid article {
+  padding: clamp(20px, 2vw, 30px);
+}
+.story-grid .result-grid article strong {
+  font: 19px/1.42 var(--serif);
+}
+.story-grid .result-grid article p {
+  margin-top: 14px;
+}
+.story-grid .repo-desk article > p {
+  font: 22px/1.42 var(--serif);
+  max-width: 52ch;
+}
+.story-grid .repo-choices button:not([aria-pressed="true"]) {
+  background: var(--sheet);
+}
+.story-grid .repo-choices button:hover:not([aria-pressed="true"]) {
+  background: #edf3fa;
+}
+.story-grid .repo-choices button {
+  font-weight: 600;
+}
+.story-grid .project-readme {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.story-grid .project-readme p,
+.story-grid .project-readme ul {
+  max-width: 68ch;
+}
+.story-grid .career-heading {
+  margin: 0 0 22px;
+}
+.story-grid .career-company {
+  font: 700 clamp(22px, 2.3vw, 30px)/1 var(--font-display);
+}
+.story-grid .career-chapter summary {
+  padding: 19px 0;
+  gap: 16px;
+}
+.story-grid .career-period {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.story-grid .career-focus {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.story-grid .portfolio {
+  --repo-paper: var(--sheet);
+  --repo-on-dark: var(--ink);
+  --repo-skeleton: #e7e6e1;
+}
+.story-grid .repo-pagination {
+  margin-top: 6px;
+}
+.story-grid .repo-pagination button,
+.story-grid .repo-message button {
+  color: var(--ink);
+  border-color: var(--ink);
+  font-weight: 600;
+}
+.story-grid .repo-pagination button[aria-disabled="true"] {
+  color: #605f58;
+  border-color: var(--rule);
+}
+.story-grid .repo-pagination button:hover:not([aria-disabled="true"]),
+.story-grid .repo-message button:hover {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.story-grid .repo-card {
+  border: 2px solid var(--ink);
+  height: auto;
+  padding: clamp(16px, 2vw, 26px);
+}
+.story-grid .repo-card:hover {
+  border-color: var(--accent);
+}
+.story-grid .repo-card-top {
+  padding-bottom: 12px;
+}
+.story-grid .repo-window,
+.story-grid .repo-cards {
+  height: auto;
+}
+.story-grid .repo-copy {
+  overflow: visible;
+  scrollbar-gutter: auto;
+  flex: auto;
+}
+.story-grid .repo-details {
+  padding-top: 12px;
+}
+.story-grid .repo-details h3 {
+  font-size: clamp(28px, 2.6vw, 38px);
+}
+.story-grid .repo-details p {
+  color: var(--ink);
+}
+.story-grid .repo-details p + p {
+  margin-top: 10px;
+}
+.story-grid .writing .writing-grid {
+  display: block;
+}
+.story-grid .writing-list {
+  margin-top: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 28px;
+}
+.story-grid .writing-card {
+  max-width: none;
+  align-items: center;
+  overflow: hidden;
+  box-shadow: none;
+  background: transparent;
+  border: none;
+  border-top: 1px solid var(--ink);
+}
+.story-grid .writing-card:first-child {
+  grid-column: 1/-1;
+  border: 2px solid;
+  box-shadow: var(--shadow);
+  background: var(--sheet);
+  margin-bottom: 24px;
+}
+.story-grid .writing-card:first-child:has(img:not([hidden])) {
+  grid-template-columns: 40% 1fr;
+}
+.story-grid .writing-card img {
+  background: var(--sheet) url(/comics/experiment.webp) center 36% / cover;
+}
+.story-grid .writing-card a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+.story-grid .writing-card:first-child h3 {
+  font-size: clamp(30px, 3.8vw, 52px);
+}
+.story-grid .writing-card:first-child .writing-excerpt {
+  font: 19px/1.48 var(--serif);
+}
+.story-grid .writing-card a {
+  text-decoration: none;
+}
+.story-grid .writing-date {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+.story-grid .about-grid {
+  display: block;
+}
+.story-grid .about-title br {
+  display: none;
+}
+.story-grid .about-title .comic-ink:first-child {
+  margin-right: 0.15em;
+}
+.story-grid .about-grid > div:last-child {
+  column-count: 2;
+  column-gap: 44px;
+}
+.story-grid .about-grid .body-copy {
+  font: 19px/1.5 var(--serif);
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+.story-grid .about-grid .text-link {
+  margin-top: 10px;
+}
+@media (min-width: 990px) {
+  .story-grid > [data-span="8"] {
+    grid-column: span 8;
+  }
+  .story-grid > [data-span="4"] {
+    grid-column: span 4;
+  }
+  .story-grid > [data-span="6"] {
+    grid-column: span 6;
+  }
+  .story-grid [data-span="4"] .insight-measures {
+    grid-template-columns: 1fr 1fr;
+  }
+  .story-grid [data-span="4"] .insight-measures > div {
+    padding: 19px 14px;
+  }
+  .story-grid [data-span="4"] .insight-measures > div:nth-child(3) {
+    border-left: none;
+  }
+  .story-grid [data-span="4"] .insight-measures > div:nth-child(n + 3) {
+    border-top: 2px solid;
+  }
+  .story-grid [data-span="4"] .insight-measures dd:first-of-type {
+    font-size: clamp(30px, 3vw, 42px);
+  }
+  .story-grid [data-span="4"] .insight-panel header h2 {
+    font-size: clamp(32px, 3vw, 42px);
+  }
+  .story-grid [data-span="8"] .result-grid {
+    grid-template-columns: 1fr;
+  }
+  .story-grid [data-span="8"] .result-grid article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
+    gap: 14px;
+    align-items: center;
+    padding: 21px 16px;
+  }
+  .story-grid [data-span="8"] .result-grid article + article {
+    border: 0;
+    border-top: 1px solid;
+  }
+  .story-grid [data-span="8"] .result-grid h3 {
+    font-size: 28px;
+    margin: 0;
+  }
+  .story-grid [data-span="8"] .result-grid a {
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+  }
+  .story-grid [data-span="8"] .result-grid p {
+    grid-row: 2;
+    grid-column: 2;
+    margin: 0;
+  }
+  .story-grid [data-span="8"] .career-chapter summary {
+    grid-template-columns: 1fr 1.25fr auto 20px;
+  }
+  .story-grid [data-span="6"] .insight-graph {
+    grid-template-columns: 1fr;
+  }
+  .story-grid [data-span="6"] .graph-summary {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 16px;
+    align-items: center;
+    padding: 16px 24px;
+    border: 0;
+    border-bottom: 2px solid var(--ink);
+  }
+  .story-grid [data-span="6"] .graph-summary strong {
+    font-size: 48px;
+    margin: 0;
+    grid-row: span 2;
+  }
+  .story-grid [data-span="6"] .graph-summary small {
+    display: none;
+  }
+  .story-grid [data-span="6"] .graph-summary p,
+  .story-grid [data-span="6"] .graph-summary button {
+    font-size: 14px;
+    margin: 0;
+    padding: 0;
+  }
+  .story-grid [data-span="6"] .graph-summary button {
+    grid-column: 1/-1;
+    text-align: left;
+  }
+  .story-grid [data-span="6"] .month-chart {
+    min-height: 260px;
+  }
+}
+@media (max-width: 740px) {
+  .story-grid > [data-section] {
+    padding: 19px 0 34px;
+  }
+  .story-grid > [data-section]:before {
+    top: 22px;
+    font-size: 16px;
+    padding: 6px 8px;
+  }
+  .story-grid
+    :is(
+      .guide-projects,
+      .guide-results,
+      .guide-career,
+      .writing,
+      .about,
+      .insight-panel,
+      .portfolio
+    )
+    :is(h2.comic-heading, .career-heading h3),
+  .story-grid .writing #writing-title,
+  .story-grid .insight-panel header h2 {
+    font-size: clamp(27px, 7.6vw, 38px);
+    padding-left: 39px;
+    min-height: 32px;
+    line-height: 1.12;
+  }
+  .story-grid
+    :is(
+      .insight-panel header,
+      .career-heading,
+      .writing-grid,
+      .section-heading,
+      .about-title
+    ),
+  .story-grid :is(.guide-projects, .guide-results) h2.comic-heading {
+    margin-bottom: 16px;
+  }
+  .story-grid .insight-sources article:only-child {
+    display: flex;
+    gap: 10px;
+  }
+  .story-grid .insight-sources article p {
+    font-size: 18px;
+  }
+  .story-grid .insight-measures > div {
+    padding: 16px 12px;
+  }
+  .story-grid .insight-measures dd:first-of-type {
+    font-size: clamp(28px, 8vw, 38px);
+  }
+  .story-grid .insight-measures dd:last-child {
+    font-size: 14px;
+  }
+  .story-grid .about-grid > div:last-child {
+    column-count: 1;
+  }
+  .story-grid .career-chapter summary {
+    gap: 8px;
+  }
+  .story-grid .career-focus {
+    font-size: 14px;
+  }
+  .story-grid .career-period {
+    font-size: 12px;
+  }
+  .story-grid .writing-list {
+    grid-template-columns: 1fr;
+  }
+}

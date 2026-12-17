@@ -17,6 +17,7 @@ export default function Playground() {
   return (
     <PortfolioGuide
       preview={process.env.VERCEL_ENV === "preview"}
+      remoteEnabled={process.env.VERCEL === "1"}
       work={<WorkSection />}
       writing={<WritingSection />}
       career={<CareerOverview />}

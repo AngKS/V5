@@ -14,11 +14,17 @@ const headers = {
   "Content-Type": "text/plain; charset=utf-8",
   "X-Content-Type-Options": "nosniff",
 };
-const fail = (text: string, status: number, retryAfter?: number) =>
+const fail = (
+  text: string,
+  status: number,
+  retryAfter?: number,
+  reason?: "configuration" | "firewall",
+) =>
   new Response(text, {
     status,
     headers: {
       ...headers,
+      ...(reason ? { "X-Playground-Failure": reason } : {}),
       ...(retryAfter ? { "Retry-After": String(retryAfter) } : {}),
     },
   });
@@ -94,10 +100,12 @@ export async function POST(request: Request) {
   const playground = request.headers.has("x-playground-view");
   const refusal = questionRefusal(question, playground);
   if (refusal) return fail(refusal, 422);
-  if (!process.env.ANTHROPIC_API_KEY)
+  if (!process.env.ANTHROPIC_API_KEY?.trim())
     return fail(
       "The Q&A uplink isn't connected yet. Meanwhile, try cat hello.txt or cat resume.pdf.",
       503,
+      undefined,
+      "configuration",
     );
 
   const permit = await reserveQuestion(request);
@@ -108,6 +116,7 @@ export async function POST(request: Request) {
         : "The Q&A uplink is temporarily unavailable. Please try again later; local commands still work.",
       permit.status,
       permit.retryAfter,
+      permit.status === 503 ? "firewall" : undefined,
     );
 
   if (playground)

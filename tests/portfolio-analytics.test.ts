@@ -91,6 +91,10 @@ test("portfolio tracking minimizes payloads and ignores opted-out or preview tra
     assert.ok(
       decisions.every((event) => event.url === "/playground" && !event.data),
     );
+    trackPortfolioEvent("llm_failed", "access", "private-text");
+    assert.deepEqual(payloads.at(-1)?.data, { target: "access" });
+    trackPortfolioEvent("llm_failed", "private-text");
+    assert.equal(payloads.at(-1)?.data, undefined);
     const beforeOptOut = payloads.length;
     privacy.doNotTrack = "1";
     trackPortfolioEvent("llm_handoff");

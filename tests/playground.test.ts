@@ -17,7 +17,7 @@ import { checkRouting } from "../src/lib/check-routing";
 
 const profile = { layout: 0, project: 0, focus: -1 };
 const sure = { name: "show_resume", confidence: 0.91 };
-const unsure = { name: "show_client_results", confidence: 0.38 };
+const unsure = { name: "show_business_results", confidence: 0.38 };
 const request = "How was Sundown built?";
 
 test("preview check counts exactly one live handoff, detects missing configuration and rejects malformed updates", async () => {

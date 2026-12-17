@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { Icon } from "./icon";
+import { AgreementArt, Contents, CoverArt, LeadStory } from "./story-cover";
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,9 +23,15 @@ import { pandaPaths } from "@/content/panda";
 import { profile } from "@/content/profile";
 import { routes } from "@/lib/guide";
 import { createSurface, profiles } from "@/lib/playground";
-import { localSurface, routeQuestion } from "@/lib/needle-routing";
+import {
+  localSurface,
+  routeQuestion,
+  RoutingSession,
+  failureLabels,
+  type Failure,
+} from "@/lib/needle-routing";
 import { checkRouting } from "@/lib/check-routing";
-import { blocks, original, restoreView, type View } from "@/lib/view-plan";
+import { original, restoreView, type View } from "@/lib/view-plan";
 import {
   trackPortfolioEvent as track,
   guideTiming,
@@ -40,33 +47,30 @@ import { answerLocally, InsightData, useInsights } from "./use-insights";
 import { UsageChart } from "./portfolio-metrics";
 import { useSuggestions } from "./use-suggestions";
 import PageRenderer from "./page-renderer";
-import { timing } from "./motion";
+
 import "./portfolio-guide.css";
 
 // v1 promised local-only search. Ask once about the new optional network path.
 const consentKey = "portfolio.playground.ack.v2";
 const viewKey = "portfolio.playground.view.v2";
 const usageKey = "portfolio.playground.usage.v1";
+const failureKey = "portfolio.playground.failures.v1";
 const labels: Record<RoutingEvent, string> = {
   needle_decision: "Needle decisions",
-  llm_handoff: "Anthropic handoffs",
+  llm_handoff: "Handoff attempts",
+  local_layout: "Local layout matches",
+  layout_cache_hit: "Reused answers",
+  llm_skipped: "Local fallbacks",
   llm_success: "Completed handoffs",
   llm_failed: "Failed handoffs",
   needle_unavailable: "Needle unavailable",
 };
-const links = {
-  Sources: ["Sources", "sources"],
-  Contributions: ["Contributions", "contributions"],
-  Recent: ["Recent activity", "recent"],
-  Languages: ["Repositories", "languages"],
-  Metrics: ["Key figures", "metrics"],
-  Career: ["Experience", "experience"],
-  Work: ["Selected work", "portfolio"],
-  Writing: ["Writing", "writing"],
-  Bio: ["About", "about"],
-  Evidence: ["Results", "results"],
-  Repos: ["GitHub projects", "projects"],
-};
+const quickReads = [
+  ["GitHub activity", "How active is Kah Shin on GitHub?"],
+  ["Compare projects", "Compare the repositories Layer and MelonSpeak"],
+  ["Leadership", "What does the résumé say about leadership?"],
+] as const;
+
 function Panda() {
   return (
     <div className="guide-art" aria-hidden="true">
@@ -87,10 +91,16 @@ function Panda() {
 
 export function PortfolioGuide({
   preview,
+  remoteEnabled = false,
   ...sections
-}: Sections & { preview?: boolean }) {
+}: Sections & { preview?: boolean; remoteEnabled?: boolean }) {
   const router = useRouter();
-  const reduced = useReducedMotion();
+  const [routing] = useState(() => new RoutingSession(remoteEnabled));
+  const [failureCounts, setFailureCounts] = useState<
+    Partial<Record<Failure, number>>
+  >({});
+  const input = useRef<HTMLInputElement>(null);
+  const [leadQuestion, setLeadQuestion] = useState("");
   const [accepted, accept] = useState<boolean | null>(null);
   const [personalise, setPersonalise] = useState(false);
   const [view, setView] = useState<View>(original);
@@ -136,6 +146,13 @@ export function PortfolioGuide({
         if (Number.isSafeInteger(totals?.[key]) && totals[key] >= 0)
           counter.current[key] = totals[key];
       setCounts({ ...counter.current });
+      const stored = JSON.parse(sessionStorage.getItem(failureKey) ?? "{}");
+      const reasons: Partial<Record<Failure, number>> = {};
+      for (const key of Object.keys(failureLabels) as Failure[]) {
+        const value = stored?.[key];
+        if (Number.isSafeInteger(value) && value > 0) reasons[key] = value;
+      }
+      setFailureCounts(reasons);
     } catch {}
     return () => job.current?.abort();
   }, []);
@@ -150,17 +167,23 @@ export function PortfolioGuide({
     panel.querySelector("h2")?.focus({ preventScroll: true });
   }, [modal]);
 
-  function count(event: RoutingEvent) {
+  function count(event: RoutingEvent, reason?: Failure) {
     const next = {
       ...counter.current,
       [event]: (counter.current[event] ?? 0) + 1,
     };
     counter.current = next;
     setCounts(next);
+    const failures = reason
+      ? { ...failureCounts, [reason]: (failureCounts[reason] ?? 0) + 1 }
+      : undefined;
+    if (failures) setFailureCounts(failures);
     try {
       sessionStorage.setItem(usageKey, JSON.stringify(next));
+      if (failures)
+        sessionStorage.setItem(failureKey, JSON.stringify(failures));
     } catch {}
-    track(event);
+    track(event, reason);
     if (event === "llm_handoff") setBusy("Asking Claude…");
   }
   function acknowledge() {
@@ -187,8 +210,10 @@ export function PortfolioGuide({
   function show(
     result: { view: View; answer: string; notice?: string },
     source: string,
+    prompt = "",
   ) {
     const start = performance.now();
+    setLeadQuestion(prompt);
     setReply(result.answer);
     setNotice(result.notice ?? "");
     // A visitor-picked role persists while the next intent moves sections.
@@ -206,6 +231,7 @@ export function PortfolioGuide({
     );
   }
   function choose(i: number) {
+    routing.cache.clear();
     setModal(null);
     show(
       localSurface({ layout: i, project: i === 2 ? 2 : 0, focus: -1 }),
@@ -213,7 +239,9 @@ export function PortfolioGuide({
     );
   }
   function reset() {
+    routing.cache.clear();
     save(original);
+    setLeadQuestion("");
     setReply("");
     setQuestion("");
     setNotice("");
@@ -258,18 +286,23 @@ export function PortfolioGuide({
         view,
         controller.signal,
         infer,
-        (event) => {
-          count(event);
+        (event, reason) => {
+          count(event, reason);
+          if (event === "layout_cache_hit") source = "cache";
+          if (event === "local_layout") source = "local_layout";
           if (event === "llm_handoff") source = "anthropic";
-          if (event === "needle_unavailable" || event === "llm_failed")
+          if (
+            event === "needle_unavailable" ||
+            event === "llm_failed" ||
+            event === "llm_skipped"
+          )
             source = "local_fallback";
         },
+        fetch,
+        routing,
+        answerLocally,
       );
-      const resolved =
-        source === "anthropic"
-          ? result
-          : { ...result, ...(await answerLocally(q, result.view)) };
-      if (!controller.signal.aborted) show(resolved, source);
+      if (!controller.signal.aborted) show(result, source, q);
     } catch {
       if (!controller.signal.aborted) {
         setNotice("Couldn’t update the view. Please try again.");
@@ -348,6 +381,17 @@ export function PortfolioGuide({
                 Back to home
               </Link>
             </Button>
+            {layout >= 0 && <Contents view={view} />}
+            <a
+              href="#main"
+              className="wordmark"
+              aria-label="Kah Shin Ang, top of page"
+            >
+              ANGKS
+              <span>
+                <Icon name="starburst" />
+              </span>
+            </a>
             {layout >= 0 && (
               <>
                 <Button
@@ -377,54 +421,73 @@ export function PortfolioGuide({
               size="icon"
               onClick={() => setModal("usage")}
               disabled={!accepted}
+              className="usage-trigger"
               aria-label="Model usage"
               title="Model usage"
               aria-haspopup="dialog"
             >
               <ChartNoAxesColumn />
+              <span className="usage-label">Model usage</span>
             </Button>
             {!modal && download}
           </header>
           {layout < 0 ? (
             <section className="play-start">
-              <div>
-                <Panda />
-                <h1>
-                  What brings you here<span>?</span>
-                </h1>
-                {choices}
+              <div className="front-page">
+                <CoverArt />
+                <div className="front-choices">
+                  <h1>
+                    What brings <br />
+                    you <em>here?</em>
+                  </h1>
+                  {choices}
+                </div>
+                <div
+                  className="quick-reads"
+                  role="group"
+                  aria-label="Sample questions"
+                >
+                  <strong>Ask about</strong>
+                  {quickReads.map(([label, prompt]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      disabled={!accepted || !!busy}
+                      title={prompt}
+                      onClick={() => {
+                        setQuestion(prompt);
+                        input.current?.focus();
+                      }}
+                      {...analyticsAttributes(
+                        "guide_action",
+                        label.toLowerCase().replaceAll(" ", "_"),
+                        "sample",
+                      )}
+                    >
+                      {label}
+                      <ArrowUpRight size={16} />
+                    </button>
+                  ))}
+                </div>
               </div>
             </section>
           ) : (
             <div className="play-surface">
-              <div className="play-answer wrap">
-                <Panda />
-                <div>
-                  <motion.h1
-                    initial={reduced ? false : { opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: timing.switch }}
-                    key={reply}
-                    aria-live="polite"
-                  >
-                    {reply}
-                  </motion.h1>
-                  <nav aria-label="Your view">
-                    {blocks(view).map((name) => (
-                      <a key={name} href={"#" + links[name][1]}>
-                        {links[name][0]}
-                      </a>
-                    ))}
-                    <a href={profile.resume}>
-                      Résumé <ArrowUpRight size={14} />
-                    </a>
-                  </nav>
-                </div>
-              </div>
+              <LeadStory view={view} reply={reply} question={leadQuestion} />
               <InsightData.Provider value={insights}>
                 <PageRenderer sections={sections} />
               </InsightData.Provider>
-              <div className="play-contact wrap" id="contact">
+              <div className="play-contact" id="contact">
+                <a
+                  href={profile.resume}
+                  {...analyticsAttributes(
+                    "resume_clicked",
+                    "pdf",
+                    "playground",
+                  )}
+                >
+                  Résumé <ArrowUpRight />
+                </a>
                 <a href={"mailto:" + profile.email}>
                   Get in touch <ArrowUpRight />
                 </a>
@@ -442,14 +505,16 @@ export function PortfolioGuide({
                 void ask();
               }}
             >
+              <Panda />
               <input
+                ref={input}
                 name="query"
                 aria-label="Ask about Kah Shin"
                 autoComplete="off"
                 disabled={!accepted}
                 placeholder={
                   layout < 0
-                    ? "What are you looking for?"
+                    ? "Ask about Kah Shin’s work…"
                     : "Ask a follow-up or change the view…"
                 }
                 maxLength={600}
@@ -469,6 +534,7 @@ export function PortfolioGuide({
           </div>
           <dialog
             className="guide-dialog"
+            data-mode={modal}
             ref={dialog}
             aria-labelledby="guide-title"
             onCancel={(e) => {
@@ -477,7 +543,8 @@ export function PortfolioGuide({
             }}
           >
             {modal && download}
-            <div className="guide-sheet">
+            {modal === "terms" && <AgreementArt />}
+            <div className="guide-sheet" key={modal}>
               <header>
                 <h2 id="guide-title" tabIndex={-1}>
                   {modal === "terms"
@@ -501,29 +568,27 @@ export function PortfolioGuide({
               {modal === "terms" ? (
                 <div className="guide-terms">
                   <p>
-                    This playground rearranges Kah Shin’s work, experience and
-                    articles around your interests. Choose a profile or ask a
-                    question. AI can make mistakes.
+                    Choose a profile or ask a question to rearrange Kah Shin’s
+                    portfolio around your interests. AI can make mistakes.
                   </p>
                   <h3>How your question is handled</h3>
                   <p>
-                    After you acknowledge, your browser loads Needle 3 (about 37
-                    MB), a 2.2 MB search model and a public portfolio index.
-                    Profile buttons work locally. Needle checks each typed
-                    message on your device first.
+                    When you acknowledge, your browser downloads Needle 3 (37
+                    MB), a search model (2.2 MB) and a public index. Profiles
+                    work locally. Needle checks new questions on your device.
                   </p>
                   <p>
-                    If Needle is unsure, the site sends your question and
-                    current view to the server for an answer from Anthropic.
-                    Please leave out sensitive details. Project summaries come
-                    from GitHub or Firecrawl without your question.
+                    {remoteEnabled
+                      ? "When local matching is uncertain, the server shares your question and view with Anthropic. Leave out sensitive details."
+                      : "This preview answers locally. Questions stay on your device."}{" "}
+                    GitHub and Firecrawl receive no questions.
                   </p>
                   <h3>Storage and analytics</h3>
                   <p>
-                    This browser remembers your acknowledgement. This tab keeps
-                    your layout and model counts. Where enabled, Umami records
-                    actions and routing events, and Vercel measures performance.
-                    Analytics exclude your messages.
+                    Your browser remembers this agreement. This tab keeps your
+                    layout and counts. Answers can be reused in memory for five
+                    minutes. Where enabled, Umami tracks actions and routing,
+                    and Vercel measures performance. Both exclude message text.
                   </p>
                   <label>
                     <input
@@ -563,11 +628,23 @@ export function PortfolioGuide({
                       </div>
                     ))}
                   </dl>
+                  {Object.keys(failureCounts).length > 0 && (
+                    <details className="failure-details">
+                      <summary>Handoff failures</summary>
+                      {Object.entries(failureCounts).map(([key, n]) => (
+                        <p key={key}>
+                          {failureLabels[key as Failure]} · {n}
+                        </p>
+                      ))}
+                    </details>
+                  )}
                   <small>
-                    Handoffs count requests to the site. Completed handoffs
-                    count valid AI responses.
+                    {remoteEnabled
+                      ? "Handoffs count requests to the site. Completed handoffs count valid AI responses."
+                      : "Local preview. Anthropic handoffs are disabled on this server."}{" "}
+                    Reused answers skip both models.
                   </small>
-                  {preview && (
+                  {preview && remoteEnabled && (
                     <div className="routing-check">
                       <Button type="button" onClick={verify} disabled={!!busy}>
                         Test routing

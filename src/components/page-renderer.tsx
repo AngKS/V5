@@ -35,6 +35,7 @@ import {
   analyticsAttributes,
   trackPortfolioEvent,
 } from "@/lib/portfolio-analytics";
+import { storyColumns } from "@/lib/story-layout";
 import "./page-renderer.css";
 import {
   SourceCards,
@@ -381,32 +382,39 @@ const library = createLibrary({
 export default function PageRenderer({ sections }: { sections: Sections }) {
   const view = useGuideLayout();
   const reduced = useReducedMotion();
+  const order = blocks(view);
+  const widths = storyColumns(order);
   return (
     <Slots.Provider value={sections}>
-      {blocks(view).map((name, i) => (
-        <motion.div
-          key={name}
-          data-section={name}
-          layout={reduced ? false : "position"}
-          initial={reduced ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{
-            duration: reduced ? 0 : timing.switch,
-            delay: reduced ? 0 : Math.min(i, 3) * 0.05,
-            layout: { duration: timing.reveal, ease: [0.22, 1, 0.36, 1] },
-          }}
-        >
-          <Renderer
-            response={`root = Page([${name}()])`}
-            library={library}
-            isStreaming={false}
-            onError={(errors) => {
-              if (errors.length)
-                trackPortfolioEvent("guide_step", "renderer_error");
+      <div className="story-grid">
+        {order.map((name, i) => (
+          <motion.div
+            key={name}
+            data-section={name}
+            tabIndex={-1}
+            data-span={widths[i]}
+            data-number={String(i + 1).padStart(2, "0")}
+            layout={reduced ? false : "position"}
+            initial={reduced ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: reduced ? 0 : timing.switch,
+              delay: reduced ? 0 : Math.min(i, 3) * 0.05,
+              layout: { duration: timing.reveal, ease: [0.22, 1, 0.36, 1] },
             }}
-          />
-        </motion.div>
-      ))}
+          >
+            <Renderer
+              response={`root = Page([${name}()])`}
+              library={library}
+              isStreaming={false}
+              onError={(errors) => {
+                if (errors.length)
+                  trackPortfolioEvent("guide_step", "renderer_error");
+              }}
+            />
+          </motion.div>
+        ))}
+      </div>
     </Slots.Provider>
   );
 }

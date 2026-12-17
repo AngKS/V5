@@ -1,4 +1,11 @@
-import { generateText, Output, isStepCount, type LanguageModel } from "ai";
+import {
+  generateText,
+  Output,
+  isStepCount,
+  type LanguageModel,
+  NoObjectGeneratedError,
+  APICallError,
+} from "ai";
 import { terminalInstructions } from "@/content/terminal-knowledge";
 import { terminalTools } from "./terminal-tools";
 import { getWriting } from "./content";
@@ -69,10 +76,24 @@ Current view: ${JSON.stringify({ profile: profiles[hint.layout], project: ["Lych
     return Response.json(updateSurface(view, output.answer), {
       headers: { "Cache-Control": "no-store" },
     });
-  } catch {
+  } catch (error) {
+    // Allow only coarse operational categories out of the server. SDK errors
+    // can include a copy of the private prompt or a provider response.
+    const status = APICallError.isInstance(error)
+      ? error.statusCode
+      : undefined;
+    const reason = signal.aborted
+      ? "timeout"
+      : NoObjectGeneratedError.isInstance(error)
+        ? "invalid"
+        : status === 429
+          ? "rate_limit"
+          : status === 401 || status === 403
+            ? "access"
+            : "provider";
     return new Response(null, {
-      status: 503,
-      headers: { "Cache-Control": "no-store" },
+      status: reason === "rate_limit" ? 429 : 503,
+      headers: { "Cache-Control": "no-store", "X-Playground-Failure": reason },
     });
   }
 }
