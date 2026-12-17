@@ -160,9 +160,7 @@ html.cyber-breach {
   border: 1px solid #496585;
   box-shadow: 3px 3px 0 #69e4ff24;
 }
-.cyber-breach
-  .repo-card
-  :is(p, .repo-label, .repo-card-top, .repo-card-bottom) {
+.cyber-breach .repo-card :is(p, .repo-card-bottom) {
   color: #bfcfe5;
 }
 .cyber-breach .repo-card:hover {

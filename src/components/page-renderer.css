@@ -391,26 +391,10 @@ main[data-layout="show_resume"] .guide-career .career-overview {
 }
 .story-grid .repo-card {
   border: 2px solid var(--ink);
-  height: auto;
   padding: clamp(16px, 2vw, 26px);
 }
 .story-grid .repo-card:hover {
   border-color: var(--accent);
-}
-.story-grid .repo-card-top {
-  padding-bottom: 12px;
-}
-.story-grid .repo-window,
-.story-grid .repo-cards {
-  height: auto;
-}
-.story-grid .repo-copy {
-  overflow: visible;
-  scrollbar-gutter: auto;
-  flex: auto;
-}
-.story-grid .repo-details {
-  padding-top: 12px;
 }
 .story-grid .repo-details h3 {
   font-size: clamp(28px, 2.6vw, 38px);

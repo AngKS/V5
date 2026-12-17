@@ -603,6 +603,9 @@ h2 {
   h2 {
     font-size: 64px;
   }
+  .portfolio h2 {
+    font-size: min(64px, 16.25vw);
+  }
   .editorial {
     font-size: 29px;
   }

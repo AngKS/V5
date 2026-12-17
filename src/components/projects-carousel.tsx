@@ -7,7 +7,14 @@ import {
 } from "@/lib/portfolio-analytics";
 import { PreviewButton } from "./live-preview";
 import { PanelLoader } from "./panel-loader";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import {
   AnimatePresence,
   motion,
@@ -17,12 +24,24 @@ import {
 import { useGuideLayout } from "./guide-layout";
 import { selectedWork } from "@/content/profile";
 import { blocks } from "@/lib/view-plan";
-import { formatProjectDate } from "@/lib/project-date";
 import type { ProjectPage } from "@/lib/projects";
 import {
   createProjectBuffer,
   type ProjectPageSize,
 } from "@/lib/project-buffer";
+
+// Give narrow cards natural breaks inside names like PolyHack2023.
+function RepositoryTitle({ repo }: { repo: string }) {
+  return repo
+    .replace(/[_-]/g, " ")
+    .split(/(?<=[a-z])(?=[A-Z]|[0-9]{4})/)
+    .map((part, index) => (
+      <Fragment key={index}>
+        {index > 0 && <wbr />}
+        {part}
+      </Fragment>
+    ));
+}
 
 export function ProjectsCarousel() {
   const region = useRef<HTMLDivElement>(null);
@@ -348,26 +367,10 @@ export function ProjectsCarousel() {
                 ),
               )}
               {!showingFeatured &&
-                data?.items.map((project, index) => (
+                data?.items.map((project) => (
                   <article className="repo-card" key={project.repo}>
-                    <div className="repo-card-top">
-                      <span className="repo-rank">
-                        {String(data.page * data.pageSize + index + 1).padStart(
-                          2,
-                          "0",
-                        )}
-                      </span>
-                      <span className="repo-stars">
-                        {project.stars.toLocaleString("en-US")} stars
-                      </span>
-                    </div>
                     <div className="repo-details">
-                      <div
-                        className="repo-copy"
-                        role="region"
-                        aria-label={`About ${project.repo}`}
-                        tabIndex={0}
-                      >
+                      <div className="repo-copy">
                         <h3>
                           <a
                             href={project.url}
@@ -379,9 +382,7 @@ export function ProjectsCarousel() {
                             target="_blank"
                             rel="noreferrer"
                           >
-                            {project.repo
-                              .replaceAll("_", " ")
-                              .replaceAll("-", " ")}
+                            <RepositoryTitle repo={project.repo} />
                           </a>
                           <PreviewButton
                             repo={project.repo}
@@ -391,14 +392,6 @@ export function ProjectsCarousel() {
                         <p>{project.description}</p>
                       </div>
                       <div className="repo-card-bottom">
-                        <span className="repo-label">
-                          {project.language || "Open source"}
-                        </span>
-                        <span>
-                          {project.activity
-                            ? `${project.activitySource === "commit" ? "Committed" : "Pushed"} ${formatProjectDate(project.activity)}`
-                            : "Date unavailable"}
-                        </span>
                         <a
                           href={project.url}
                           target="_blank"
@@ -451,12 +444,6 @@ export function ProjectsCarousel() {
           <span>Next</span>
         </button>
       </div>
-      {!showingFeatured && data?.approximate && (
-        <p className="repo-note">
-          Some commit dates are unavailable; latest push dates are used for
-          those repositories.
-        </p>
-      )}
     </div>
   );
 }

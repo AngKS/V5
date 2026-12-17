@@ -15,24 +15,17 @@
   --repo-display: var(--font-display), sans-serif;
 }
 .repo-carousel {
-  --repo-card-height: 480px;
+  --repo-card-min-height: 300px;
   margin-bottom: 36px;
   font-family: var(--repo-body);
-}
-.repo-label {
-  font-size: 13px;
-  letter-spacing: 0;
-  text-transform: none;
 }
 .repo-window {
   overflow: clip;
   touch-action: pan-y;
-  height: var(--repo-card-height);
   overflow-anchor: none;
 }
 .repo-cards {
   display: grid;
-  height: 100%;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
@@ -41,8 +34,6 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: var(--repo-card-height);
-  overflow: hidden;
   padding: 24px 28px;
   background: var(--repo-paper);
   color: var(--repo-ink);
@@ -53,59 +44,35 @@
 .repo-card:focus-within {
   border-top-color: var(--repo-accent);
 }
-.repo-card-top {
-  display: flex;
-  flex-shrink: 0;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 0 0 24px;
-  border-bottom: 1px solid var(--repo-rule);
-}
-.repo-rank {
-  font: 500 14px/1 var(--repo-body);
-  font-variant-numeric: tabular-nums;
-  color: var(--repo-muted);
-}
-.repo-stars {
-  font-size: 13px;
-  color: var(--repo-muted);
+.repo-card:not(.repo-card-featured) {
+  min-height: var(--repo-card-min-height);
 }
 .repo-details {
   display: flex;
   flex-direction: column;
   flex: 1;
-  min-height: 0;
-  padding-top: 24px;
   container-type: inline-size;
+  overflow-wrap: anywhere;
 }
-.repo-copy {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior-y: contain;
-  scrollbar-gutter: stable;
+.repo-copy:has(+ .repo-card-bottom) {
   margin-bottom: 20px;
-  padding-right: 4px;
-}
-.repo-copy:focus-visible {
-  outline: 2px solid var(--repo-accent);
-  outline-offset: -2px;
-}
-.repo-details > .repo-label {
-  color: var(--repo-muted);
 }
 .repo-details h3 {
   font-family: var(--repo-display);
-  font-size: clamp(32px, 3vw, 46px);
+  font-size: clamp(40px, 15cqi, 56px);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -0.02em;
-  overflow-wrap: break-word;
   min-width: 0;
   text-wrap: balance;
-  margin: 12px 0 20px;
+  margin: 0 0 16px;
+}
+.repo-details h3 .preview-play {
+  margin-inline-start: auto;
+  margin-block-start: max(0px, 0.52em - 20px);
 }
 .repo-details h3 a {
+  min-width: 0;
   transition: color 180ms ease;
 }
 .repo-details h3 a:hover {
@@ -118,39 +85,18 @@
   margin: 0;
 }
 .repo-card-bottom {
-  flex-shrink: 0;
   margin-top: auto;
-  padding-top: 20px;
+  padding-top: 12px;
   border-top: 1px solid var(--repo-rule);
   display: flex;
   flex-direction: column;
-  gap: 16px;
   align-items: flex-start;
-  font-size: 12px;
-  color: var(--repo-muted);
-}
-.repo-window:has(.repo-card-featured),
-.repo-cards:has(.repo-card-featured),
-.repo-card-featured {
-  height: auto;
-}
-.repo-card-featured .repo-copy {
-  flex: auto;
-  overflow: visible;
-  scrollbar-gutter: auto;
-  padding: 0;
-  margin-bottom: 0;
-}
-.repo-card-featured .repo-copy:has(+ .repo-card-bottom) {
-  margin-bottom: 20px;
-}
-.repo-card-featured .repo-details {
-  padding-top: 0;
 }
 .repo-card-featured .repo-copy p + p {
   margin-top: 14px;
 }
 .repo-card-featured .repo-card-bottom {
+  padding-top: 20px;
   gap: 5px;
 }
 .repo-card-featured .repo-card-bottom p {
@@ -160,10 +106,6 @@
   display: none;
 }
 @media (max-width: 700px) {
-  .repo-carousel:has(.repo-static) .repo-window,
-  .repo-carousel:has(.repo-static) .repo-card {
-    height: auto;
-  }
   .repo-carousel:has(.repo-static) .repo-card:nth-child(n + 2) {
     display: flex;
   }
@@ -234,16 +176,8 @@
   font-size: 13px;
   color: var(--repo-on-dark);
 }
-.repo-note {
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--repo-on-dark);
-  margin-top: 16px;
-  max-width: 65ch;
-}
 .repo-message {
-  height: var(--repo-card-height);
-  overflow-y: auto;
+  min-height: var(--repo-card-min-height);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -276,9 +210,6 @@
   .repo-card {
     padding: 24px 20px;
   }
-  .repo-details h3 {
-    font-size: 34px;
-  }
 }
 @media (max-width: 700px) {
   /* The server supplies three cards; keep the mobile layout stable before hydration. */
@@ -292,7 +223,7 @@
     padding: 24px;
   }
   .repo-details h3 {
-    font-size: 40px;
+    font-size: clamp(40px, 17cqi, 52px);
   }
   .repo-pagination {
     gap: 8px;
@@ -315,16 +246,18 @@
   }
 }
 
-/* Keep the play control adjacent to long titles on narrow archive cards. */
+/* Reserve space for the control beside long names on narrow cards. */
 @container (max-width: 255px) {
-  .repo-card:not(.repo-card-featured) .repo-details h3 {
-    font-size: clamp(23px, 14cqi, 34px);
-    margin: 6px 0 14px;
-    gap: 6px;
+  .repo-details h3 {
+    font-size: clamp(28px, 17cqi, 40px);
   }
-  .repo-card:not(.repo-card-featured) .repo-copy .preview-play {
-    flex-basis: 34px;
-    height: 34px;
+  .repo-details h3:has(.preview-play) {
+    gap: 8px;
+  }
+  .repo-details h3 .preview-play {
+    flex-basis: 36px;
+    height: 36px;
+    margin-block-start: max(0px, 0.52em - 18px);
   }
 }
 
