@@ -48,6 +48,8 @@ import { answerLocally, InsightData, useInsights } from "./use-insights";
 import { UsageChart } from "./portfolio-metrics";
 import { useSuggestions } from "./use-suggestions";
 import PageRenderer from "./page-renderer";
+import type { Puzzle } from "./use-puzzle";
+import { planShuffle } from "@/lib/shuffle";
 
 import "./portfolio-guide.css";
 
@@ -73,10 +75,48 @@ const quickReads = [
   ["Leadership", "What does the résumé say about leadership?"],
 ] as const;
 
-function Panda() {
+function Panda({
+  onClick,
+  disabled,
+  shuffling,
+}: {
+  onClick: () => void;
+  disabled: boolean;
+  shuffling: boolean;
+}) {
+  const [tip, showTip] = useState(false);
+  useEffect(() => {
+    if (!tip) return;
+    function escape(event: KeyboardEvent) {
+      if (event.key === "Escape") showTip(false);
+    }
+    document.addEventListener("keydown", escape, true);
+    return () => document.removeEventListener("keydown", escape, true);
+  }, [tip]);
   return (
-    <div className="guide-art" aria-hidden="true">
-      <svg viewBox="-3 -3 197 207">
+    <Button
+      className="panda-shuffle"
+      type="button"
+      variant="ghost"
+      size="icon"
+      aria-label="Surprise Me!"
+      disabled={disabled}
+      aria-disabled={shuffling || disabled}
+      aria-busy={shuffling}
+      onPointerEnter={(event) =>
+        showTip(!shuffling && event.pointerType !== "touch")
+      }
+      onPointerLeave={() => showTip(false)}
+      onFocus={(event) =>
+        showTip(!shuffling && event.currentTarget.matches(":focus-visible"))
+      }
+      onBlur={() => showTip(false)}
+      onClick={() => {
+        showTip(false);
+        if (!shuffling) onClick();
+      }}
+    >
+      <svg viewBox="-3 -3 197 207" aria-hidden="true">
         {pandaPaths.map((path) => (
           <path
             key={path.name}
@@ -87,7 +127,10 @@ function Panda() {
           />
         ))}
       </svg>
-    </div>
+      {tip && !shuffling && !disabled && (
+        <span role="tooltip">Surprise Me!</span>
+      )}
+    </Button>
   );
 }
 
@@ -107,10 +150,13 @@ export function PortfolioGuide({
   const [accepted, accept] = useState<boolean | null>(null);
   const [personalise, setPersonalise] = useState(false);
   const [view, setView] = useState<View>(original);
+  const [intentId, setIntentId] = useState(0);
   const [reply, setReply] = useState("");
   const [notice, setNotice] = useState("");
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState("");
+  const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
+  const locked = !!busy || !!puzzle;
   const [diagnostic, setDiagnostic] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const [modal, setModal] = useState<"terms" | "profiles" | "usage" | null>(
@@ -217,6 +263,8 @@ export function PortfolioGuide({
     prompt = "",
   ) {
     const start = performance.now();
+    // A shuffle changes the reading order, not the visitor's work inside each panel.
+    if (source !== "surprise") setIntentId((value) => value + 1);
     setLeadQuestion(prompt);
     setReply(result.answer);
     setNotice(result.notice ?? "");
@@ -241,6 +289,26 @@ export function PortfolioGuide({
       localSurface({ layout: i, project: i === 2 ? 2 : 0, focus: -1 }),
       "button",
     );
+  }
+  function surprise() {
+    if (!accepted || job.current || puzzle) return;
+    const plan = planShuffle(view, window.innerWidth, window.innerHeight);
+    const result = localSurface(plan.next);
+    const complete = () => {
+      setPuzzle(null);
+      show(result, "surprise");
+    };
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !Element.prototype.animate
+    ) {
+      complete();
+      return;
+    }
+    setNotice("");
+    if (layout < 0) setView(plan.start);
+    setPuzzle({ ...plan, complete });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }
   function reset() {
     routing.cache.clear();
@@ -276,7 +344,7 @@ export function PortfolioGuide({
   }
   async function ask() {
     const q = question.trim();
-    if (!q || !accepted || job.current) return;
+    if (!q || !accepted || job.current || puzzle) return;
     const controller = new AbortController();
     job.current = controller;
     setQuestion("");
@@ -373,7 +441,11 @@ export function PortfolioGuide({
   );
   return (
     <GuideLayout.Provider
-      value={{ ...view, pick: (project) => save({ ...view, project }) }}
+      value={{
+        ...view,
+        intentId,
+        pick: (project) => save({ ...view, project }),
+      }}
     >
       <PreviewProvider view={layout}>
         <main
@@ -396,7 +468,7 @@ export function PortfolioGuide({
                 Back to home
               </Link>
             </Button>
-            {layout >= 0 && <Contents view={view} />}
+            {layout >= 0 && <Contents view={view} disabled={!!puzzle} />}
             <a
               href="#main"
               className="wordmark"
@@ -413,7 +485,7 @@ export function PortfolioGuide({
                   className="profile-switch"
                   variant="ghost"
                   onClick={() => setModal("profiles")}
-                  disabled={!!busy}
+                  disabled={locked}
                   aria-haspopup="dialog"
                 >
                   {routes[layout].label}
@@ -425,7 +497,7 @@ export function PortfolioGuide({
                   onClick={reset}
                   aria-label="Reset view"
                   title="Reset view"
-                  disabled={!!busy}
+                  disabled={locked}
                 >
                   <RotateCcw />
                 </Button>
@@ -435,7 +507,7 @@ export function PortfolioGuide({
               variant="ghost"
               size="icon"
               onClick={() => setModal("usage")}
-              disabled={!accepted}
+              disabled={!accepted || !!puzzle}
               className="usage-trigger"
               aria-label="Model usage"
               title="Model usage"
@@ -487,10 +559,10 @@ export function PortfolioGuide({
               </div>
             </section>
           ) : (
-            <div className="play-surface">
+            <div className="play-surface" inert={!!puzzle} aria-busy={!!puzzle}>
               <LeadStory view={view} reply={reply} question={leadQuestion} />
               <InsightData.Provider value={insights}>
-                <PageRenderer sections={sections} />
+                <PageRenderer sections={sections} puzzle={puzzle} />
               </InsightData.Provider>
               <div className="play-contact" id="contact">
                 <a
@@ -520,7 +592,11 @@ export function PortfolioGuide({
                 void ask();
               }}
             >
-              <Panda />
+              <Panda
+                onClick={surprise}
+                disabled={!accepted || !!busy}
+                shuffling={!!puzzle}
+              />
               <input
                 ref={input}
                 name="query"
@@ -541,7 +617,7 @@ export function PortfolioGuide({
                 variant="ghost"
                 size="icon"
                 aria-label="Send message"
-                disabled={!question.trim() || !!busy || !accepted}
+                disabled={!question.trim() || locked || !accepted}
               >
                 <Send />
               </Button>

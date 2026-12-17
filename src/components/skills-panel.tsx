@@ -146,14 +146,14 @@ const marks: Record<string, ComponentType<{ size: number }>> = {
 };
 
 export function SkillsPanel() {
-  const { spotlight, order } = useGuideLayout();
+  const { spotlight, intentId } = useGuideLayout();
   const initial = skills.find((area) => area.id === spotlight) ?? skills[0];
   const [item, select] = useState(initial);
   const tabs = useRef<HTMLDivElement>(null);
   const id = useId();
   const reduced = useReducedMotion();
   // A fresh question can request the same area after the visitor browsed away.
-  useEffect(() => select(initial), [initial, order]);
+  useEffect(() => select(initial), [initial, intentId]);
   function step(key: string, index: number) {
     switch (key) {
       case "ArrowLeft":

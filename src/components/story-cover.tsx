@@ -48,7 +48,17 @@ const stories = {
   Repos: ["GitHub projects", "projects", "From sketch to software", "create"],
 } as const satisfies Record<Block, [string, string, string, string]>;
 
-export function Contents({ view }: { view: View }) {
+export function sectionLabel(block: Block) {
+  return stories[block][0];
+}
+
+export function Contents({
+  view,
+  disabled,
+}: {
+  view: View;
+  disabled?: boolean;
+}) {
   const { scrollYProgress } = useScroll();
   const destination = useRef<string | null>(null);
   return (
@@ -64,6 +74,7 @@ export function Contents({ view }: { view: View }) {
             variant="ghost"
             className="contents-trigger"
             aria-label="Contents"
+            disabled={disabled}
           >
             <List />
             <span>Contents</span>

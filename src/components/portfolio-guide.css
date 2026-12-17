@@ -459,30 +459,79 @@ html:has(.playground) {
 .play-composer input::placeholder {
   color: #636460;
 }
-.guide-art {
-  display: flex;
-  width: 34px;
-  flex: none;
+
+.play-composer .panda-shuffle {
+  position: relative;
+  margin-left: -5px;
+  border: 0;
   color: var(--ink);
+  border-radius: 50%;
 }
-.guide-art svg {
-  width: 100%;
-  height: auto;
+.play-composer .panda-shuffle svg {
+  width: 34px;
+  height: 36px;
+  transition: transform 0.2s;
 }
-.play-composer .ui-button {
+.panda-shuffle [role="tooltip"] {
+  position: absolute;
+  bottom: calc(100% + 19px);
+  left: -9px;
+  padding: 7px 13px 8px;
+  background: var(--yellow);
+  color: var(--ink);
+  font:
+    700 19px/1 var(--font-display),
+    sans-serif;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px var(--ink);
+  rotate: -4deg;
+  pointer-events: none;
+}
+.panda-shuffle [role="tooltip"]::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 22px;
+  width: 12px;
+  height: 12px;
+  rotate: 45deg;
+  background: inherit;
+  border: solid var(--ink);
+  border-width: 0 2px 2px 0;
+}
+.play-composer .panda-shuffle:is(:hover, :focus-visible, [aria-busy="true"]) {
+  background: var(--yellow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panda-shuffle:is(:hover, :focus-visible) svg {
+    transform: rotate(-9deg) scale(1.06);
+  }
+  .panda-shuffle[aria-busy="true"] svg {
+    animation: panda-rock 0.32s ease-in-out infinite alternate;
+  }
+  @keyframes panda-rock {
+    from {
+      transform: rotate(-14deg);
+    }
+    to {
+      transform: rotate(14deg) translateY(-3px);
+    }
+  }
+}
+.play-composer [type="submit"] {
   background: var(--accent);
   color: white;
   border-radius: 1px;
 }
-.play-composer .ui-button svg {
+.play-composer [type="submit"] svg {
   width: 21px;
   height: 21px;
   transform: translate(-1px, 1px);
 }
-.play-composer .ui-button:hover {
+.play-composer [type="submit"]:hover {
   background: var(--ink);
 }
-.play-composer .ui-button:disabled {
+.play-composer [type="submit"]:disabled {
   opacity: 1;
   background: #304e78;
 }
@@ -835,8 +884,9 @@ body:has(.guide-dialog[open]) {
   .play-composer input {
     font-size: 16px;
   }
-  .guide-art {
-    width: 26px;
+  .play-composer .panda-shuffle svg {
+    width: 30px;
+    height: 32px;
   }
   .guide-dialog[open][data-mode="terms"] {
     display: block;
@@ -932,8 +982,9 @@ body:has(.guide-dialog[open]) {
     left: 57%;
     font-size: 26px;
   }
-  .play-composer .guide-art {
-    display: none;
+  .play-composer {
+    gap: 5px;
+    padding-left: 9px;
   }
 }
 @media (max-width: 360px) {

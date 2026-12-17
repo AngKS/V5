@@ -662,3 +662,90 @@ main[data-layout="show_resume"] .guide-career .career-overview {
     grid-template-columns: 1fr;
   }
 }
+
+/* Compress the mounted edition into a sliding puzzle between the two bars. */
+html:has(.story-grid[data-puzzle]) {
+  overflow: hidden;
+}
+.story-grid[data-puzzle] {
+  position: fixed;
+  z-index: 17;
+  inset: 0;
+  height: 100dvh;
+  padding: clamp(78px, 10dvh, 110px) max(5vw, (100% - 1160px)/2)
+    max(110px, env(safe-area-inset-bottom) + 86px);
+  background: var(--dots), var(--paper);
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(10px, 1.65vmin, 20px);
+  overflow: clip;
+}
+.story-grid[data-puzzle="2"] {
+  --cols: 2;
+}
+.story-grid[data-puzzle="3"] {
+  --cols: 3;
+}
+.story-grid[data-puzzle="4"] {
+  --cols: 4;
+}
+.story-grid[data-puzzle] > [data-section] {
+  grid-column: auto;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  background: var(--sheet);
+  box-shadow: var(--shadow);
+  will-change: translate;
+}
+.story-grid[data-puzzle] > [data-section]::before {
+  content: attr(data-caption);
+  display: block;
+  position: static;
+  transform: none;
+  text-transform: uppercase;
+  padding: 6px 10px 7px;
+  background: var(--accent);
+  color: white;
+  font:
+    800 clamp(17px, 2.6vmin, 26px)/1 var(--font-display),
+    sans-serif;
+  border-bottom: 2px solid var(--ink);
+}
+.story-grid[data-puzzle] > [data-section]:nth-child(3n + 2)::before {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.story-grid[data-puzzle] > [data-section]:nth-child(3n)::before {
+  background: var(--ink);
+}
+.story-grid[data-puzzle] > [data-section] > * {
+  zoom: calc(1 / var(--cols));
+  padding: 24px;
+  pointer-events: none;
+}
+.story-grid[data-puzzle]
+  > [data-section]
+  :is(
+    .insight-panel > header,
+    .comic-heading,
+    .section-heading,
+    .career-heading,
+    .writing-grid > h2
+  ) {
+  display: none;
+}
+@media (max-height: 490px) {
+  .story-grid[data-puzzle] {
+    padding-block: 68px 87px;
+    gap: 7px;
+  }
+  .story-grid[data-puzzle] > [data-section]::before {
+    font-size: 15px;
+    padding: 4px 6px;
+  }
+}
+/* Suspend nested list reflow while each whole section is moving. */
+.story-grid[data-puzzle] .writing-card {
+  transform: none !important;
+}

@@ -8,6 +8,8 @@ import {
 } from "@openuidev/react-lang";
 import { z } from "zod/v4";
 import { timing } from "./motion";
+import { sectionLabel } from "./story-cover";
+import { usePuzzle, type Puzzle } from "./use-puzzle";
 import { motion, useReducedMotion } from "motion/react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
@@ -439,23 +441,45 @@ const library = createLibrary({
   ],
   root: "Page",
 });
-export default function PageRenderer({ sections }: { sections: Sections }) {
+export default function PageRenderer({
+  sections,
+  puzzle,
+}: {
+  sections: Sections;
+  puzzle: Puzzle | null;
+}) {
+  const grid = usePuzzle(puzzle);
   const view = useGuideLayout();
   const reduced = useReducedMotion();
   const order = blocks(view);
   const widths = storyColumns(order);
   return (
     <Slots.Provider value={sections}>
-      <div className="story-grid">
+      <div
+        className="story-grid"
+        ref={grid}
+        data-puzzle={puzzle?.columns}
+        style={
+          puzzle
+            ? {
+                gridTemplateRows:
+                  "repeat(" +
+                  Math.ceil(order.length / puzzle.columns) +
+                  ",minmax(0,1fr))",
+              }
+            : undefined
+        }
+      >
         {order.map((name, i) => (
           <motion.div
             key={name}
             data-section={name}
+            data-caption={puzzle ? sectionLabel(name) : undefined}
             tabIndex={-1}
             data-span={widths[i]}
             data-number={String(i + 1).padStart(2, "0")}
-            layout={reduced ? false : "position"}
-            initial={reduced ? false : { opacity: 0, y: 18 }}
+            layout={reduced || puzzle ? false : "position"}
+            initial={reduced || puzzle ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
               duration: reduced ? 0 : timing.switch,

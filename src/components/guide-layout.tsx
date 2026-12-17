@@ -9,6 +9,7 @@ export type Sections = {
 };
 export const GuideLayout = createContext({
   ...original,
+  intentId: 0,
   pick: (_project: number) => {},
 });
 export const useGuideLayout = () => useContext(GuideLayout);

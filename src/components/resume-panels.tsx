@@ -314,8 +314,8 @@ export function CasePanel() {
 }
 
 export function ArchivePanel() {
-  const { matches, order } = useGuideLayout();
-  return <ArchiveBrowser key={[order?.[0], ...(matches ?? [])].join("/")} />;
+  const { intentId } = useGuideLayout();
+  return <ArchiveBrowser key={intentId} />;
 }
 function ArchiveBrowser() {
   const data = useContext(InsightData);

@@ -2,6 +2,7 @@ import { z } from "zod/v4";
 import {
   blocks,
   catalog,
+  defaultSource,
   factID,
   sources,
   repoIndex,
@@ -205,7 +206,9 @@ export function localAnswer(view: View) {
     return "Kah Shin’s résumé reports an eight-person team at MINDEF and a three-month enterprise pilot at Mocha Docs.";
   if (first === "Sources")
     return "Matching passages from Kah Shin’s public work.";
-  if (first === "Repos" && view.focus >= 0) return sources[view.focus].summary;
+  if (first === "Repos")
+    return sources[view.focus >= 0 ? view.focus : defaultSource[view.layout]]
+      .summary;
   if (first === "Career") return routes[0].copy;
   if (first === "Writing")
     return "On Medium, Kah Shin writes about rebuilding this portfolio and the design choices behind it.";
