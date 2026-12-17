@@ -26,7 +26,7 @@ html.cyber-breach {
 html {
   /* Paint the root too, including Safari overscroll and uncovered scroll tiles. */
   background: var(--paper);
-  scroll-behavior: smooth;
+  /* Keep native fragment jumps immediate, even across a long document. */
   scroll-padding-top: 32px;
 }
 html:has(.header) {
@@ -671,9 +671,6 @@ h2 {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   /* Also react immediately when the preference changes after hydration. */
   .header {
     transform: none !important;
