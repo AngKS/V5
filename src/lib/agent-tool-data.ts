@@ -1,6 +1,6 @@
 import { portfolioTools } from "./webmcp";
 import {
-  fwdNoteSlugs,
+  focusedNoteSlugs,
   fieldNotes,
   knowledgeAttribution,
   knowledgeDate,
@@ -146,7 +146,7 @@ export function searchEvidence(query: string) {
         t,
       ),
   );
-  const focus = fwdNoteSlugs(query).map((slug) => "note." + slug);
+  const focus = focusedNoteSlugs(query).map((slug) => "note." + slug);
   return evidenceIndex
     .map(({ entry, text, lower }) => {
       const matchedTerms = tokens.filter((token) => lower.includes(token));

@@ -105,6 +105,10 @@
   margin: 0;
   list-style: none;
 }
+.field-edition li h3 {
+  font-size: 23px;
+  margin-block: 18px 8px;
+}
 .field-edition li a {
   display: flex;
   gap: 14px;
@@ -158,6 +162,7 @@
 }
 .field-edition footer {
   margin-top: 24px;
+  flex-wrap: wrap;
   justify-content: space-between;
   color: #575751;
   font-size: 13px;

@@ -4,7 +4,7 @@ export const routes = [
     label: "Hiring",
     title: "Experience and résumé",
     description: "Hiring, work history, qualifications and CV",
-    copy: "In the Singapore Army, Kah Shin led a logistics team's move to Amazon Web Services. Now he designs how clients sign up and verify their identity at GroundCrew.io.",
+    copy: "In the Singapore Army, Kah Shin led a team of eight and built a dashboard for reviewing form submissions. Now he designs how clients sign up and verify their identity at GroundCrew.io.",
     links: [
       ["Experience", "#experience"],
       ["Résumé PDF", "/resume.pdf"],

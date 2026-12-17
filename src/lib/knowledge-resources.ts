@@ -2,6 +2,7 @@ import {
   fieldNotes,
   knowledgeAttribution,
   knowledgeDate,
+  noteRepository,
 } from "../content/knowledge";
 import { site } from "../content/site";
 import { profile } from "../content/profile";
@@ -31,8 +32,9 @@ export function knowledgeMarkdown() {
         ") · [Agent tools](" +
         resourceOrigin +
         "/api/agent)",
-      ...fieldNotes.map((note) =>
-        [
+      ...fieldNotes.map((note) => {
+        const repo = noteRepository(note);
+        return [
           "## " + note.title,
           note.subject +
             " · " +
@@ -48,11 +50,9 @@ export function knowledgeMarkdown() {
           note.detail,
           "Sources: " +
             note.basis +
-            (note.repo
-              ? " · [Repository](" + profile.github + "/" + note.repo + ")"
-              : ""),
-        ].join("\n\n"),
-      ),
+            (repo ? " · [Repository](" + repo + ")" : ""),
+        ].join("\n\n");
+      }),
     ].join("\n\n") + "\n"
   );
 }

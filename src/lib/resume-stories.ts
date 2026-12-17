@@ -2,7 +2,7 @@ import { fwdNoteSlugs } from "../content/knowledge";
 import type { Block, View } from "./view-plan";
 
 // Bounded selection IDs are the only résumé state stored in a layout.
-// Copy is based on public/resume.pdf. Keep job stints and proposed outcomes distinct.
+// Copy uses the public résumé and reviewed field notes. Keep job stints and proposed outcomes distinct.
 export const spotlights = [
   "groundcrew",
   "apple",
@@ -68,10 +68,10 @@ export const jobs = [
       "At Supply Base North, Kah Shin led a team of eight that digitised more than 60% of the unit's paper records and workflows.",
     points: [
       "I led a team of eight as we digitised more than 60% of the unit's paper records and workflows.",
-      "I reviewed progress and system health with base command each week.",
-      "I managed the product requirements, releases and monthly maintenance.",
+      "I built a dashboard that brought several forms together so teams could review responses in one place.",
+      "I led a gradual move to AWS Lambda and managed releases across development, staging and production.",
     ],
-    tools: "AWS · Node.js · Vue · Terraform",
+    tools: "AWS Lambda · DynamoDB · Node.js · Vue · Terraform",
   },
   {
     id: "fwd",
@@ -298,7 +298,9 @@ export function resumeStory(
   const focused = fwdNoteSlugs(q);
   const employer: Spotlight | undefined = /\b(groundcrew|ground crew)\b/.test(q)
     ? "groundcrew"
-    : /\b(army|saf|mindef|supply base)\b/.test(q)
+    : /\b(army|saf|mindef|supply base|national service|ndp|national day parade)\b/.test(
+          q,
+        )
       ? "mindef"
       : /\bapple\b(?! pencil)/.test(q)
         ? "apple"
@@ -420,7 +422,7 @@ export function storyAnswer(view: View, block: Block) {
       );
     case "Leadership":
       return focus === "sutd"
-        ? "Kah Shin is president of the SUTD AI Interest Group. He organises workshops and events with partner organisations."
+        ? "Kah Shin is president of the SUTD AI Interest Group. He turned a two-player puzzle into a Python workshop on hand tracking."
         : focus === "dothi"
           ? cases[2].story
           : focus === "mocha"

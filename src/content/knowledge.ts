@@ -1,3 +1,5 @@
+import { profile } from "./profile";
+
 // Public, manually edited copy only. These records ship to browsers as well as agents.
 export const knowledgeDate = "2026-12-18";
 export const knowledgeAttribution =
@@ -11,7 +13,9 @@ type FieldNote = {
   summary: string;
   detail: string;
   basis: string;
+  // Only personal repositories are in the Playground's preview catalogue.
   repo?: string;
+  sutdRepo?: string;
 };
 
 export const fieldNotes: readonly FieldNote[] = [
@@ -34,7 +38,7 @@ export const fieldNotes: readonly FieldNote[] = [
     summary:
       "Kah Shin built a WhatsApp prototype of FWD's Fi Chatbot so a live support agent could pick up the conversation where the bot left off.",
     detail:
-      "On the web, Fi displayed a row of choices. How would those choices work in WhatsApp? He tested different ways to present them, check whether an agent was available and keep replies in the same conversation.",
+      "He adapted Dialogflow's list of common questions for WhatsApp. When someone asked for a person, the prototype checked agent availability and used a LiveChat webhook to bring replies back into the same conversation.",
     basis: "Fi integration reports, phases one and two",
   },
   {
@@ -82,6 +86,242 @@ export const fieldNotes: readonly FieldNote[] = [
     basis: "Contract work summary and résumé",
   },
   {
+    slug: "service-forms",
+    subject: "National Service",
+    title: "One dashboard for several forms",
+    kind: "Full stack development",
+    summary:
+      "Kah Shin built a Vue dashboard and its backend so teams could review responses across forms. Previously, each form owner had to export and share their own results.",
+    detail:
+      "He used webhooks to collect submissions as they arrived. He kept forms and responses as separate records in DynamoDB, so a new response didn't require rewriting a whole team's record.",
+    basis: "Development history and data model review",
+  },
+  {
+    slug: "service-cloud",
+    subject: "National Service",
+    title: "Which jobs suit AWS Lambda?",
+    kind: "Cloud engineering",
+    summary:
+      "Kah Shin led a gradual move to serverless computing. His team looked at how each application handled requests before deciding what to move.",
+    detail:
+      "For one chatbot, the team used a webhook to trigger a Lambda function whenever a message arrived. That removed the need for a process that kept checking for messages. Kah Shin also wrote CloudFormation templates to keep development, staging and production separate.",
+    basis: "Migration review and release history",
+  },
+  {
+    slug: "service-vision",
+    subject: "National Service",
+    title: "Choosing a photo segmentation model",
+    kind: "Computer vision",
+    summary:
+      "Kah Shin compared MediaPipe, SegFormer and Segment Anything for separating a person from a photo background. He chose MediaPipe because processing time and compute cost mattered for every image.",
+    detail:
+      "The team put image jobs in a queue so the app could respond before the photo was ready. Packaging the model and its native libraries in a container let AWS Lambda process each job in the background.",
+    basis: "Model evaluation and implementation review",
+  },
+  {
+    slug: "service-pdf",
+    subject: "National Service",
+    title: "Filling an existing PDF",
+    kind: "Document automation",
+    summary:
+      "Kah Shin reused a PDF export routine to fill a standard form. The original document already had the right layout, so there was no need to recreate it in HTML.",
+    detail:
+      "The server loaded the blank template with pdf-lib and drew each value at a measured position. Whenever the template changed, each field's position needed a fresh check.",
+    basis: "PDF implementation review",
+  },
+  {
+    slug: "ndp-robotics",
+    subject: "National Service",
+    title: "Robotics for National Day Parade packs",
+    kind: "Packing automation",
+    summary:
+      "Kah Shin led the robotics work on the National Day Parade packing lines in 2024 and 2025. One part of the job was deciding when the robot should stop and wait for a person.",
+    detail:
+      "He programmed an Epson arm to pick items from a grid, one position at a time. After the last pick, it paused so an operator could refill the tray before the next cycle.",
+    basis: "Robotics project record and 2025 controller program",
+  },
+  {
+    slug: "lychee",
+    subject: "Lychee AI",
+    title: "A Chrome assistant for the active tab",
+    kind: "Published extension",
+    summary:
+      "Kah Shin started Lychee AI as a prototype for a planned SUTD AI workshop. He turned it into a Chrome extension that can answer questions about the page you're reading.",
+    detail:
+      "If a task gets interrupted, Lychee AI saves your place with checkpoints. It runs tools on your device, asks before sensitive actions and sends model requests directly to the provider you choose.",
+    basis: "Workshop design, résumé and public README",
+    repo: "custom-agentic-browser-panel",
+  },
+  {
+    slug: "lychee-decisions",
+    subject: "Lychee AI",
+    title: "Do faster decisions finish a task sooner?",
+    kind: "Browser benchmark",
+    summary:
+      "Kah Shin tested how well Lychee AI could choose the next action in a browser. He scored 173 steps. The on-device model gave 141 steps a confidence score of at least 0.6 and got 137 of those right. Its median decision time after warmup was 168 milliseconds.",
+    detail:
+      "He also timed whole tasks. In a separate test with Gemma, the model made no wrong moves in 37 steps, yet the median task took 0.7 seconds longer. Measuring individual actions alone would have missed that delay.",
+    basis: "Browser action evaluation and timed task trials",
+  },
+  {
+    slug: "lychee-webgpu",
+    subject: "Lychee AI",
+    title: "When eight bits took longer",
+    kind: "WebGPU experiment",
+    summary:
+      "Kah Shin tested two versions of an earlier browser model with ONNX Runtime Web. Both picked the right page element in 50 of 54 cases. The fused 16-bit version took a median of 98 milliseconds per decision. The 8-bit version took 400 milliseconds.",
+    detail:
+      "On longer pages, an intermediate calculation in the 8-bit version still used 32-bit values and exceeded the GPU's buffer limit. The model file size alone couldn't predict how much memory a page would need.",
+    basis: "WebGPU timing and page length tests",
+  },
+  {
+    slug: "lychee-routing",
+    subject: "Lychee AI",
+    title: "Getting the model to call the right tool",
+    kind: "Prompt routing experiment",
+    summary:
+      "Kah Shin tested Gemma on 18 browser scenarios. Gemma got 7 right with the original instructions. Specifying which tools to try first raised that to 16.",
+    detail:
+      "When asked for a document, the model sometimes wrote markup in chat. Kah Shin explained that only a call to CreateArtifact could create one. Gemma then passed all 18 scenarios in that test set.",
+    basis: "Gemma browser evaluation with three prompt versions",
+  },
+  {
+    slug: "lychee-storage",
+    subject: "Lychee AI",
+    title: "Why a chat kept rewriting the same data",
+    kind: "IndexedDB performance",
+    summary:
+      "Kah Shin measured IndexedDB traffic during a 23-turn chat. Splitting the task instructions from the changing progress record cut writes from 2.3 MB per second to 7.5 KB per second in that test.",
+    detail:
+      "The instructions only needed saving once. With a separate record for progress, each update could save just the part that changed. Reads also fell from 7.6 MB per second to 25 KB per second.",
+    basis: "IndexedDB traffic measurements for a 23-turn chat",
+  },
+  {
+    slug: "lychee-startup",
+    subject: "Lychee AI",
+    title: "What loads when the panel opens?",
+    kind: "Extension performance",
+    summary:
+      "Kah Shin traced the JavaScript that Chrome loaded when the side panel opened. Counting every imported module revealed costs that the entry file alone didn't show.",
+    detail:
+      "He deferred the maths renderer, HTML parser and Model Context Protocol client until a task needed them. In that audit, the panel's startup JavaScript fell from 2,237 KB to 1,649 KB.",
+    basis: "Side panel bundle analysis and source maps",
+  },
+  {
+    slug: "lychee-background",
+    subject: "Lychee AI",
+    title: "Keeping long tasks alive in Chrome",
+    kind: "Manifest V3 experiment",
+    summary:
+      "Kah Shin tested what happened when a Chrome extension's service worker waited for a long request. A 45-second request finished. Chrome stopped the worker during a six-minute request.",
+    detail:
+      "He moved the longer work to an offscreen document, a hidden page that can keep working when the side panel closes. This kept those tasks independent of the service worker's lifetime.",
+    basis: "Service worker timing tests and extension design notes",
+  },
+  {
+    slug: "snap-and-solve",
+    subject: "SUTD AI",
+    title: "Pinch controls in Snap & Solve",
+    kind: "Computer vision demo",
+    summary:
+      "Kah Shin built Snap & Solve, a two-player puzzle that uses a webcam. Players pinch to pick up a tile and open their fingers to let go. Small changes in finger position could make a tile drop too early.",
+    detail:
+      "He used MediaPipe to track the hands and set different thresholds for grabbing and releasing a tile. A 100-millisecond hold filtered out momentary changes. He reused those rules in a Python workshop.",
+    basis: "Game implementation and gesture tuning notes",
+    sutdRepo: "Snap-Solve-NAISC-2026",
+  },
+  {
+    slug: "vision-workshop",
+    subject: "SUTD AI",
+    title: "Testing a computer vision workshop",
+    kind: "Python teaching materials",
+    summary:
+      "Kah Shin turned the gesture controls in Snap & Solve into 11 Python exercises. Students started with hand tracking and worked up to dragging a tile on their own webcam feed.",
+    detail:
+      "He checked the answer key by applying it to a fresh copy of the starter project. All 23 automated tests passed. Camera lag and gesture recognition in different lighting still needed hands-on checks.",
+    basis: "Workshop starter, answer key and test report",
+    sutdRepo: "Computer-Vision-Workshop",
+  },
+  {
+    slug: "deep-learning-workshop",
+    subject: "SUTD AI",
+    title: "Which model checkpoint should you keep?",
+    kind: "Deep learning workshop",
+    summary:
+      "Kah Shin prepared a PyTorch workshop on classifying CIFAR-10 images. In a rehearsal, the dense model reached its highest validation accuracy in epoch five. The notebook saved epoch three.",
+    detail:
+      "The notebook selected the lowest validation loss, which accounts for how confident the model was. Students could then reload the saved model and check that its predictions matched. Shorter training options kept the exercise practical on free Colab hardware.",
+    basis: "Training notebooks, instructor rehearsal and export checks",
+    sutdRepo: "Deep-Learning-Workshop",
+  },
+  {
+    slug: "mcp-workshop",
+    subject: "SUTD AI",
+    title: "What makes an agent choose a tool?",
+    kind: "Model Context Protocol workshop",
+    summary:
+      "In the SUTD AI workshop on the Model Context Protocol, students could change the description of a Python tool and see whether the model chose it for the same request.",
+    detail:
+      "The starter already handled file operations. That left students free to inspect the tool name, description and input schema the model received. Kah Shin also designed a shared board where an agent could propose edits for a person to review.",
+    basis: "Workshop exercises and collaborative board design",
+  },
+  {
+    slug: "agents-workshop",
+    subject: "SUTD AI",
+    title: "Five agents on a shared canvas",
+    kind: "AI agents workshop",
+    summary:
+      "Kah Shin helped build a workshop where students connected a crew of five AI agents to a shared canvas. Each crew had one name. When someone mentioned it, one specialist replied.",
+    detail:
+      "The agents connected to the board from each laptop. Students didn't need to host a public server on workshop Wi-Fi. A Playwright test used two browsers and a simulated crew to check that a mention reached the crew and its reply appeared on the board.",
+    basis: "Workshop implementation and browser test",
+    sutdRepo: "AI-Agents-Workshop",
+  },
+  {
+    slug: "builders-lodge",
+    subject: "SUTD AI",
+    title: "How students tested each other's projects",
+    kind: "Builder's Lodge",
+    summary:
+      "As president of the SUTD AI Interest Group, Kah Shin led the Sandbox track at Builder's Lodge. Each team set its own milestones and worked towards a demo.",
+    detail:
+      "The programme set aside a session for teams to swap projects and test each other's work. Teams could act on the feedback before the final bug hunt. Reviewing each demo against the team's own milestones gave students credit for what they had learnt.",
+    basis: "Programme plan and teaching reflections",
+  },
+  {
+    slug: "webmcp",
+    subject: "SUTD AI",
+    title: "Checking permissions when an agent acts",
+    kind: "WebMCP browser tests",
+    summary:
+      "On the SUTD AI project platform, an agent could discover a tool while a member had permission to use it. What if the member's role changed before the agent acted?",
+    detail:
+      "The team checked permissions again on each call. In Chromium with experimental support enabled, the team also verified that the page could register a WebMCP tool, call it and remove it again.",
+    basis: "Agent tool design and browser verification notes",
+  },
+  {
+    slug: "project-publishing",
+    subject: "SUTD AI",
+    title: "Publishing only the version reviewers saw",
+    kind: "Student project platform",
+    summary:
+      "The SUTD AI project gallery had a practical problem. A student could keep editing a project while someone else reviewed it. Which version should visitors see?",
+    detail:
+      "The team kept separate copies of the draft, the submission and the published page. A version check stopped an older browser tab from approving a newer submission. Students could keep working while the public page stayed as reviewed.",
+    basis: "Publishing design and gallery verification notes",
+  },
+  {
+    slug: "pose-controls",
+    subject: "SUTD AI",
+    title: "Keeping webcam input local",
+    kind: "Pose tracking prototype",
+    summary:
+      "In a two-player game prototype, the SUTD AI team kept webcam frames and body landmarks on each player's device. Only game commands and match state needed to travel over the network.",
+    detail:
+      "A browser worker used MediaPipe to translate body movements into the same commands as keyboard and touch controls. That let the team test the game rules separately from the camera's ability to recognise a gesture.",
+    basis: "Prototype design and input tests",
+  },
+  {
     slug: "sundown",
     subject: "Sundown",
     title: "Location updates for nursing staff",
@@ -102,18 +342,6 @@ export const fieldNotes: readonly FieldNote[] = [
     detail:
       "He led engineering and used optical character recognition to extract text from scans. Keyword search found exact phrases, while FAISS found passages with similar meanings. GPT used both sets of results to answer questions. His résumé reports that the client acquired Mocha Docs after a three-month pilot.",
     basis: "Project outline and résumé",
-  },
-  {
-    slug: "lychee",
-    subject: "Lychee AI",
-    title: "A Chrome assistant for the active tab",
-    kind: "Published extension",
-    summary:
-      "Kah Shin first demonstrated Lychee AI to the SUTD AI Interest Group. It runs in Chrome's side panel so you can ask questions about the page you're reading.",
-    detail:
-      "If a task gets interrupted, Lychee AI saves your place with checkpoints. It runs tools on your device, asks before sensitive actions and sends model requests directly to the provider you choose.",
-    basis: "Workshop introduction, résumé and public README",
-    repo: "custom-agentic-browser-panel",
   },
   {
     slug: "dothi",
@@ -158,8 +386,8 @@ export const fieldNotes: readonly FieldNote[] = [
     summary:
       "At the Git Gud workshop, participants learnt version control by publishing their own bounty posters in a shared gallery.",
     detail:
-      "Each poster started as a pull request. Once it merged, GitHub Actions rebuilt the gallery and participants could see their work on GitHub Pages.",
-    basis: "Workshop notes and public README",
+      "Kah Shin gave each contributor a folder and displayed each poster in its own iframe. That kept one poster's CSS from changing the others. After each merge, GitHub Actions rebuilt the gallery on GitHub Pages.",
+    basis: "Workshop notes and gallery build script",
     repo: "SUTD-Git-Gud-2026-Workshop",
   },
   {
@@ -187,6 +415,12 @@ export const fieldNotes: readonly FieldNote[] = [
     repo: "Layer",
   },
 ];
+
+export function noteRepository(note: FieldNote) {
+  if (note.sutdRepo)
+    return "https://github.com/SUTD-AI-Interest-Group/" + note.sutdRepo;
+  if (note.repo) return profile.github + "/" + note.repo;
+}
 
 const notesById = new Map(
   fieldNotes.map((note) => ["note." + note.slug, note]),
@@ -226,6 +460,112 @@ export function fwdNoteSlugs(query: string): string[] {
       return ["fwd-sentiment", "fwd-identity", "fwd-inference"];
     if (/intern(ship)?|fi chatbot/.test(q))
       return ["fwd-whatsapp", "fwd-sentiment", "fwd-voicebot"];
+  }
+  return [];
+}
+
+// A project can have several experiments. Use the same topic matches for
+// the Playground and search_portfolio before ranking broader paraphrases.
+export function focusedNoteSlugs(query: string): string[] {
+  const q = query.toLowerCase();
+  if (
+    /\b(github|repos?|repositor(?:y|ies)|open source|readmes?|demos?|resume|cv(?! workshop))\b|résumé/.test(
+      q,
+    )
+  )
+    return [];
+  if (
+    /\b(fwd|intern(ship)?|fi chatbot|voice[ -]?bot|thai sentiment)\b/.test(q)
+  ) {
+    if (
+      /\b(mindef|army|groundcrew|apple|mocha|sundown|dothi|lychee|mindful beans)\b/.test(
+        q,
+      )
+    )
+      return [];
+    return fwdNoteSlugs(q);
+  }
+  if (/\b(lychee|lycheeai)\b/.test(q)) {
+    if (/\b(mocha|sundown|dothi|mindef|melonspeak|layer)\b/.test(q)) return [];
+    if (/\b(indexeddb|storage|database|writes?|i\/o)\b/.test(q))
+      return ["lychee-storage"];
+    if (
+      /\b(startup|bundle|imports?|lazy[ -]?load\w*|initial load|panel size)\b/.test(
+        q,
+      )
+    )
+      return ["lychee-startup"];
+    if (
+      /\b(background tasks?|worker|offscreen|mv3|manifest v3|long tasks?)\b/.test(
+        q,
+      )
+    )
+      return ["lychee-background"];
+    if (
+      /\b(webgpu|onnx|fp16|q8|quantiz\w*|quantis\w*|8[ -]?bit|16[ -]?bit)\b/.test(
+        q,
+      )
+    )
+      return ["lychee-webgpu"];
+    if (
+      /\b(routing|prompts?|createartifact|tool (selection|choice)|choose a tool)\b/.test(
+        q,
+      )
+    )
+      return ["lychee-routing"];
+    if (
+      /\b(benchmark\w*|decisions?|decider|latency|on[ -]?device|confidence|accuracy|how fast|experiments?|performance|speed)\b/.test(
+        q,
+      )
+    )
+      return ["lychee-decisions", "lychee-webgpu"];
+    if (/\b(origins?|prototype|started|workshop)\b/.test(q)) return ["lychee"];
+  }
+  if (
+    /\b(ndp|national day parade|robotics|robotic arms?|packing line)\b/.test(q)
+  )
+    return ["ndp-robotics"];
+  if (/\b(mindef|army|national service|saf|supply base)\b/.test(q)) {
+    if (/\b(segmentation|mediapipe|photo\w*|images?|computer vision)\b/.test(q))
+      return ["service-vision"];
+    if (/\b(pdfs?|pdf-lib|template)\b/.test(q)) return ["service-pdf"];
+    if (/\b(forms?|dashboard|dynamodb|submissions?|vue)\b/.test(q))
+      return ["service-forms"];
+    if (
+      /\b(aws|cloud\w*|serverless|lambda|migration|releases?|infrastructure|chatbot)\b/.test(
+        q,
+      )
+    )
+      return ["service-cloud"];
+    if (
+      /\b(contribut\w*|implement\w*|buil[td]|learnt|learned|projects?|digitis\w*|digitiz\w*)\b/.test(
+        q,
+      )
+    )
+      return ["service-forms", "service-cloud", "ndp-robotics"];
+  }
+  if (/\bsnap\s*(?:and|&|\+)\s*solve\b/.test(q))
+    return /\b(python|workshop|teach\w*)\b/.test(q)
+      ? ["vision-workshop", "snap-and-solve"]
+      : ["snap-and-solve", "vision-workshop"];
+  if (/\b(webcam game|pose (tracking|controls))\b/.test(q))
+    return ["pose-controls"];
+  if (/\bbuilder['’]?s lodge\b/.test(q)) return ["builders-lodge"];
+  if (/\b(sutd|workshops?|teaching)\b/.test(q)) {
+    if (/\bwebmcp\b/.test(q)) return ["webmcp"];
+    if (/\b(leadership|president|mentoring)\b/.test(q))
+      return ["builders-lodge"];
+    if (/\bgit gud\b/.test(q)) return ["git-gud"];
+    if (/\b(mcp|model context protocol)\b/.test(q)) return ["mcp-workshop"];
+    if (/\b(agents?|crewai|canvas)\b/.test(q)) return ["agents-workshop"];
+    if (/\b(computer vision|hand tracking|gestures?|cv workshop)\b/.test(q))
+      return ["vision-workshop"];
+    if (/\b(deep learning|cifar[ -]?10|pytorch|checkpoints?)\b/.test(q))
+      return ["deep-learning-workshop"];
+    if (/\b(gallery|project platform|publishing)\b/.test(q))
+      return ["project-publishing"];
+    if (/\bsutd\b/.test(q) && /\b(workshops?|teaching|taught)\b/.test(q))
+      return ["vision-workshop", "deep-learning-workshop", "agents-workshop"];
   }
   return [];
 }

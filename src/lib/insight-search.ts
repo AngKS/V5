@@ -1,4 +1,4 @@
-import { fwdNoteSlugs, noteById } from "../content/knowledge";
+import { focusedNoteSlugs, noteById } from "../content/knowledge";
 import type { Encoder } from "./embeddings";
 import { languageStats, type Fact, type Insights } from "./insight-data";
 import { type Block, type View, sources } from "./view-plan";
@@ -73,13 +73,8 @@ export function searchFacts(query: string, facts: Fact[], encode?: Encoder) {
     .filter(([pattern]) => pattern.test(query))
     .flatMap(([, words]) => words.split(" "));
   const needle = compact(query);
-  const focus = fwdNoteSlugs(query).map((slug) => "note." + slug);
-  if (
-    focus.length &&
-    !/\b(github|repos?|resume|cv|readmes?|demos?|mindef|groundcrew|apple|mocha|sundown|dothi|lychee|mindful beans)\b|résumé/i.test(
-      query,
-    )
-  ) {
+  const focus = focusedNoteSlugs(query).map((slug) => "note." + slug);
+  if (focus.length) {
     const notes = focus.flatMap((id) => facts.find((f) => f.id === id) ?? []);
     if (notes.length) return notes;
   }
@@ -104,10 +99,17 @@ export function searchFacts(query: string, facts: Fact[], encode?: Encoder) {
   );
   const leadership =
     /\b(leadership|manag\w+ (?:a |the )?(?:people|teams?))\b/i.test(query);
-  const namedProjects =
+  // Leading an event or a project is distinct from managing people.
+  const managingPeople =
+    /\b(lead|led|manag\w*|supervis\w*)\b.{0,35}\b(teams?|people|staff|developers?)\b/i.test(
+      query,
+    );
+  const namedProjects: string[] =
     query
       .toLowerCase()
       .match(/\b(sundown|lychee|mocha|dothi|fwd|groundcrew|mindef)\b/g) ?? [];
+  if (/\b(army|national service|saf)\b/i.test(query))
+    namedProjects.push("mindef");
   const ranked = facts
     .map((fact) => {
       const title = terms(fact.title);
@@ -135,6 +137,12 @@ export function searchFacts(query: string, facts: Fact[], encode?: Encoder) {
         cosine +
         related * 0.42 +
         (namedProjects.some((name) => title.includes(name)) ? 1.3 : 0) +
+        (managingPeople &&
+        /\b(led|managed|supervised)\b[^.]{0,42}\b(team|people|staff|developers)\b/i.test(
+          fact.text,
+        )
+          ? 1
+          : 0) +
         (leadership && /\b(led|president)\b/i.test(fact.text) ? 1 : 0);
       return { fact, score, exact, coverage, cosine, related };
     })
@@ -320,6 +328,28 @@ export function localInsight(
   const first = view.order?.[0];
   const matches = searchFacts(query, data.facts, encoder);
   const lead = matches[0];
+  // A specific implementation question needs the cited result before a
+  // generic project walkthrough or the GitHub activity chart.
+  const topic = lead && noteById(lead.id);
+  if (
+    topic &&
+    first !== "Leadership" &&
+    !topic.slug.startsWith("fwd-") &&
+    focusedNoteSlugs(query)[0] === topic.slug
+  ) {
+    const order = (view.order ?? []).filter(
+      (block) =>
+        block !== "Contributions" && block !== "Recent" && block !== "Metrics",
+    );
+    return {
+      view: {
+        ...view,
+        order: [...new Set<Block>(["Sources", ...order])],
+        matches: matches.map((f) => f.id),
+      },
+      answer: topic.summary,
+    };
+  }
   // A named demo should lead with its own play button even if the question
   // also contains the words that ordinarily open the whole archive.
   const showProject =
@@ -332,7 +362,10 @@ export function localInsight(
   if (first && resumeStory(query)?.block === first && !showProject) {
     const notes = matches.flatMap((f) => noteById(f.id) ?? []);
     const showNotes =
-      notes.length > 0 && (first === "Career" || first === "CaseStudy");
+      notes.length > 0 &&
+      (first === "Career" ||
+        first === "CaseStudy" ||
+        (first === "Leadership" && notes[0].slug === "builders-lodge"));
     // Keep the role or project in focus, then show the supporting evidence.
     const research =
       notes.some((n) => n.slug === "fwd-sentiment") &&

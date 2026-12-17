@@ -3,13 +3,18 @@ import test from "node:test";
 import { GET as markdown } from "../src/app/KNOWLEDGE.md/route";
 import { GET as index } from "../src/app/api/agent/route";
 import { GET as directory } from "../src/app/llms.txt/route";
-import { fieldNotes, knowledgeDate } from "../src/content/knowledge";
+import {
+  fieldNotes,
+  knowledgeDate,
+  noteRepository,
+} from "../src/content/knowledge";
 import { searchEvidence } from "../src/lib/agent-tool-data";
 import { publicFacts } from "../src/lib/insight-data";
 import { localInsight, searchFacts } from "../src/lib/insight-search";
 import { serverEncoder } from "../src/lib/insights-server";
 import { localView, readSurface, updateSurface } from "../src/lib/playground";
 import { blocks, original, restoreView } from "../src/lib/view-plan";
+import { questionRefusal } from "../src/lib/terminal";
 import { portfolioToolFetch } from "../src/lib/terminal-tools";
 import { portfolioTools } from "../src/lib/webmcp";
 
@@ -131,4 +136,100 @@ test("only curated note IDs can survive A2UI and saved-layout validation", () =>
     assert.throws(() => readSurface(updateSurface(forged, "test")));
     assert.equal(restoreView(JSON.stringify(forged)).matches, undefined);
   }
+});
+
+test("engineering questions find the same specific account on device and through agent search", async () => {
+  const encode = await serverEncoder();
+  for (const [query, slug, expected] of [
+    [
+      "How did Lychee reduce database writes?",
+      "lychee-storage",
+      /23-turn chat/,
+    ],
+    ["Lychee AI benchmarks", "lychee-decisions", /141 steps/],
+    ["Lychee WebGPU", "lychee-webgpu", /50 of 54/],
+    ["Lychee tool routing", "lychee-routing", /18 browser scenarios/],
+    ["Lychee startup", "lychee-startup", /JavaScript/],
+    ["Lychee service worker", "lychee-background", /six-minute/],
+    ["National Service photo segmentation", "service-vision", /SegFormer/],
+    ["Army forms dashboard", "service-forms", /Vue/],
+    ["MINDEF cloud migration", "service-cloud", /gradual/],
+    ["PDFs in the army", "service-pdf", /standard form/],
+    ["NDP robotics", "ndp-robotics", /packing lines/],
+    ["Snap and Solve", "snap-and-solve", /two-player/],
+    ["Computer vision workshop", "vision-workshop", /11 Python exercises/],
+    ["Deep learning workshop", "deep-learning-workshop", /CIFAR-10/],
+    ["MCP workshop", "mcp-workshop", /description/],
+    ["SUTD AI agents workshop", "agents-workshop", /five AI agents/],
+    ["SUTD AI project gallery", "project-publishing", /reviewed/],
+    ["Builder's Lodge", "builders-lodge", /Sandbox/],
+    ["SUTD AI WebMCP", "webmcp", /permission/],
+    ["Pose controls", "pose-controls", /webcam/],
+  ] as const) {
+    assert.equal(questionRefusal(query, true), null, query);
+    const id = "note." + slug;
+    assert.equal(searchEvidence(query)[0]?.id, id, query);
+    for (const model of [undefined, encode]) {
+      const result = localInsight(
+        query,
+        localView(query, original),
+        data,
+        model,
+      );
+      const { view, answer } = readSurface(
+        updateSurface(result.view, result.answer),
+      );
+      assert.equal(view.matches?.[0], id, query);
+      assert.equal(blocks(view)[0], "Sources", query);
+      assert.match(answer, expected, query);
+    }
+  }
+});
+
+test("public teaching resources link to the correct GitHub owner and preserve citation scope", async () => {
+  const text = await markdown().text();
+  for (const note of fieldNotes) {
+    const id = "note." + note.slug;
+    assert.equal(searchEvidence(id)[0].truncated, false, id);
+    if (note.sutdRepo) {
+      assert.ok(
+        text.includes(
+          "https://github.com/SUTD-AI-Interest-Group/" + note.sutdRepo,
+        ),
+      );
+      assert.ok(!text.includes("https://github.com/AngKS/" + note.sutdRepo));
+    }
+    if (note.subject === "National Service") {
+      assert.equal(noteRepository(note), undefined);
+    }
+  }
+  assert.ok(
+    !searchFacts("Lychee AI on GitHub", data.facts).some(
+      (f) => f.type === "Field note",
+    ),
+  );
+  assert.ok(
+    !searchFacts("National Service résumé", data.facts).some(
+      (f) => f.type === "Field note",
+    ),
+  );
+});
+
+test("leading a technical team stays distinct from leading a student programme", async () => {
+  const encoder = await serverEncoder();
+  for (const query of [
+    "Where did he lead a team of eight?",
+    "What did he lead in the army?",
+  ]) {
+    assert.match(searchFacts(query, data.facts, encoder)[0].title, /MINDEF/);
+  }
+  const query = "Show SUTD leadership";
+  const { view } = localInsight(
+    query,
+    localView(query, original),
+    data,
+    encoder,
+  );
+  assert.deepEqual(blocks(view).slice(0, 2), ["Leadership", "Sources"]);
+  assert.equal(view.matches?.[0], "note.builders-lodge");
 });

@@ -14,7 +14,7 @@ import {
   Star,
 } from "lucide-react";
 import { PreviewButton } from "./live-preview";
-import { noteById } from "@/content/knowledge";
+import { noteById, noteRepository } from "@/content/knowledge";
 import { profile } from "@/content/profile";
 import {
   type RoutingEvent,
@@ -79,7 +79,7 @@ export function SourceCards() {
     <Panel title="Sources" id="sources" source={null}>
       {results.length ? (
         <div className="insight-sources">
-          {results.map((fact) => {
+          {results.map((fact, index) => {
             const note = noteById(fact.id);
             const github = fact.type === "GitHub";
             const project = github
@@ -115,7 +115,20 @@ export function SourceCards() {
                   )}
                 </h3>
                 {fact.detail && <small>{fact.detail}</small>}
-                <p>{note?.detail ?? fact.text}</p>
+                <p>{note && index === 0 ? note.detail : fact.text}</p>
+                {note?.sutdRepo && (
+                  <a
+                    href={noteRepository(note)}
+                    aria-label={"View " + note.title + " on GitHub"}
+                    {...analyticsAttributes(
+                      "outbound_clicked",
+                      note.slug,
+                      "sources",
+                    )}
+                  >
+                    GitHub <ArrowUpRight size={16} />
+                  </a>
+                )}
                 {project && (
                   <span>
                     <Star size={15} />

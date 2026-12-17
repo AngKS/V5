@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { motion, useReducedMotion, useScroll } from "motion/react";
 import { ArrowUpRight, List } from "lucide-react";
 import { Item } from "@radix-ui/react-dropdown-menu";
+import { noteById } from "@/content/knowledge";
 import { profile } from "@/content/profile";
 import { jobs, cases, skillAreas } from "@/lib/resume-stories";
 import { blocks, type Block, type View } from "@/lib/view-plan";
@@ -192,7 +193,8 @@ function headline(view: View, first: Block, question: string) {
     if (first === "Skills" && skill) return skill.heading;
   }
   if (first === "Sources" && view.matches?.length) {
-    if (view.matches[0].startsWith("note.")) return "Field notes";
+    const note = noteById(view.matches[0]);
+    if (note) return note.subject;
     const repos = view.matches.filter((id) => id.startsWith("repo."));
     if (!repos.length) return "Résumé";
     if (repos.length === view.matches.length)

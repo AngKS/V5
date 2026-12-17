@@ -10,7 +10,7 @@ export const biography = {
   lead: "What can a computer vision model tell from a hand-drawn spiral?",
   research:
     "I tested whether a model could spot signs of Parkinson's disease in drawings. To understand its predictions, I used heatmaps to see which strokes mattered most.",
-  work: "In the Singapore Army, I led a logistics team's move to Amazon Web Services. These days at GroundCrew.io, I design how clients verify their identity and sign documents online.",
+  work: "In the Singapore Army, I led a team that digitised paper forms and moved selected services to AWS. These days at GroundCrew.io, I design how clients verify their identity and sign documents online.",
   study:
     "At SUTD, I study Computer Science and Design and lead the AI Interest Group. I expect to graduate in 2029.",
 };

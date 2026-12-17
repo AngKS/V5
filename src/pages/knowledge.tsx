@@ -10,8 +10,7 @@ import {
   List,
   Link2,
 } from "lucide-react";
-import { fieldNotes, knowledgeDate } from "@/content/knowledge";
-import { profile } from "@/content/profile";
+import { fieldNotes, knowledgeDate, noteRepository } from "@/content/knowledge";
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
 
 // The contents, disclosure and permalinks use native HTML. Keep this single
@@ -36,23 +35,35 @@ export async function getStaticProps() {
 
 const title = "Field notes | Kah Shin Ang";
 const description =
-  "Kah Shin Ang explains his research at FWD and how he built his projects.";
+  "Kah Shin Ang shares browser benchmarks, computer vision experiments and lessons from FWD, National Service and SUTD AI.";
 const canonical = site.url + "/knowledge";
 const image = site.url + site.image;
 
 const number = (index: number) => String(index + 1).padStart(2, "0");
 
+function section(subject: string) {
+  if (subject.startsWith("FWD ")) return "FWD";
+  if (["National Service", "Lychee AI", "SUTD AI"].includes(subject))
+    return subject;
+  return "Projects";
+}
+
 function Contents() {
   return (
     <ol>
-      {fieldNotes.map((note, i) => (
-        <li key={note.slug}>
-          <a href={"#" + note.slug}>
-            <span>{number(i)}</span>
-            {note.slug.startsWith("fwd-") ? note.title : note.subject}
-          </a>
-        </li>
-      ))}
+      {fieldNotes.map((note, i) => {
+        const group = section(note.subject);
+        const first = i === 0 || section(fieldNotes[i - 1].subject) !== group;
+        return (
+          <li key={note.slug}>
+            {first && <h3>{group}</h3>}
+            <a href={"#" + note.slug}>
+              <span>{number(i)}</span>
+              {group === "Projects" ? note.subject : note.title}
+            </a>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -124,9 +135,9 @@ export default function Knowledge({ script }: { script: string }) {
             Field notes<span className="accent">.</span>
           </h1>
           <p>
-            Could a model pick up frustration in a Thai insurance chat? That was
-            one of my questions at FWD. Here are a few of the experiments and
-            design decisions behind my work.
+            Could a model pick up frustration in a Thai insurance chat? Would
+            faster decisions help a browser agent finish sooner? Here&apos;s how
+            I tested those questions and what I learnt along the way.
           </p>
           <div className="field-meta">
             <span>Kah Shin Ang</span>
@@ -165,41 +176,48 @@ export default function Knowledge({ script }: { script: string }) {
           <Contents />
         </details>
         <div>
-          {fieldNotes.map((note, i) => (
-            <article
-              key={note.slug}
-              id={note.slug}
-              aria-labelledby={note.slug + "-title"}
-            >
-              <div className="field-kicker">
-                <b>{number(i)}</b>
-                <span>
-                  {note.subject} · {note.kind}
-                </span>
-                <a aria-label={"Link to " + note.title} href={"#" + note.slug}>
-                  <Link2 size={20} />
-                </a>
-              </div>
-              <h2 id={note.slug + "-title"}>{note.title}</h2>
-              <p>{note.summary}</p>
-              <p>{note.detail}</p>
-              <footer>
-                <span>{note.basis}</span>
-                {note.repo && (
+          {fieldNotes.map((note, i) => {
+            const repo = noteRepository(note);
+            return (
+              <article
+                key={note.slug}
+                id={note.slug}
+                aria-labelledby={note.slug + "-title"}
+              >
+                <div className="field-kicker">
+                  <b>{number(i)}</b>
+                  <span>
+                    {note.subject} · {note.kind}
+                  </span>
                   <a
-                    href={profile.github + "/" + note.repo}
-                    {...analyticsAttributes(
-                      "outbound_clicked",
-                      note.slug,
-                      "knowledge",
-                    )}
+                    aria-label={"Link to " + note.title}
+                    href={"#" + note.slug}
                   >
-                    GitHub <ArrowUpRight size={15} />
+                    <Link2 size={20} />
                   </a>
-                )}
-              </footer>
-            </article>
-          ))}
+                </div>
+                <h2 id={note.slug + "-title"}>{note.title}</h2>
+                <p>{note.summary}</p>
+                <p>{note.detail}</p>
+                <footer>
+                  <span>{note.basis}</span>
+                  {repo && (
+                    <a
+                      href={repo}
+                      aria-label={"View " + note.title + " on GitHub"}
+                      {...analyticsAttributes(
+                        "outbound_clicked",
+                        note.slug,
+                        "knowledge",
+                      )}
+                    >
+                      GitHub <ArrowUpRight size={15} />
+                    </a>
+                  )}
+                </footer>
+              </article>
+            );
+          })}
           <a className="text-link" href="/playground">
             Open the playground
           </a>

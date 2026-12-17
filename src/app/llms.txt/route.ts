@@ -13,7 +13,7 @@ export function GET() {
 
 ## Public information
 
-- The [field notes](${notesUrl}) cover Kah Shin's FWD internship, his later contract and his projects. The [Markdown edition](${markdownUrl}) lists each note's citation ID and project stage. Distinguish proposals and experiments from products that reached users.
+- The [field notes](${notesUrl}) cover FWD research, National Service engineering, Lychee AI benchmarks, SUTD AI workshops and project decisions. The [Markdown edition](${markdownUrl}) lists each note's citation ID and project stage. Keep benchmark conditions and distinguish Kah Shin's contributions from team results.
 - The [engine room](${resourceOrigin}/engine) explains the design, rendering, data sources, hosting, AI tools and security checks.
 - The [resource index](${resourceOrigin}/api/agent) lists public data, tool schemas and examples.
 - The [profile](${resourceOrigin}/api/agent?resource=profile) lists Kah Shin's biography and interests.

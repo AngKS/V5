@@ -128,7 +128,14 @@
     var(--feature-panel);
   color: white;
 }
-.cv-leads article:first-child :is(small, strong),
+.cv-leads article > a {
+  margin-top: auto;
+  padding-top: 18px;
+  width: fit-content;
+  font-size: 14px;
+  color: var(--accent);
+}
+.cv-leads article:first-child :is(small, strong, a),
 .cv-prize small,
 .cv-prize svg {
   color: var(--feature-label);

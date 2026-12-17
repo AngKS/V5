@@ -54,6 +54,8 @@ function Detail({ children }: { children: ReactNode }) {
   );
 }
 const fieldLinks: Partial<Record<Spotlight, string>> = {
+  mindef: "service-forms",
+  sutd: "builders-lodge",
   intern: "fwd-sentiment",
   fwd: "fwd-contract",
   mocha: "mocha-docs",
@@ -131,7 +133,7 @@ const leads = [
     title: "President",
     org: "SUTD AI Interest Group",
     when: "March 2026 to March 2027",
-    copy: "I work with our partners to organise AI and machine learning workshops and events for students at SUTD.",
+    copy: "I led the Sandbox track at Builder's Lodge. I helped teams set milestones and test each other's projects before demo night.",
   },
   {
     id: "mocha",
@@ -171,6 +173,7 @@ export function LeadershipPanel() {
               <h3>{org}</h3>
               <strong>{title}</strong>
               <p>{copy}</p>
+              <FieldNotesLink id={id} />
             </article>
           ))}
       </div>
