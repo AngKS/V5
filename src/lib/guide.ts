@@ -2,44 +2,44 @@ export const routes = [
   {
     name: "show_resume",
     label: "Hiring",
-    title: "Experience & résumé",
+    title: "Experience and résumé",
     description: "Hiring, work history, qualifications and CV",
-    copy: "Kah Shin led an AWS migration in the Singapore Army and now designs onboarding workflows at GroundCrew.io.",
+    copy: "Kah Shin led an Army logistics team's move to Amazon Web Services. He now designs client onboarding at GroundCrew.io.",
     links: [
       ["Experience", "#experience"],
-      ["Résumé (PDF)", "/resume.pdf"],
+      ["Résumé PDF", "/resume.pdf"],
     ],
   },
   {
     name: "explore_engineering",
     label: "Engineering",
-    title: "Inside the build",
+    title: "Project engineering",
     description:
       "Engineering, software architecture, AI agents, AWS and source code",
-    copy: "MelonSpeak reads web pages aloud on your device. Layer turns Apple Pencil sketches into editable SwiftUI code.",
+    copy: "MelonSpeak reads web pages aloud on your device. Designers use Layer to sketch interfaces with Apple Pencil and export SwiftUI code.",
     links: [
       ["Selected work", "#portfolio"],
-      ["Engine Room", "/engine"],
+      ["Engine room", "/engine"],
     ],
   },
   {
     name: "see_business_results",
     label: "Business",
-    title: "From pilot to acquisition",
+    title: "The Mocha Docs acquisition",
     description:
       "Client work, business results, product outcomes and collaboration",
     copy: "Kah Shin co-founded Mocha Docs and built its document search. The enterprise client acquired the platform after a three-month pilot.",
     links: [
       ["Selected work", "#portfolio"],
-      ["Get in touch", "#contact"],
+      ["Contact me", "#contact"],
     ],
   },
   {
     name: "explore_portfolio",
     label: "Explore",
-    title: "Take a look around",
+    title: "Writing and interests",
     description: "Personal interests, writing, surprises and a general tour",
-    copy: "Read about Kah Shin’s interest in explainable AI and computer vision, or head straight to his latest writing.",
+    copy: "Kah Shin studies how computer vision models make predictions. He writes about his projects on Medium.",
     links: [
       ["About", "#about"],
       ["Writing", "#writing"],

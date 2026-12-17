@@ -52,17 +52,17 @@ export async function checkRouting(
     return "Needle did not resolve the résumé question locally.";
   const response = await ask(question);
   if (requests !== 1)
-    return "Needle passed. No handoff occurred for the second question.";
+    return "Needle answered the first question. The second question did not reach Anthropic.";
   if (
     events.join(",") !== "needle_decision,llm_handoff,llm_success" ||
     !response.answer.trim()
   )
-    return "Needle passed. " + failure;
+    return "Needle answered the first question. " + failure;
   const usage = response.promptUsage;
   return (
-    "Passed. 1 Needle decision, 1 Anthropic handoff, 1 valid A2UI response." +
+    "Passed. Needle answered the first question. Anthropic returned a valid A2UI response for the second." +
     (usage
-      ? ` Prompt cache read ${usage.read} tokens and wrote ${usage.write}.`
+      ? ` Anthropic read ${usage.read} tokens and wrote ${usage.write}.`
       : "")
   );
 }

@@ -20,9 +20,9 @@ export const markdownUrl = resourceOrigin + "/KNOWLEDGE.md";
 export function knowledgeMarkdown() {
   return (
     [
-      "# Kah Shin Ang — Field notes",
-      knowledgeAttribution + " Reviewed " + knowledgeDate + ".",
-      "The FWD internship ran from March 2022 to February 2023. The July to September 2023 engineering contract was a separate role.",
+      "# Kah Shin Ang's field notes",
+      knowledgeAttribution + "\n\nLast review · " + knowledgeDate,
+      "Kah Shin interned at FWD from March 2022 to February 2023. He returned as a software engineer on a contract from July to September 2023.",
       "[Field notes](" +
         notesUrl +
         ") · [Résumé](" +
@@ -33,10 +33,11 @@ export function knowledgeMarkdown() {
         "/api/agent)",
       ...fieldNotes.map((note) =>
         [
-          "## " + note.subject + " — " + note.title,
-          "**" +
+          "## " + note.title,
+          note.subject +
+            " · " +
             note.kind +
-            "** · [note." +
+            " · [note." +
             note.slug +
             "](" +
             notesUrl +
@@ -45,7 +46,7 @@ export function knowledgeMarkdown() {
             ")",
           note.summary,
           note.detail,
-          "Source material — " +
+          "Sources: " +
             note.basis +
             (note.repo
               ? " · [Repository](" + profile.github + "/" + note.repo + ")"

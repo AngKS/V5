@@ -56,7 +56,7 @@ export async function POST(request: Request) {
   )
     return fail("Send a JSON question.", 415);
   if (Number(request.headers.get("content-length")) > 4096)
-    return fail("Question too long.", 413);
+    return fail("The question exceeds 600 characters.", 413);
 
   let question: string | null;
   const reader = request.body?.getReader();
@@ -81,28 +81,25 @@ export async function POST(request: Request) {
       bytes += value.byteLength;
       if (bytes > 4096) {
         void reader.cancel().catch(() => {});
-        return fail("Question too long.", 413);
+        return fail("The question exceeds 600 characters.", 413);
       }
       body += decoder.decode(value, { stream: true });
     }
     question = validateQuestion(JSON.parse(body + decoder.decode()));
   } catch {
-    return fail(
-      "Invalid question. Send one plain-text question of 1–600 characters.",
-      400,
-    );
+    return fail("Send one plain text question of 1 to 600 characters.", 400);
   } finally {
     readSignal.removeEventListener("abort", cancelRead);
     reader.releaseLock();
   }
   if (!question || question.length > 600)
-    return fail("Ask a question of 1–600 characters.", 400);
+    return fail("Ask a question of 1 to 600 characters.", 400);
   const playground = request.headers.has("x-playground-view");
   const refusal = questionRefusal(question, playground);
   if (refusal) return fail(refusal, 422);
   if (!process.env.ANTHROPIC_API_KEY?.trim())
     return fail(
-      "The Q&A uplink isn't connected yet. Meanwhile, try cat hello.txt or cat resume.pdf.",
+      "This terminal isn't connected yet. Use cat hello.txt or cat resume.pdf.",
       503,
       undefined,
       "configuration",
@@ -112,8 +109,8 @@ export async function POST(request: Request) {
   if (!permit.allowed)
     return fail(
       permit.status === 429
-        ? `The uplink has reached its limit. Try again in ${permit.retryAfter} seconds. Local commands still work.`
-        : "The Q&A uplink is temporarily unavailable. Please try again later; local commands still work.",
+        ? `You reached the request limit. Try again in ${permit.retryAfter} seconds. Local commands still work.`
+        : "The question service is temporarily unavailable. Try again later. Local commands still work.",
       permit.status,
       permit.retryAfter,
       permit.status === 503 ? "firewall" : undefined,
@@ -184,7 +181,7 @@ export async function POST(request: Request) {
         }
         if (!hasText && !cancelled) throw new Error("Empty reply");
       } catch {
-        send("\n[Uplink interrupted. Please try again shortly.]");
+        send("[The connection closed. Try again.]");
       } finally {
         abort.abort();
         if (!cancelled) controller.close();

@@ -4,20 +4,19 @@ const query = {
   minLength: 2,
   maxLength: 120,
   description:
-    "Plain-text keywords, e.g. AWS serverless. No query language or URLs.",
+    "Enter plain text keywords such as AWS serverless. Omit search operators and URLs.",
 };
 const page = {
   type: "integer",
   minimum: 0,
   maximum: 2000,
-  description:
-    "Zero-based results page; use nextPage from the previous response.",
+  description: "Pages start at 0. Use nextPage from the previous response.",
 };
 const limit = {
   type: "integer",
   minimum: 1,
   maximum: 6,
-  description: "Maximum results per page; defaults to 3.",
+  description: "The default limit is 3 results per page.",
 };
 export const resumeSections = [
   "all",
@@ -33,21 +32,21 @@ export const agentToolContracts = [
     name: "get_portfolio_guide",
     title: "Portfolio agent guide",
     description:
-      "Start here when exploring the site. Returns tool-selection guidance, public resource links, source dates, data limitations and suggested workflows. Does not return private implementation instructions.",
+      "Read the tool guide for public links, source dates and data limits. The guide excludes private instructions.",
     properties: {},
     required: [],
     example: {},
   },
   {
     name: "get_portfolio_resume",
-    title: "Read resume section",
+    title: "Read a résumé section",
     description:
-      "Read exact text extracted from the public resume PDF, either a named section or the complete document. Includes the PDF URL, SHA-256, source date and attribution. Prefer a section for focused questions; use search_portfolio for keyword evidence. No arbitrary file access.",
+      "Read a section or the complete text of the public résumé. The result includes the PDF link, SHA-256 hash, source date and attribution. Use search_portfolio to find keywords. This tool reads only the résumé.",
     properties: {
       section: {
         type: "string",
         enum: resumeSections,
-        description: "Resume section to retrieve; defaults to all.",
+        description: "Choose a section. The default is all.",
       },
     },
     required: [],
@@ -57,7 +56,7 @@ export const agentToolContracts = [
     name: "search_portfolio",
     title: "Search public portfolio evidence",
     description:
-      "Find keyword evidence in the résumé, biography, LinkedIn snapshot, field notes on FWD research and projects, and GitHub summaries. Returns ranked excerpts with stable citation IDs, URLs and source dates. Search by keywords or a note ID. No match is not proof of absence.",
+      "Search the résumé, biography, LinkedIn records, field notes and GitHub summaries by keyword or note ID. Each excerpt has a citation ID, link and source date. An empty result means the search found no matches in these sources.",
     properties: { query, page, limit },
     required: ["query"],
     example: { query: "AWS serverless", limit: 3 },
@@ -66,7 +65,7 @@ export const agentToolContracts = [
     name: "find_portfolio_projects",
     title: "Find public GitHub projects",
     description:
-      "Filter the site's cached public GitHub catalog by name/description keywords, exact repository name, or programming language. Returns matching metadata and nextPage, ranked by stars then activity. Does not fetch repository files, issues, private repositories or arbitrary URLs. Use list_portfolio_projects for unfiltered browsing.",
+      "Search cached public GitHub repositories by keyword, exact name or language. The tool ranks results by stars and then activity. Use nextPage for more results. The tool cannot read files, issues, private repositories or other URLs. Use list_portfolio_projects to browse all public projects.",
     properties: {
       query,
       repo: {
@@ -74,14 +73,14 @@ export const agentToolContracts = [
         minLength: 1,
         maxLength: 100,
         description:
-          "Exact repository name from this site's public catalog, without owner or URL.",
+          "Use the exact public repository name. Omit the owner and URL.",
       },
       language: {
         type: "string",
         minLength: 1,
         maxLength: 40,
         description:
-          "Exact programming language, case-insensitive, e.g. TypeScript.",
+          "Enter a language name such as TypeScript. The search ignores case.",
       },
       page,
       limit,
@@ -123,7 +122,7 @@ export function validateToolInput(name: string, input: unknown): string | null {
   if (Object.keys(args).some((key) => !Object.hasOwn(properties, key)))
     return "Unexpected argument. Use only fields in the tool's inputSchema.";
   if (contract.required.some((key) => !Object.hasOwn(args, key)))
-    return "Missing required query.";
+    return "Enter a search query.";
   for (const [key, value] of Object.entries(args)) {
     const rule = properties[key];
     if (rule.type === "integer") {
@@ -133,7 +132,7 @@ export function validateToolInput(name: string, input: unknown): string | null {
         value < rule.minimum! ||
         value > rule.maximum!
       )
-        return `Invalid ${key}; use an integer from ${rule.minimum} to ${rule.maximum}.`;
+        return `Invalid ${key}. Use an integer from ${rule.minimum} to ${rule.maximum}.`;
     } else if (
       typeof value !== "string" ||
       value.trim().length < (rule.minLength ?? 0) ||
@@ -141,7 +140,7 @@ export function validateToolInput(name: string, input: unknown): string | null {
       /[\u0000-\u001f\u007f]/.test(value) ||
       (rule.enum && !rule.enum.includes(value))
     )
-      return `Invalid ${key}; consult its inputSchema.`;
+      return `Invalid ${key}. Check its inputSchema.`;
   }
   return null;
 }

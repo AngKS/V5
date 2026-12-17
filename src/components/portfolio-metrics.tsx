@@ -57,7 +57,7 @@ function Missing({ loading }: { loading: boolean }) {
     <p role="status">
       {loading
         ? "Loading public data…"
-        : "GitHub data is temporarily unavailable."}
+        : "GitHub data is unavailable. Try again later."}
     </p>
   );
 }
@@ -80,7 +80,7 @@ export function SourceCards() {
             return (
               <article key={fact.id}>
                 <a
-                  aria-label={note ? "Field note — " + fact.title : undefined}
+                  aria-label={note ? "Field note, " + fact.title : undefined}
                   href={
                     note
                       ? "/knowledge#" + note.slug
@@ -129,7 +129,7 @@ const measures = [
   ["8", "People led", "MINDEF"],
   ["60%+", "Paper workflows digitised", "MINDEF"],
   ["3 months", "Enterprise pilot", "Mocha Docs"],
-  ["<3 s", "Signal to dashboard in tests", "Sundown"],
+  ["<3 seconds", "Location update time in tests", "Sundown"],
 ];
 export function Metrics() {
   return (
@@ -168,7 +168,7 @@ export function Contributions() {
             <span>Contributions</span>
             <p>{row?.active ?? activity.active} active days</p>
             <button onClick={() => select("")} disabled={!row}>
-              {row ? "Show all months" : activity.from + " – " + activity.to}
+              {row ? "Show all months" : activity.from + " to " + activity.to}
             </button>
           </div>
           <div
@@ -218,18 +218,18 @@ export function RecentActivity() {
       {!data?.recent ? (
         <Missing loading={!data} />
       ) : !data.recent.length ? (
-        <p>No push or pull request events in the latest public sample.</p>
+        <p>The latest public sample has no pushes or pull requests.</p>
       ) : (
         <div className="recent-work">
           <table>
             <caption>
-              Push and pull request events in GitHub’s latest public sample
+              Push and pull request events in GitHub&apos;s latest public sample
             </caption>
             <thead>
               <tr>
                 <th>Repository</th>
                 <th>Pushes</th>
-                <th>PR events</th>
+                <th>Pull request events</th>
                 <th>Latest</th>
               </tr>
             </thead>
@@ -281,16 +281,14 @@ export function Languages() {
       {stats?.count ? (
         <div className="insight-graph">
           <div className="graph-summary">
-            <small>
-              {stars ? "Stars across the catalog" : "By primary language"}
-            </small>
+            <small>{stars ? "Total stars" : "By primary language"}</small>
             <strong>{num(stars ? stats.stars : stats.count)}</strong>
             <span>{stars ? "GitHub stars" : "Public repositories"}</span>
-            <p>Excludes forks, archived and empty repositories.</p>
+            <p>This count excludes forks and empty or archived repositories.</p>
           </div>
           <div className="language-chart">
             <div role="group" aria-label="Repository breakdown">
-              {["Languages", "Top starred"].map((label, i) => (
+              {["Languages", "Most stars"].map((label, i) => (
                 <button
                   key={label}
                   onClick={() => setStars(!!i)}
@@ -332,7 +330,7 @@ export function Languages() {
                 </div>
               ))}
             </dl>
-            {!rows.length && <p>No stars recorded.</p>}
+            {!rows.length && <p>GitHub lists no stars.</p>}
           </div>
         </div>
       ) : (
@@ -368,15 +366,17 @@ export function UsageChart({
             : "#dadbd8",
         }}
       >
-        <strong>{inferences ? Math.round(fraction) + "%" : "—"}</strong>
+        <strong>{inferences ? Math.round(fraction) + "%" : "No runs"}</strong>
       </div>
       <div>
         <b>Needle decision rate</b>
         <span>
-          {needle} decisions in {inferences} runs
+          Needle made {needle} {needle === 1 ? "decision" : "decisions"} in{" "}
+          {inferences} {inferences === 1 ? "run" : "runs"}.
         </span>
         <span>
-          {local} of {total} messages stayed local
+          Your device handled {local} of {total}{" "}
+          {total === 1 ? "message" : "messages"}.
         </span>
       </div>
     </div>

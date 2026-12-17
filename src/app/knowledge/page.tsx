@@ -17,7 +17,7 @@ import "./knowledge.css";
 export const metadata: Metadata = {
   title: "Field notes",
   description:
-    "Kah Shin Ang’s notes on AI research at FWD, design decisions and the projects behind his portfolio.",
+    "Kah Shin Ang explains his research at FWD and how he built his projects.",
   alternates: { canonical: "/knowledge" },
 };
 
@@ -60,7 +60,11 @@ export default function Knowledge() {
           <h1>
             Field notes<span className="accent">.</span>
           </h1>
-          <p>Research at FWD and the decisions behind my projects.</p>
+          <p>
+            At FWD, I studied how customers expressed frustration in Thai
+            chatbot messages. These notes cover that research and the design
+            choices in my projects.
+          </p>
           <div className="field-meta">
             <span>Kah Shin Ang</span>
             <time dateTime={knowledgeDate}>
@@ -134,7 +138,7 @@ export default function Knowledge() {
             </article>
           ))}
           <Link className="text-link" href="/playground">
-            Explore in the playground →
+            Open the playground
           </Link>
         </div>
       </div>

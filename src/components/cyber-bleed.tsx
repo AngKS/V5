@@ -65,7 +65,7 @@ export default function CyberBleed({
           <Image
             className="intro-portrait cyber-portrait"
             src="/face-cyber.png"
-            alt="Cybernetic portrait of Kah Shin: half human, half robot, with a glowing cyan eye"
+            alt="A portrait of Kah Shin with a glowing cyan eye and one metal cheek"
             width={1446}
             height={1087}
             sizes="(max-width: 700px) 365px, (max-width: 1200px) 60vw, 700px"

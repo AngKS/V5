@@ -155,7 +155,7 @@ export async function fetchRankedProjects() {
           url: `https://github.com/AngKS/${encodeURIComponent(repo.name)}`,
           description:
             repo.description ||
-            "Explore the code, documentation, and latest changes on GitHub.",
+            "GitHub lists no description for this repository.",
           language: repo.language,
           stars: repo.stargazers_count,
           activity,

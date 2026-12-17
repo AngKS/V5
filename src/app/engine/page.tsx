@@ -10,9 +10,9 @@ import { PortfolioWebMCP } from "@/components/portfolio-webmcp";
 import "./engine.css";
 
 export const metadata: Metadata = {
-  title: { absolute: "Engine room — Kah Shin Ang" },
+  title: { absolute: "Engine room | Kah Shin Ang" },
   description:
-    "An interactive factory floor exploring the design, code, content, infrastructure and AI behind this portfolio.",
+    "Choose a station to see how I built the portfolio. I explain how it retrieves GitHub projects and answers questions about my work.",
   alternates: { canonical: "/engine" },
 };
 

@@ -9,27 +9,19 @@ export function SiteFooter() {
     <footer id="contact" className="contact section">
       <div className="wrap">
         <h2 className="comic-heading" data-portfolio-view="contact">
-          <ComicInk>LET’S MAKE</ComicInk>
-          <br />
-          <ComicInk>SOMETHING</ComicInk>{" "}
+          <ComicInk>Contact</ComicInk>{" "}
           <em>
-            CLICK<span className="glitch-dot">.</span>
+            me<span className="glitch-dot">.</span>
           </em>
         </h2>
         <div className="contact-bottom">
-          <p>
-            Have an interesting problem?
-            <br />
-            An idea? A really good question?
-            <br />
-            My inbox is open.
-          </p>
+          <p>Do you have a question about a project or a role?</p>
           <a
             className="contact-link comic-link"
             href={`mailto:${profile.email}`}
             {...analyticsAttributes("contact_clicked", "email", "contact_cta")}
           >
-            <ComicInk>SAY HELLO</ComicInk>{" "}
+            <ComicInk>Email me</ComicInk>{" "}
             <span className="contact-arrow">
               <Icon name="arrow-up-right" />
             </span>
@@ -46,7 +38,7 @@ export function SiteFooter() {
               <Icon name="starburst" />
             </span>
           </a>
-          <nav aria-label="Social and resume links">
+          <nav aria-label="Contact and résumé">
             <a
               href={`mailto:${profile.email}`}
               {...analyticsAttributes("contact_clicked", "email", "footer")}
@@ -73,7 +65,7 @@ export function SiteFooter() {
               href={profile.resume}
               {...analyticsAttributes("resume_clicked", "pdf", "footer")}
             >
-              Résumé (PDF) <Icon name="arrow-up-right" />
+              Résumé PDF <Icon name="arrow-up-right" />
             </a>
           </nav>
         </div>
@@ -88,9 +80,7 @@ export function SiteFooter() {
   H   H    I    N  NN    T
   H   H  IIIII  N   N    T
 
-  🕵️ Discovery passport: one last stamp? 🧩
-  🧭 Try getting lost. Invent a path in the address bar;
-  sometimes a page that isn't here has something to find. ✨
+  Visit a page that does not exist to collect a discovery stamp.
 -->`,
           }}
         />

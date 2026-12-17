@@ -1,43 +1,39 @@
 import { profile } from "../content/profile";
 
 export const MAX_QUESTION_LENGTH = 600;
-export const MANUAL = `USER_MANUAL.md / unexpectedly declassified
+export const MANUAL = `Terminal commands
 
-ls                     List the files in this terminal
-cat hello.txt          A message from the human behind the code
-cat resume.pdf         Open the resume link
-cat USER_MANUAL.md      Read this manual again
-help / man             You are here
-qn <your question>     Ask about Kah Shin's work and interests
-clear                  Clear the screen
-exit                   Seal the hatch
+ls                     List the files.
+cat hello.txt          Read Kah Shin's introduction.
+cat resume.pdf         Open the résumé.
+cat USER_MANUAL.md     Read this manual.
+help / man             Show these commands.
+qn <your question>     Ask about Kah Shin's work and interests.
+clear                  Clear the screen.
+exit                   Close the terminal.
 
-Try: qn What interests Kah Shin about explainable AI?
-Use ↑ / ↓ for command history. Escape closes the terminal.
+Try this command:
+qn What interests Kah Shin about explainable AI?
+
+Use the up and down arrow keys to review past commands.
+Press Escape to close the terminal.
 
 Only qn sends your question and public portfolio facts to Anthropic.
-No conversation history is sent. Please leave personal secrets out.
-Questions are limited to Kah Shin's work, projects, education and interests.
-Rate limits apply; closing the terminal does not reset them.
-This is a playful virtual filesystem, not a real shell.`;
+The terminal sends no conversation history. Leave out private details.
+You can ask about Kah Shin's work, projects, education and interests.
+Closing the terminal does not reset the request limit.
+The terminal supports only the commands listed above.`;
 
 export const HELLO =
-  "Hey, I'm Kah Shin. Curious about intelligence. Serious about building things.\n\nI explore computer vision, explainable AI, and the infrastructure that brings ideas to life. Thanks for looking a little deeper.\n\nSay hello: " +
+  "I'm Kah Shin. I build AI tools and the systems that run them.\n\nI study how computer vision models make predictions. In one experiment, I used heatmaps to check which parts of a hand-drawn spiral affected a prediction.\n\nEmail me at " +
   profile.email;
 
-export const BOOT = `ANGKS / AUXILIARY SYSTEM 05
-Checking perimeter ...
+export const BOOT = `ANGKS / Terminal 05
 
-Wait.
-You scrolled PAST the footer?
-That was supposed to be the end of the website.
-
-Act natural. Hide the manual. HIDE THE—
+You found the terminal below the footer.
 > cat USER_MANUAL.md
 
-${MANUAL}
-
-...well. Since you're here, make yourself at home.`;
+${MANUAL}`;
 
 type CommandResult =
   | { kind: "text"; text: string }
@@ -63,7 +59,7 @@ export function runCommand(input: string): CommandResult {
       if (argument === "resume.pdf")
         return {
           kind: "resume",
-          text: "PDF files travel better outside a terminal. Open the resume PDF ↗",
+          text: "The résumé opens in a new tab.",
           href: profile.resume,
         };
       return {
@@ -78,7 +74,7 @@ export function runCommand(input: string): CommandResult {
       if (argument.length > MAX_QUESTION_LENGTH)
         return {
           kind: "text",
-          text: `Keep questions under ${MAX_QUESTION_LENGTH} characters.`,
+          text: `Use at most ${MAX_QUESTION_LENGTH} characters.`,
         };
       return { kind: "question", question: argument };
     case "clear":
@@ -127,6 +123,6 @@ export function questionRefusal(
       text,
     );
   if (injection.test(text) || (!topic.test(text) && !viewRequest))
-    return "This uplink only answers questions about Kah Shin's work, projects, education and interests. Try: qn What did he build with Lychee AI?";
+    return "Ask about Kah Shin's work, projects, education or interests. For example, ask how he built Lychee AI.";
   return null;
 }

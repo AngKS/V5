@@ -30,7 +30,7 @@ export async function GET(request: Request) {
       owner: "Kah Shin Ang",
       website: site.url,
       scope:
-        "Public portfolio information only. No private data, terminal history, or internal AI instructions.",
+        "The API returns public portfolio information. It excludes private data, terminal history and internal AI instructions.",
       resources: Object.keys(agentResources)
         .concat("writing")
         .map((name) => ({
@@ -43,8 +43,8 @@ export async function GET(request: Request) {
         ]),
       projects: {
         url: `${site.url}/api/projects?page=0&pageSize=3`,
-        pagination: "Zero-based page; pageSize must be 1 or 3.",
-        sort: "Stars descending, then latest default-branch commit; push date fallback is labeled.",
+        pagination: "Start at page 0. Set pageSize to 1 or 3.",
+        sort: "The API sorts by star count and then by the latest commit on the default branch. Each result indicates when the API used the push date instead.",
       },
     };
   } else if (resource === "writing") {

@@ -238,7 +238,6 @@ html:has(.playground) {
   font:
     800 clamp(23px, 2.4vw, 36px)/1 var(--font-display),
     sans-serif;
-  text-transform: uppercase;
   letter-spacing: -0.015em;
   padding: 7px 17px 10px;
   transform: rotate(-4deg);
@@ -308,7 +307,6 @@ html:has(.playground) {
     sans-serif;
   letter-spacing: -0.025em;
   margin: 0 0 26px;
-  text-transform: uppercase;
 }
 .front-choices em {
   position: relative;
@@ -385,7 +383,6 @@ html:has(.playground) {
 .quick-reads strong {
   font: 700 16px/1 var(--font-display);
   letter-spacing: 0.07em;
-  text-transform: uppercase;
 }
 .quick-reads button {
   display: flex;
@@ -598,7 +595,6 @@ body:has(.guide-dialog[open]) {
   font:
     800 clamp(29px, 4vw, 42px)/0.98 var(--font-display),
     sans-serif;
-  text-transform: uppercase;
   outline: 0;
 }
 .guide-dialog h2 span {
@@ -676,7 +672,6 @@ body:has(.guide-dialog[open]) {
     sans-serif;
   letter-spacing: -0.028em;
   text-wrap: balance;
-  text-transform: uppercase;
 }
 .play-answer h1[data-long="true"] {
   font-size: clamp(40px, 4.3vw, 62px);

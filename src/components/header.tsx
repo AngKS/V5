@@ -158,7 +158,7 @@ export function Header() {
             "header_cta",
           )}
         >
-          LET’S TALK{" "}
+          Contact me{" "}
           <span>
             <Icon name="arrow-up-right" />
           </span>
@@ -175,7 +175,7 @@ export function Header() {
           )}
           onClick={() => setOpen(!open)}
         >
-          {open ? "CLOSE" : "MENU"} <Icon name={open ? "minus" : "plus"} />
+          {open ? "Close" : "Menu"} <Icon name={open ? "minus" : "plus"} />
         </button>
         <AnimatePresence>
           {open && (
@@ -208,7 +208,7 @@ export function Header() {
                 {...analyticsAttributes("resume_clicked", "pdf", "mobile_menu")}
                 onClick={() => setOpen(false)}
               >
-                Résumé (PDF) <Icon name="arrow-up-right" />
+                Résumé PDF <Icon name="arrow-up-right" />
               </a>
             </motion.nav>
           )}

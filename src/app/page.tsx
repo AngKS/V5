@@ -44,9 +44,9 @@ export default function Home() {
                   className="comic-heading"
                   data-portfolio-view="hero"
                 >
-                  <ComicInk>KAH SHIN</ComicInk>{" "}
+                  <ComicInk>Kah Shin</ComicInk>{" "}
                   <span className="intro-name-ending">
-                    <ComicInk>ANG</ComicInk>
+                    <ComicInk>Ang</ComicInk>
                     <span className="glitch-dot" aria-hidden="true">
                       .
                     </span>
@@ -54,11 +54,11 @@ export default function Home() {
                 </h1>
 
                 <p className="intro-statement">
-                  I build AI tools and the infrastructure that runs them.
+                  I build AI tools and the systems that run them.
                 </p>
                 <p className="intro-description">
-                  I’m a Solutions Architect at GroundCrew.io and study Computer
-                  Science and Design at SUTD.
+                  I&apos;m a solutions architect at GroundCrew.io. I study
+                  Computer Science and Design at SUTD.
                 </p>
                 <div className="intro-actions">
                   <a
@@ -80,7 +80,7 @@ export default function Home() {
                     href={profile.resume}
                     {...analyticsAttributes("resume_clicked", "pdf", "hero")}
                   >
-                    Résumé (PDF){" "}
+                    Résumé PDF{" "}
                     <span aria-hidden="true">
                       <Icon name="arrow-up-right" />
                     </span>

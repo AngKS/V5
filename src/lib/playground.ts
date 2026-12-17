@@ -197,27 +197,27 @@ export function localAnswer(view: View) {
   const lead = storyAnswer(view, first);
   if (lead) return lead;
   if (first === "Recent")
-    return "Recent public pushes and pull request events from GitHub.";
+    return "GitHub reports recent pushes and pull requests for public repositories.";
   if (first === "Contributions")
-    return "Kah Shin’s GitHub contribution calendar is shown by month.";
+    return "The chart groups Kah Shin's GitHub contributions by month.";
   if (first === "Languages")
     return "GitHub lists a primary language for each repository where it can identify one.";
   if (first === "Metrics")
-    return "Kah Shin’s résumé reports an eight-person team at MINDEF and a three-month enterprise pilot at Mocha Docs.";
+    return "Kah Shin's résumé lists a team of eight at MINDEF. It also describes a three-month pilot at Mocha Docs.";
   if (first === "Sources")
-    return "Matching passages from Kah Shin’s public work.";
+    return "These excerpts match your question about Kah Shin's work.";
   if (first === "Repos")
     return sources[view.focus >= 0 ? view.focus : defaultSource[view.layout]]
       .summary;
   if (first === "Career") return routes[0].copy;
   if (first === "Writing")
-    return "On Medium, Kah Shin writes about rebuilding this portfolio and the design choices behind it.";
+    return "Kah Shin writes on Medium about how he rebuilt this portfolio.";
   if (first === "Bio")
-    return "Kah Shin studies Computer Science and Design at SUTD and leads its AI Interest Group.";
+    return "Kah Shin studies Computer Science and Design at SUTD. He leads the AI Interest Group there.";
   if (first === "Work" || first === "Evidence")
     return [
-      "Lychee AI is a Chrome assistant that works with the page you’re browsing.",
-      "Sundown uses Bluetooth beacons to show indoor locations on a nursing-home floor plan.",
+      "Lychee AI reads the active page in Chrome's side panel.",
+      "Sundown uses Bluetooth beacons to show locations on a nursing home's floor plan.",
       routes[2].copy,
     ][view.project];
   return routes[view.layout].copy;

@@ -112,9 +112,8 @@ export function PandaIntro({ children }: { children: ReactNode }) {
                 animate={{ opacity: 1 }}
                 transition={{ delay: 0.8, duration: 0.4 }}
               >
-                KAH SHIN
+                Kah Shin Ang
               </motion.p>
-              <span className="eyebrow">A CURIOUS MIND. A FAMILIAR FACE.</span>
             </div>
             <button
               type="button"
@@ -122,7 +121,7 @@ export function PandaIntro({ children }: { children: ReactNode }) {
               {...analyticsAttributes("interface_action", "skip", "intro")}
               onClick={dismiss}
             >
-              SKIP INTRO <Icon name="arrow-up-right" />
+              Skip intro <Icon name="arrow-up-right" />
             </button>
           </motion.div>
         )}

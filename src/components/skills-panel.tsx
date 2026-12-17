@@ -184,7 +184,7 @@ export function SkillsPanel() {
                 key={area.id}
                 role="tab"
                 aria-selected={area === item}
-                aria-label={area.title}
+                aria-label={area.heading}
                 aria-controls={id}
                 tabIndex={area === item ? 0 : -1}
                 onClick={() => select(area)}
@@ -206,7 +206,7 @@ export function SkillsPanel() {
         <div
           className={styles.spread}
           role="tabpanel"
-          aria-label={item.title}
+          aria-label={item.heading}
           id={id}
         >
           <div className={styles.plate}>
@@ -220,16 +220,16 @@ export function SkillsPanel() {
             >
               <SkillArt area={item.id} />
             </motion.div>
-            <h3>{item.title}</h3>
+            <h3>{item.heading}</h3>
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button
                   type="button"
                   variant="ghost"
                   className={styles.picker}
-                  aria-label={"Choose skill area, " + item.title}
+                  aria-label={"Choose skill area, " + item.heading}
                 >
-                  {item.title}
+                  {item.heading}
                   <ChevronDown aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
@@ -257,7 +257,7 @@ export function SkillsPanel() {
                         )}
                       >
                         <Icon aria-hidden />
-                        {area.title}
+                        {area.heading}
                       </DropdownMenuRadioItem>
                     );
                   })}

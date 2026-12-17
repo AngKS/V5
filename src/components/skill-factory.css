@@ -87,7 +87,6 @@
   font:
     600 clamp(32px, 4.2vw, 64px)/0.95 var(--font-display),
     sans-serif;
-  text-transform: uppercase;
   letter-spacing: -0.025em;
 }
 .walk-header h2 em {
@@ -230,7 +229,6 @@
   font:
     700 clamp(28px, 3vw, 42px)/0.95 var(--font-display),
     sans-serif;
-  text-transform: uppercase;
   margin: 0 0 10px;
   letter-spacing: -0.015em;
 }

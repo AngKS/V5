@@ -97,7 +97,7 @@ export default function RootLayout({
           rel="alternate"
           type="text/markdown"
           href="/KNOWLEDGE.md"
-          title="Kah Shin Ang’s field notes"
+          title="Kah Shin Ang's field notes"
         />
         <link
           rel="alternate"

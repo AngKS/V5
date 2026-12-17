@@ -8,26 +8,26 @@ const chapters = [
   {
     id: "groundcrew",
     company: "GroundCrew.io",
-    focus: "Solutions Architect · AI-assisted onboarding and compliance",
-    period: "2026 — now",
+    focus: "Solutions architect · Client onboarding and compliance",
+    period: "Since 2026",
   },
   {
     id: "apple",
     company: "Apple",
-    focus: "Seasonal Specialist · Customer advising",
-    period: "2025 — now",
+    focus: "Seasonal specialist · Product advice",
+    period: "Since 2025",
   },
   {
     id: "army",
     company: "Singapore Army",
-    focus: "Technical Lead · AWS and workflow digitisation",
-    period: "2023 — 2025",
+    focus: "Technical lead · Cloud infrastructure and digital forms",
+    period: "2023 to 2025",
   },
   {
     id: "fwd",
     company: "FWD Insurance",
-    focus: "Full Stack Engineer · AI and commerce",
-    period: "2022 — 2023",
+    focus: "Full stack engineer · AI and commerce",
+    period: "2022 to 2023",
   },
 ];
 

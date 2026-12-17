@@ -190,23 +190,27 @@ export function repoStats(data: Insights) {
   };
 }
 
-const format = (n: number) => n.toLocaleString("en-US");
+function quantity(n: number, noun: string, plural = noun + "s") {
+  return n.toLocaleString("en-GB") + " " + (n === 1 ? noun : plural);
+}
 export const monthLabel = (month: string) =>
   new Date(month + "-01T00:00:00Z").toLocaleDateString("en-GB", {
     month: "short",
     year: "numeric",
     timeZone: "UTC",
   });
+const fullMonth = (month: string) =>
+  new Date(month + "-01T00:00:00Z").toLocaleDateString("en-GB", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 function activityAnswer(query: string, data: Insights) {
   const activity = data.activity;
-  if (!activity)
-    return "GitHub’s contribution calendar is unavailable right now.";
+  if (!activity) return "GitHub's contribution calendar is unavailable.";
+  const total = quantity(activity.total, "contribution");
   if (/\bcommits?\b/i.test(query))
-    return (
-      "GitHub reports " +
-      format(activity.total) +
-      " contributions in this period. The calendar includes more than commits, so it can’t give a commit count."
-    );
+    return `GitHub reports ${total} in this period. The calendar combines commits with other activity. The total does not give a commit count.`;
   const month = activity.months.find((m) => {
     const [name, year] = monthLabel(m.month).split(" ");
     return (
@@ -216,76 +220,49 @@ function activityAnswer(query: string, data: Insights) {
     );
   });
   if (month)
-    return (
-      "GitHub shows " +
-      format(month.count) +
-      " contributions across " +
-      month.active +
-      " active days in " +
-      monthLabel(month.month) +
-      " within this calendar."
-    );
+    return `GitHub shows ${quantity(month.count, "contribution")} across ${quantity(month.active, "active day")} in ${fullMonth(month.month)}.`;
   const peak = activity.months.reduce((best, row) =>
     row.count > best.count ? row : best,
   );
-  return (
-    "GitHub shows " +
-    format(activity.total) +
-    " contributions across " +
-    activity.active +
-    " active days in the displayed year." +
-    (peak.count
-      ? " " +
-        monthLabel(peak.month) +
-        " was the busiest month with " +
-        format(peak.count) +
-        "."
-      : "")
-  );
+  const summary = `GitHub shows ${total} across ${quantity(activity.active, "active day")} in the displayed year.`;
+  return peak.count
+    ? summary +
+        ` ${fullMonth(peak.month)} had the most contributions with ${peak.count.toLocaleString("en-GB")}.`
+    : summary;
 }
 function languageAnswer(query: string, data: Insights) {
   const { count, languages, stars, starred } = repoStats(data);
-  if (!count)
-    return "GitHub’s repository statistics are unavailable right now.";
+  if (!count) return "GitHub's repository statistics are unavailable.";
+  const repos = quantity(count, "public repository", "public repositories");
   if (/\b(stars?|starred)\b/i.test(query))
     return (
-      "The " +
-      count +
-      " public, non-fork repositories in this catalog have " +
-      stars +
-      " stars in total." +
-      (starred.length
-        ? " " + starred[0].name + " leads with " + starred[0].stars + "."
+      `GitHub reports ${quantity(stars, "star")} across ${repos}. This count excludes forks.` +
+      (starred.length && count > 1
+        ? ` ${starred[0].name} has the most stars at ${starred[0].stars}.`
         : "")
     );
   const top = languages.find(([name]) => name !== "Unspecified");
   return (
-    "GitHub lists " +
-    count +
-    " public, non-fork repositories in this catalog." +
+    `GitHub lists ${repos} here. The list excludes forks.` +
     (top
-      ? " " + top[0] + " is the primary language in " + top[1] + " of them."
+      ? ` ${top[0]} is the primary language in ${quantity(top[1], "repository", "repositories")}.`
       : "")
   );
 }
 function recentAnswer(query: string, data: Insights) {
-  if (!data.recent)
-    return "GitHub’s recent activity feed is unavailable right now.";
+  if (!data.recent) return "GitHub's recent activity feed is unavailable.";
   const selected = data.recent.find((r) =>
     compact(query).includes(compact(r.repo.split("/")[1])),
   );
   const row = selected ?? data.recent[0];
   if (!row)
-    return "No pushes or pull request events appear in GitHub’s latest public sample.";
-  return (
-    "GitHub’s recent public feed shows " +
-    row.pushes +
-    " pushes and " +
-    row.pullRequests +
-    " pull request events for " +
-    row.repo +
-    "."
-  );
+    return "GitHub's latest public sample has no pushes or pull requests.";
+  return `GitHub's latest public sample shows ${quantity(row.pushes, "push", "pushes")} and ${quantity(row.pullRequests, "pull request event")} for ${row.repo}.`;
+}
+function excerpt(text: string, max: number) {
+  return text.length > max
+    ? text.slice(0, max - 1).replace(/\s+\S*$/, "") + "…"
+    : text;
 }
 function summarize(matches: Fact[], query: string, data: Insights) {
   const lead = matches[0];
@@ -300,10 +277,11 @@ function summarize(matches: Fact[], query: string, data: Insights) {
         const source = sources.find((s) => s.repo === f.title);
         const project = data.projects.find((p) => p.name === f.title);
         return (
-          (source?.name ?? f.title) +
-          (project?.language ? " (" + project.language + ")" : "") +
-          " — " +
-          (source?.summary ?? f.text).slice(0, 125)
+          (project?.language
+            ? `GitHub lists ${project.language} as the main language for ${f.title}. `
+            : "") +
+          (source?.summary ??
+            `The ${f.title} repository says "${excerpt(project?.description || f.text, 125)}".`)
         );
       })
       .join(" ")
@@ -315,31 +293,23 @@ function summarize(matches: Fact[], query: string, data: Insights) {
     const source = sources.find((s) => s.repo === lead.title);
     const project = data.projects.find((p) => p.name === lead.title);
     return (
-      (source?.name ?? lead.title) +
-      " — " +
-      (source?.summary ?? project?.description ?? lead.text).slice(0, 360)
+      source?.summary ??
+      `The ${lead.title} repository says "${excerpt(project?.description || lead.text, 360)}".`
     );
   }
   if (lead.text.startsWith("Led an 8-person"))
     return (
       "At MINDEF, Kah Shin led eight people as project manager and lead developer." +
       (matches.some((f) => f.text.startsWith("President, SUTD"))
-        ? " His résumé also lists the presidency of SUTD’s AI Interest Group."
+        ? " His résumé lists him as president of the SUTD AI Interest Group."
         : "")
     );
   if (
     lead.title === "Sundown" &&
     /\b(built|build|architecture|how)\b/i.test(query)
   )
-    return "Sundown uses Bluetooth beacons to estimate indoor positions. A serverless AWS pipeline sends updates to a live floor plan in under three seconds in project tests.";
-  return (
-    lead.title +
-    " — “" +
-    (lead.text.length > 295
-      ? lead.text.slice(0, 290).replace(/\s+\S*$/, "") + "…"
-      : lead.text) +
-    "”"
-  );
+    return "Sundown uses Bluetooth beacons to estimate indoor positions. A service on Amazon Web Services sends updates to a floor plan. In project tests, each update took under three seconds.";
+  return `Kah Shin's résumé lists "${excerpt(lead.text, 295)}" under "${lead.title}".`;
 }
 export function localInsight(
   query: string,
@@ -385,7 +355,7 @@ export function localInsight(
       },
       answer:
         showNotes && research
-          ? "At FWD, Kah Shin researched sentiment in Thai chatbot feedback and the use of computer vision and NLP for identity checks. He also explored packaging a sentiment model for AWS Lambda."
+          ? "At FWD, Kah Shin studied sentiment in Thai chatbot feedback. He researched computer vision and natural language processing for identity checks. He also tested how to package a sentiment model for AWS Lambda."
           : showNotes && specific
             ? notes[0].summary
             : localAnswer(view),

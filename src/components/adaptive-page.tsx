@@ -51,12 +51,12 @@ export function AdaptiveVisual({ children }: { children: ReactNode }) {
         </span>
         {business ? (
           <div className="impact-art">
-            <strong>{["Published", "< 3 sec", "3 months"][project]}</strong>
+            <strong>{["Published", "< 3 seconds", "3 months"][project]}</strong>
             <p>
               {
                 [
                   "Chrome Web Store",
-                  "Signal to dashboard in prototype tests",
+                  "Location update time in prototype tests",
                   "Enterprise pilot before acquisition",
                 ][project]
               }
@@ -77,7 +77,7 @@ function ProjectLens({ business }: { business: boolean }) {
   const item = selectedWork[index];
   return (
     <>
-      <h2>{business ? "Client outcomes" : "How I built it"}</h2>
+      <h2>{business ? "Client results" : "How I built it"}</h2>
       <div className="lens-list">
         {(business ? [2, 1, 0] : [0, 1, 2]).map((i) => (
           <button
@@ -105,9 +105,9 @@ function ProjectLens({ business }: { business: boolean }) {
             <strong>
               {
                 [
-                  "Browser extension → AI providers",
-                  "BLE beacons → Serverless pipeline → Dashboard",
-                  "Document processing → Hybrid search",
+                  "Chrome extension and AI providers",
+                  "Bluetooth location tracking",
+                  "Keyword and semantic search",
                 ][index]
               }
             </strong>
@@ -133,12 +133,12 @@ export function AdaptiveIntro({ children }: { children: ReactNode }) {
             href="#projects"
             {...analyticsAttributes("guide_action", "project_detail", "hero")}
           >
-            Explore the project <ArrowUpRight size={17} />
+            View project <ArrowUpRight size={17} />
           </a>
         </>
       ) : layout === 0 ? (
         <>
-          <h2>Solutions Architect</h2>
+          <h2>Solutions architect</h2>
           <dl>
             <div>
               <dt>Now</dt>
@@ -156,12 +156,12 @@ export function AdaptiveIntro({ children }: { children: ReactNode }) {
         </>
       ) : layout === 3 ? (
         <>
-          <h2>Pick a detour</h2>
+          <h2>Writing and projects</h2>
           <div className="lens-map">
             {(
               [
                 [BookOpen, "Read my writing", "#writing"],
-                [CodeXml, "Inside this site", "/engine"],
+                [CodeXml, "How I built this site", "/engine"],
                 [Compass, "My projects", "#portfolio"],
               ] as const
             ).map(([Icon, label, href]) => (

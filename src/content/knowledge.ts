@@ -1,7 +1,7 @@
 // Public, manually edited copy only. These records ship to browsers as well as agents.
 export const knowledgeDate = "2026-12-18";
 export const knowledgeAttribution =
-  "Kah Shin Ang’s account of his work, edited from project and research notes. Outcomes are self-reported.";
+  "Kah Shin Ang described this work in his research and project notes. He reported the results.";
 
 type FieldNote = {
   slug: string;
@@ -18,171 +18,171 @@ export const fieldNotes: readonly FieldNote[] = [
   {
     slug: "fwd-sentiment",
     subject: "FWD internship",
-    title: "Reading sentiment in Thai",
-    kind: "NLP research",
+    title: "Sentiment in Thai chatbot feedback",
+    kind: "Language research",
     summary:
-      "During his FWD internship, Kah Shin investigated whether a pretrained transformer could recognise sentiment in Thai feedback on Fi Chatbot.",
+      "During his FWD internship, Kah Shin tested whether a pretrained transformer recognised sentiment in Thai feedback on Fi Chatbot.",
     detail:
-      "He prepared conversation data for analysis and tried transfer learning with Hugging Face models. The question was whether a general language model could pick up the way people expressed frustration or satisfaction in an insurance chat. The experiments have no published accuracy score.",
+      "He prepared chat transcripts and tested transfer learning with Hugging Face models. He looked for signs of frustration or satisfaction in insurance conversations. He did not publish an accuracy score.",
     basis: "Internship research journal and sentiment analysis plan",
   },
   {
     slug: "fwd-whatsapp",
     subject: "FWD internship",
-    title: "From Fi to a human agent",
+    title: "Live support on WhatsApp",
     kind: "WhatsApp prototype",
     summary:
-      "Kah Shin prototyped a WhatsApp version of FWD’s Fi Chatbot that could pass a conversation to a live support agent.",
+      "Kah Shin built a WhatsApp prototype of FWD's Fi Chatbot. It let a live support agent take over a conversation.",
     detail:
-      "A web chat can display a row of choices that a messaging app may render differently. He explored how to present those choices on WhatsApp, check agent availability and relay replies in both directions so the customer could stay in one conversation.",
+      "The web chat displayed choices in a row. Kah Shin tested how to present those choices in WhatsApp. He tested how to check agent availability. He also tested replies in both directions within one conversation.",
     basis: "Fi integration reports, phases one and two",
   },
   {
     slug: "fwd-voicebot",
     subject: "FWD internship",
-    title: "Testing a voice conversation",
+    title: "VoiceBot recordings and transcripts",
     kind: "VoiceBot testing tool",
     summary:
-      "Kah Shin built a web interface for testing FWD’s VoiceBot. A tester could speak, inspect the transcription and replay the audio alongside the conversation.",
+      "Kah Shin built a web tool to test FWD's VoiceBot. The tool lets testers replay audio beside the transcript.",
     detail:
-      "The browser’s speech recognition returned text, but the team also needed the recording. He switched to capturing audio for transcription and added playback to the chat history. That gave testers a way to compare what someone said with what the bot heard.",
+      "The browser's speech recognition returned only text. Kah Shin changed the tool to record speech before transcription. He added playback to the chat history so testers can check each transcript against the recording.",
     basis: "VoiceBot development journal and internship reflection",
   },
   {
     slug: "fwd-inference",
     subject: "FWD internship",
-    title: "Taking inference beyond a laptop",
-    kind: "MLOps experiment",
+    title: "Packaging a model for AWS Lambda",
+    kind: "Model deployment experiment",
     summary:
-      "Kah Shin tested a Hugging Face sentiment model locally and explored how to package inference for AWS Lambda.",
+      "Kah Shin tested a Hugging Face sentiment model on his laptop. He then investigated how to package the model for AWS Lambda.",
     detail:
-      "He started with a single prediction in Python, then worked on a Docker image and a CloudFormation template. The aim was to make the model and its dependencies reproducible for the next experiment. His notes document a prototype.",
+      "He ran one prediction in Python. He then worked on a Docker image and a CloudFormation template to reuse the model and its dependencies. His journal describes a prototype.",
     basis: "Model inference task plan and engineering journal",
   },
   {
     slug: "fwd-identity",
     subject: "FWD internship",
-    title: "Researching identity checks",
-    kind: "e-KYC research",
+    title: "Electronic identity checks",
+    kind: "Identity research",
     summary:
-      "In January and February 2023, Kah Shin researched how computer vision and natural language processing could support electronic identity verification at FWD.",
+      "In January and February 2023, Kah Shin researched electronic identity verification at FWD. He studied computer vision and natural language processing.",
     detail:
-      "The research covered electronic Know Your Customer (e-KYC) checks. He presented his computer vision and NLP findings to engineering leaders. The public record gives no verification accuracy or production rollout for this work.",
+      "He presented his findings on Know Your Customer checks to engineering leads. His résumé and LinkedIn profile give no accuracy figures or evidence of a production release.",
     basis: "LinkedIn role summary and résumé",
   },
   {
     slug: "fwd-contract",
     subject: "FWD engineering contract",
-    title: "Recognising a customer’s intent",
-    kind: "July – September 2023",
+    title: "Intent recognition in customer messages",
+    kind: "July to September 2023",
     summary:
-      "Kah Shin returned to FWD after his internship as a full-stack engineer. He shipped product recommendations and worked on intent recognition for the chatbot.",
+      "Kah Shin returned to FWD as a full stack engineer. He added product recommendations and worked on intent recognition for the chatbot.",
     detail:
-      "The model work focused on telling a recognisable request from a noisy or unclear message. He fine-tuned an open-source language model for that task. Sentiment analysis during the earlier internship asked a different question about how the customer felt.",
+      "He fine-tuned an open source language model to distinguish clear requests from noisy or ambiguous messages. His earlier sentiment research examined how customers expressed satisfaction or frustration.",
     basis: "Contract work summary and résumé",
   },
   {
     slug: "sundown",
     subject: "Sundown",
-    title: "What happened before a nurse arrived?",
+    title: "Location updates for nursing staff",
     kind: "Design research and prototype",
     summary:
-      "For Sundown, Kah Shin studied how nursing-home staff tracked residents’ movements. He wanted to help staff see where someone had spent time at a glance.",
+      "Kah Shin studied how nursing home staff tracked residents' movements. He designed Sundown to show where each resident had spent time.",
     detail:
-      "He built a floor-plan dashboard and a serverless pipeline that turned Bluetooth beacon signals into estimated positions. The team measured under three seconds from signal to screen in project tests. The design notes also proposed letting nurses bookmark observations for later review.",
+      "A serverless service estimated positions using Bluetooth beacon signals. Kah Shin built a dashboard to plot those positions on a floor plan. In project tests, updates appeared less than three seconds after the signal. The team also proposed a way for nurses to save observations for later review.",
     basis: "Design presentation, dashboard requirements and résumé",
   },
   {
     slug: "mocha-docs",
     subject: "Mocha Docs",
-    title: "Finding a passage in a scan",
+    title: "Search across scans and digital files",
     kind: "Enterprise pilot",
     summary:
-      "As co-founder and CTO of Mocha Docs, Kah Shin built a way to search scanned paperwork and digital files together.",
+      "Kah Shin co-founded Mocha Docs and led engineering. He built a search service for scanned paperwork and digital files.",
     detail:
-      "OCR made the scans searchable. Keyword search could find an exact phrase, while vector search with FAISS could retrieve a passage written in different words. GPT used the retrieved text to answer questions. His résumé reports that the enterprise client acquired the platform after a three-month pilot.",
+      "Optical character recognition extracted text from scans. Keyword search found exact phrases. FAISS found passages with similar meanings. GPT used those passages to answer questions. Kah Shin's résumé reports that the client acquired Mocha Docs after a three-month pilot.",
     basis: "Project outline and résumé",
   },
   {
     slug: "lychee",
     subject: "Lychee AI",
-    title: "From club demo to browser agent",
+    title: "A Chrome assistant for the active tab",
     kind: "Published extension",
     summary:
-      "Kah Shin’s first demo for the SUTD AI Interest Group grew into Lychee AI, an assistant that works alongside the current Chrome tab.",
+      "Kah Shin first demonstrated Lychee AI to the SUTD AI Interest Group. The extension reads the active tab in Chrome's side panel.",
     detail:
-      "He built a runtime that can resume interrupted work and ask for approval before taking sensitive actions. The extension talks directly to the selected model provider. Running the browser tools locally still allows a provider to receive model requests.",
+      "Kah Shin added checkpoints so users can resume interrupted tasks. Lychee AI asks for permission before sensitive actions. The browser runs the tools on the device. The extension sends model requests directly to the provider the user selects.",
     basis: "Workshop introduction, résumé and public README",
     repo: "custom-agentic-browser-panel",
   },
   {
     slug: "dothi",
     subject: "DoThi AI",
-    title: "Moving upstream of a traffic jam",
+    title: "Traffic estimates for proposed developments",
     kind: "Planning proposal",
     summary:
-      "In Hanoi, the DoThi AI team first considered rerouting drivers onto quieter roads. They shifted the question to how a new development might affect traffic before approval.",
+      "The DoThi AI team in Hanoi first considered ways to reroute drivers onto quieter roads. The team then investigated how planners can estimate the traffic impact of a development before approval.",
     detail:
-      "As CTO on the SUTD and VinUniversity team, Kah Shin helped design a planning simulation concept and pitched a subscription model. The proposal describes how planners could compare development scenarios. It provides no measured reduction in congestion.",
+      "Kah Shin led technical design for the SUTD and VinUniversity team. He helped design a simulation to compare development plans. He proposed a subscription for the service. The proposal gives no measured reduction in congestion.",
     basis: "Hanoi programme reflection and résumé",
   },
   {
     slug: "mindful-beans",
     subject: "Mindful Beans",
-    title: "A pause before posting",
+    title: "Filters for harmful posts",
     kind: "PolyHack 2023 prototype",
     summary:
-      "The Mindful Beans team paired a Chrome extension with a React dashboard to help people filter harmful social content and review browsing habits.",
+      "The Mindful Beans team built a Chrome extension to filter harmful posts. A React dashboard let readers review their browsing habits.",
     detail:
-      "The proof of concept looked at both sides of a conversation. It analysed the topic and tone of posts a reader encountered and explored suggesting kinder phrasing as someone composed a reply.",
+      "The prototype analysed the topic and tone of posts. The team also explored ways to suggest kinder wording while someone drafted a reply.",
     basis: "Hackathon proof of concept and public README",
     repo: "PolyHack2023_DevBeans",
   },
   {
     slug: "truthstake",
     subject: "TruthStake",
-    title: "Would you trust an unsigned headline?",
+    title: "How do readers judge an unsigned article?",
     kind: "Media literacy prototype",
     summary:
-      "TruthStake hides the publisher of a news story and asks readers to judge its credibility with virtual credits.",
+      "TruthStake hides the publisher's name. Readers use virtual credits to rate the credibility of a news story.",
     detail:
-      "Removing the masthead makes it harder to rely on the reputation of the outlet. The team used a prediction market to turn that judgement into a decision readers could revisit after the reveal.",
+      "The team wanted to test how a publisher's reputation affects readers' ratings. Readers placed their predictions in a market and could review them after they saw the publisher's name.",
     basis: "Product requirements and public README",
     repo: "HackOMania-2026",
   },
   {
     slug: "git-gud",
     subject: "Git Gud",
-    title: "A pull request you can see",
+    title: "Publishing a poster with a pull request",
     kind: "SUTD workshop",
     summary:
-      "At Git Gud, participants practised version control by submitting their own bounty poster to a shared gallery.",
+      "At the Git Gud workshop, participants practised version control by adding their own bounty posters to a shared gallery.",
     detail:
-      "Each participant opened a real pull request. Once merged, GitHub Actions rebuilt the gallery on GitHub Pages. Seeing a poster appear connected the commands students typed with the published result.",
+      "Each participant opened a pull request. After a merge, GitHub Actions rebuilt the gallery. Participants saw their posters on GitHub Pages.",
     basis: "Workshop notes and public README",
     repo: "SUTD-Git-Gud-2026-Workshop",
   },
   {
     slug: "melonspeak",
     subject: "MelonSpeak",
-    title: "Reading a page aloud offline",
+    title: "Offline speech for web pages",
     kind: "Browser extension",
     summary:
-      "MelonSpeak runs neural text-to-speech on the reader’s device after a one-time voice model download.",
+      "MelonSpeak reads web pages aloud on the reader's device. The reader downloads a voice model once.",
     detail:
-      "The extension can extract the article or read a selection. Inference runs locally with ONNX and WebAssembly, so the text and generated audio can stay on the device while the reader changes speed or voice.",
+      "Readers can select a passage or listen to the full article. They can change the speed or voice. The extension uses ONNX and WebAssembly to generate speech on the device, so the text and audio can stay there.",
     basis: "Technical writing outline and public README",
     repo: "melonspeak",
   },
   {
     slug: "layer",
     subject: "Layer",
-    title: "Sketching an editable screen",
+    title: "Editable interfaces with Apple Pencil",
     kind: "iPad design tool",
     summary:
-      "Layer turns Apple Pencil gestures into editable interface elements and generates SwiftUI code for the result.",
+      "Designers draw interface elements in Layer with Apple Pencil. Layer generates SwiftUI code for the design.",
     detail:
-      "A tall rectangle establishes the phone frame. Inside it, a crossed box becomes an image and a set of lines becomes body text. A designer can revise those elements before opening the generated source.",
+      "A tall rectangle defines the phone frame. A crossed box marks an image. Lines represent body text. Designers can edit each element before they open the generated code.",
     basis: "Technical writing outline and public README",
     repo: "Layer",
   },

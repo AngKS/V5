@@ -163,7 +163,6 @@
 }
 .cv-prize h3 {
   font-size: clamp(38px, 4.3vw, 66px);
-  text-transform: uppercase;
 }
 .cv-prize span {
   font-size: 17px;

@@ -91,7 +91,7 @@ test("skill groups track the public résumé and the two FWD jobs remain distinc
     jobs.filter((j) => j.org === "FWD Group").map((j) => j.id),
     ["fwd", "intern"],
   );
-  assert.match(jobs.find((j) => j.id === "apple")!.period, /Mar 2026/);
+  assert.match(jobs.find((j) => j.id === "apple")!.period, /March 2026/);
 });
 
 test("a general demo request opens the archive, while a named demo or README leads with the previewable source", () => {

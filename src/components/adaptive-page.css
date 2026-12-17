@@ -5,7 +5,6 @@ main[data-layout] .intro-copy h1 {
   font:
     700 clamp(24px, 6cqi, 34px)/1.1 var(--font-display),
     sans-serif;
-  text-transform: uppercase;
   margin: 22px 0 14px;
 }
 .profile-lens dl {
@@ -134,7 +133,6 @@ main[data-layout="show_resume"] .career-overview {
   font:
     700 clamp(23px, 6cqi, 38px)/1 var(--font-display),
     sans-serif;
-  text-transform: uppercase;
 }
 .guide-illustration a > span:last-child {
   border-top: 2px solid var(--ink);
@@ -171,7 +169,6 @@ main[data-layout="show_resume"] .career-overview {
     700 18cqi/1 var(--font-display),
     sans-serif;
   text-shadow: 4px 4px var(--ink);
-  text-transform: uppercase;
   transform: rotate(-4deg);
 }
 .impact-art p {

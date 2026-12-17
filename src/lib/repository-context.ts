@@ -21,7 +21,7 @@ function section(doc: string, titles: RegExp) {
     .split(/^[-*]\s+|\n(?=\|)|\n\n/gm);
   return lines
     .map((line) =>
-      plain(line.replace(/^\||\|$/g, "").replace(/\s*\|\s*/g, " — ")),
+      plain(line.replace(/^\||\|$/g, "").replace(/\s*\|\s*/g, " · ")),
     )
     .filter(
       (line) =>

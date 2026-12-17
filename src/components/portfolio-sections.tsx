@@ -52,30 +52,32 @@ export function AboutSection({
         <div className="about-grid">
           <div className="about-title">
             <h2 className="comic-heading" data-portfolio-view="about">
-              <ComicInk>A LITTLE</ComicInk>
+              <ComicInk>About</ComicInk>
               <br />
-              <ComicInk>CONTEXT</ComicInk>
+              <ComicInk>me</ComicInk>
               <span className="accent glitch-dot">.</span>
             </h2>
           </div>
           <div>
             <p className="body-copy">
-              I’m interested in how computer vision models reach a prediction
-              and how to make that reasoning easier to understand. On the
-              infrastructure side, I’ve led an AWS migration for logistics
-              workflows and now design client onboarding and document workflows
-              at GroundCrew.io.
+              I study how computer vision models make predictions. In an
+              experiment on Parkinson&apos;s disease, I used heatmaps to see
+              which parts of a hand-drawn spiral affected the result.
             </p>
             <p className="body-copy">
-              At SUTD, I study Computer Science and Design (expected 2029) and
-              lead the AI Interest Group.
+              I led a move to Amazon Web Services for an Army logistics team. At
+              GroundCrew.io, I design how clients sign up and submit documents.
+            </p>
+            <p className="body-copy">
+              I lead the AI Interest Group at the Singapore University of
+              Technology and Design. I expect to graduate in 2029.
             </p>
             <a
               className="text-link"
               href={profile.resume}
               {...analyticsAttributes("resume_clicked", "pdf", "about")}
             >
-              Résumé (PDF) <Icon name="arrow-up-right" />
+              Résumé PDF <Icon name="arrow-up-right" />
             </a>
           </div>
         </div>
@@ -126,7 +128,7 @@ async function WritingFeed() {
       rel="noreferrer"
       {...analyticsAttributes("outbound_clicked", "medium_profile", "writing")}
     >
-      READ ON MEDIUM <Icon name="arrow-up-right" />
+      Read on Medium <Icon name="arrow-up-right" />
     </a>
   );
 }

@@ -129,7 +129,7 @@ export function ProjectsCarousel() {
         if (active) {
           navigating.current = false;
           trackPortfolioEvent("archive_load_failed", "catalog");
-          setError("Couldn’t load these projects. Give it another try.");
+          setError("The project list didn't load. Try again.");
           setLoading(false);
         }
       });
@@ -428,7 +428,7 @@ export function ProjectsCarousel() {
             {busy
               ? "Loading projects…"
               : !showingFeatured && error
-                ? "Unable to load page"
+                ? "This page didn't load."
                 : totalPages === null
                   ? `Page ${page + 1}`
                   : `Page ${page + 1} of ${totalPages}`}

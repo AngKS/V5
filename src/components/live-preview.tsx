@@ -35,7 +35,7 @@ import dynamic from "next/dynamic";
 import "./live-preview.css";
 
 const ProjectDocument = dynamic(() => import("./project-document"), {
-  loading: () => <p role="status">Opening README…</p>,
+  loading: () => <p role="status">Opening the README…</p>,
 });
 const documents = new Map<
   string,
@@ -185,7 +185,7 @@ function Frame({ site }: { site: Website & { url: string } }) {
         <div className="demo-status" role="status">
           {state === "loading"
             ? "Loading " + site.name + "…"
-            : "Taking longer than usual. Try opening the site in a new tab."}
+            : "The preview is still loading. Open the site in a new tab."}
         </div>
       )}
       <iframe

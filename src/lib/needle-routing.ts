@@ -35,16 +35,16 @@ export function localSurface(view: View) {
 }
 
 export const failureLabels = {
-  configuration: "Anthropic not configured",
-  firewall: "Rate limiter unavailable",
-  access: "Anthropic access denied",
-  rate_limit: "Request limit reached",
-  origin: "Origin rejected",
-  scope: "Question outside scope",
-  invalid: "Invalid A2UI response",
-  provider: "Provider unavailable",
-  network: "Connection failed",
-  timeout: "Timed out",
+  configuration: "This site has no connection to Anthropic",
+  firewall: "The rate limit check failed",
+  access: "Anthropic denied access",
+  rate_limit: "You reached the request limit",
+  origin: "The site rejected the request origin",
+  scope: "This site only answers questions about the portfolio",
+  invalid: "The answer did not match the A2UI format",
+  provider: "Anthropic is unavailable",
+  network: "The connection failed",
+  timeout: "The request timed out",
 } as const;
 export type Failure = keyof typeof failureLabels;
 export function failureReason(response: Response): Failure {
@@ -146,7 +146,10 @@ export async function routeQuestion(
   };
   if (!result) {
     count("needle_unavailable");
-    return local(-1, "Needle is unavailable. Showing a local match.");
+    return local(
+      -1,
+      "Needle is unavailable. Your browser selected this result.",
+    );
   }
   const intent = portfolioIntent(query);
   const choice = needleChoice(result);
@@ -169,8 +172,8 @@ export async function routeQuestion(
     return local(
       -1,
       refusal
-        ? "Try a question about Kah Shin’s experience, projects or writing."
-        : "Showing the closest local match.",
+        ? "Ask about Kah Shin's experience, projects or writing."
+        : "Your browser selected this result.",
     );
   }
   count("llm_handoff");
@@ -208,5 +211,8 @@ export async function routeQuestion(
     session?.pause(reason);
   }
   count("llm_failed", reason);
-  return local(-1, failureLabels[reason] + ". Showing a local match.");
+  return local(
+    -1,
+    failureLabels[reason] + ". Your browser selected this result.",
+  );
 }

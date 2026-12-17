@@ -50,8 +50,7 @@ test("registration cleanup aborts every tool and API failures return structured 
     (async () => new Response(null, { status: 503 })) as typeof fetch,
   );
   assert.deepEqual(await tools[0].execute({}), {
-    error:
-      "Portfolio data is temporarily unavailable. Retry later or consult the public website.",
+    error: "Portfolio data is unavailable. Try again later or visit the site.",
     status: 503,
   });
 });

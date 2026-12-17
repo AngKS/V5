@@ -27,7 +27,7 @@ export async function GET(request: Request) {
     return reply(
       toolError(
         "INVALID_ARGUMENT",
-        "Supply one tool and one optional JSON input.",
+        "Name one tool. You may include one JSON input.",
       ),
       400,
     );
@@ -37,7 +37,7 @@ export async function GET(request: Request) {
     return reply(
       toolError(
         "UNKNOWN_TOOL",
-        "Use the public resource index to discover available tools.",
+        "Check the public resource index for available tools.",
       ),
       400,
     );
@@ -46,7 +46,7 @@ export async function GET(request: Request) {
     input = JSON.parse(url.searchParams.get("input") ?? "{}");
   } catch {
     return reply(
-      toolError("INVALID_ARGUMENT", "input must be a JSON object."),
+      toolError("INVALID_ARGUMENT", "Send input as a JSON object."),
       400,
     );
   }
@@ -63,7 +63,7 @@ export async function GET(request: Request) {
     return reply(
       toolError(
         request.signal.aborted ? "CANCELLED" : "UNAVAILABLE",
-        "Portfolio data is temporarily unavailable.",
+        "Portfolio data is unavailable. Try again later.",
         !request.signal.aborted,
       ),
       503,

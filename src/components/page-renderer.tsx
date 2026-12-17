@@ -109,7 +109,7 @@ function Projects() {
         {
           [
             "Project portfolio",
-            "Inside the code",
+            "Source code",
             "Product examples",
             "Side projects",
           ][layout]
@@ -167,7 +167,7 @@ function Projects() {
             <strong>
               <BookOpen size={16} />{" "}
               {data && data.source !== "Portfolio"
-                ? "From the README"
+                ? "README excerpt"
                 : "Project notes"}
             </strong>
             {sections?.length ? (
@@ -210,7 +210,7 @@ function Projects() {
                         "readme",
                       )}
                     >
-                      {h} ↗
+                      {h} <ArrowUpRight size={14} aria-hidden />
                     </a>
                   ))}
                 </div>
@@ -227,7 +227,7 @@ function Projects() {
           >
             Open GitHub <ArrowUpRight size={18} />
           </a>
-          {fetching && !data && <small>Loading README…</small>}
+          {fetching && !data && <small>Loading the README…</small>}
         </motion.article>
       </div>
     </section>
@@ -249,7 +249,7 @@ function Outcomes() {
               "What I delivered",
               "Implementation notes",
               "Client results",
-              "Project outcomes",
+              "Project results",
             ][layout]
           }
           <span>.</span>
@@ -323,7 +323,7 @@ const Evidence = defineComponent({
 });
 const Sources = defineComponent({
   name: "Sources",
-  description: "Retrieved résumé and repository passages",
+  description: "Résumé and repository excerpts",
   props: z.object({}),
   component: SourceCards,
 });
@@ -383,7 +383,7 @@ const CaseStudy = defineComponent({
 });
 const Archive = defineComponent({
   name: "Archive",
-  description: "Searchable public GitHub catalog",
+  description: "Search public GitHub repositories",
   props: z.object({}),
   component: ArchivePanel,
 });

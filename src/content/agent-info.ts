@@ -1,3 +1,4 @@
+import { interests } from "./interests";
 import {
   education,
   experience,
@@ -13,15 +14,8 @@ export const agentResources = {
     name: "Kah Shin Ang",
     shortName: profile.name,
     biography:
-      "Kah Shin is an AI/ML enthusiast with a long background in AI, especially computer vision and explainable AI, and a longstanding passion for infrastructure engineering. He is interested in what models see, how they arrive at predictions, and how to make their behaviour easier to understand. He enjoys building systems and services that bring ideas to life.",
-    interests: [
-      "AI agents",
-      "Computer vision",
-      "Explainable AI",
-      "Infrastructure engineering",
-      "Design thinking",
-      "Human–AI collaboration",
-    ],
+      "Kah Shin builds AI tools and the infrastructure they run on. He studies how computer vision models make predictions. In one experiment, he used heatmaps to identify which parts of a drawing affected a prediction.",
+    interests: interests.map(({ name }) => name),
     source: `${site.url}/#about`,
   },
   experience: {

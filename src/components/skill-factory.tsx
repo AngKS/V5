@@ -1,5 +1,8 @@
 "use client";
 
+import { ArrowDown, ArrowDownRight } from "lucide-react";
+import { interests } from "@/content/interests";
+
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { SkillMachine } from "./skill-machine";
 import { useWalkingCutout } from "./use-walking-cutout";
@@ -22,49 +25,6 @@ function subscribeReducedMotion(listener: () => void) {
 }
 const readReducedMotion = () => window.matchMedia(reducedMotionQuery).matches;
 const serverReducedMotion = () => true;
-
-const interests = [
-  {
-    name: "AI Agents",
-    detail: "Reason. Act. Learn.",
-    description:
-      "Connecting reasoning, tools and feedback into useful workflows.",
-    kind: "agents",
-  },
-  {
-    name: "Computer Vision",
-    detail: "A different way of seeing.",
-    description: "Turning images into meaningful signals and understanding.",
-    kind: "vision",
-  },
-  {
-    name: "Explainable AI",
-    detail: "Look beyond the prediction.",
-    description: "Understanding what a model sees and why it makes a decision.",
-    kind: "explain",
-  },
-  {
-    name: "Infra Engineering",
-    detail: "Make the idea work.",
-    description:
-      "Building the systems and services that bring ideas into the real world.",
-    kind: "infra",
-  },
-  {
-    name: "Design Thinking",
-    detail: "Stay curious. Keep making.",
-    description:
-      "Turning questions into experiments, then learning from what happens.",
-    kind: "design",
-  },
-  {
-    name: "Human-AI Collaboration",
-    detail: "Better, together.",
-    description:
-      "Exploring how people and intelligent tools can work better together.",
-    kind: "human",
-  },
-] as const;
 
 function Portrait({
   index,
@@ -109,22 +69,18 @@ function Portrait({
       aria-hidden={!reduced && !visible}
     >
       <div className="walk-portrait-top">
-        <span>THE CURIOSITY CHRONICLES</span>
+        <span>Project notes</span>
         <span>0{index + 1} / 06</span>
       </div>
       <div className="walk-comic-art" aria-hidden="true">
         <span className="walk-comic-burst" />
         <SkillMachine kind={interest.kind} />
         <span className="walk-comic-word">
-          {
-            ["THINK!", "LOOK!", "WHY?", "BUILD!", "WHAT IF?", "TOGETHER!"][
-              index
-            ]
-          }
+          {["Tools", "Images", "Heatmaps", "Cloud", "Research", "Audio"][index]}
         </span>
       </div>
       <div className="walk-portrait-copy">
-        <p>{interest.detail}</p>
+        <p>{interest.project}</p>
         <h3>{interest.name}</h3>
         <span>{interest.description}</span>
       </div>
@@ -200,7 +156,7 @@ function FinaleFrame({
         backgroundImage: artwork ? `url(${artwork})` : undefined,
       }}
     >
-      <span>KAH</span> <span>SHIN</span>
+      <span>Kah</span> <span>Shin</span>
     </motion.div>
   );
 }
@@ -323,7 +279,7 @@ export default function SkillFactory({ onClose }: { onClose: () => void }) {
       ref={track}
       className={`factory-dialog${staticMode ? " walk-static" : ""}${reduced ? " walk-poster-scene" : ""}${closing ? " walk-closing" : ""}`}
       role="region"
-      aria-label="A walk through my interests"
+      aria-label="My interests"
       onKeyDown={(event) => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -354,8 +310,8 @@ export default function SkillFactory({ onClose }: { onClose: () => void }) {
             className="walk-return-flap"
             onClick={close}
             disabled={closing}
-            aria-label="Flip back to introduction and work experience"
-            title="Flip back to work experience"
+            aria-label="Back to introduction and experience"
+            title="Back to experience"
           >
             <PageCurl />
           </button>
@@ -428,11 +384,11 @@ export default function SkillFactory({ onClose }: { onClose: () => void }) {
           <div className="walk-grid" aria-hidden="true" />
           <header className="walk-header">
             <div>
-              <p className="walk-eyebrow">BEHIND THE PAPER / KAH SHIN</p>
+              <p className="walk-eyebrow">Kah Shin Ang</p>
               <h2>
-                Always moving.
+                My
                 <br />
-                <em>Always curious.</em>
+                <em>interests.</em>
               </h2>
             </div>
           </header>
@@ -456,21 +412,23 @@ export default function SkillFactory({ onClose }: { onClose: () => void }) {
             data-complete={complete || staticMode}
             aria-live="polite"
           >
-            <span aria-hidden="true">↓</span>
+            <span aria-hidden="true">
+              <ArrowDown size="1em" />
+            </span>
             {staticMode
-              ? "Six fields. One curious mind."
+              ? "Scroll to see each example."
               : complete
-                ? "That’s my world. Keep scrolling."
+                ? "Scroll to the projects."
                 : ready
-                  ? "Scroll to walk with me"
-                  : "Getting ready to walk…"}
+                  ? "Scroll to see each example."
+                  : "Loading project examples…"}
           </div>
           <footer className="walk-footer">
             <a className="walk-skip" href="#portfolio">
-              {complete || staticMode
-                ? "EXPLORE MY PROJECTS"
-                : "SKIP TO PROJECTS"}{" "}
-              <span aria-hidden="true">↘</span>
+              {complete || staticMode ? "View projects" : "Skip to projects"}
+              <span aria-hidden="true">
+                <ArrowDownRight size="1em" />
+              </span>
             </a>
           </footer>
           <div className="walk-progress" aria-hidden="true">

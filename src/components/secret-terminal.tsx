@@ -153,7 +153,7 @@ export default function SecretTerminal({
 
   useEffect(() => {
     if (!booting && isOpen) {
-      setAnnouncement("Terminal ready. Type help for commands.");
+      setAnnouncement("The terminal is ready. Type help for commands.");
       // Avoid opening a mobile keyboard before the visitor asks to type.
       if (window.matchMedia("(pointer: fine)").matches) input.current?.focus();
     }
@@ -195,8 +195,8 @@ export default function SecretTerminal({
         text = await response.text();
       } catch {
         text = abort.signal.aborted
-          ? "[File read stopped.]"
-          : "File unavailable. Try help for the built-in manual.";
+          ? "[You stopped the file request.]"
+          : "The file is unavailable. Type help to read the manual.";
       } finally {
         setBusy(false);
         controller.current = null;
@@ -224,7 +224,7 @@ export default function SecretTerminal({
       "question_submitted",
       "interactive_panel",
     );
-    setAnnouncement("Connecting to the Q&A uplink.");
+    setAnnouncement("Sending your question to Anthropic.");
     const abort = new AbortController();
     controller.current = abort;
     let answer = "";
@@ -265,8 +265,7 @@ export default function SecretTerminal({
         queueUpdate();
       }
       answer += decoder.decode();
-      if (!answer.trim())
-        answer = "No reply from the uplink. Please try again.";
+      if (!answer.trim()) answer = "Anthropic returned no answer. Try again.";
       flush();
     } catch {
       trackPortfolioEvent(
@@ -275,8 +274,8 @@ export default function SecretTerminal({
         "interactive_panel",
       );
       answer += abort.signal.aborted
-        ? "\n[Transmission stopped.]"
-        : "\n[Connection lost. Please try again.]";
+        ? "[The request stopped.]"
+        : "[The connection closed. Try again.]";
       flush();
     } finally {
       setBusy(false);
@@ -340,7 +339,7 @@ export default function SecretTerminal({
         <header className="terminal-bar">
           <div>
             <span className="terminal-led" aria-hidden="true" />{" "}
-            <h2 id="terminal-title">ANGKS / AUXILIARY TERMINAL</h2>
+            <h2 id="terminal-title">ANGKS / Terminal</h2>
           </div>
           <button
             type="button"
@@ -348,15 +347,15 @@ export default function SecretTerminal({
             autoFocus
             aria-label="Close terminal"
           >
-            ESC{" "}
+            Escape{" "}
             <span aria-hidden="true">
               <Icon name="close" />
             </span>
           </button>
         </header>
         <div className="terminal-classification" aria-hidden="true">
-          <span>UNLISTED CHANNEL · 05</span>
-          <span>VISITOR DETECTED</span>
+          <span>Terminal 05</span>
+          <span>Connected</span>
         </div>
         <div
           className="terminal-output"
@@ -373,9 +372,9 @@ export default function SecretTerminal({
           {!isOpen && (
             <div className="terminal-pull-preview">
               <span>
-                {pull > 0.7 ? "SEAL DISENGAGING ..." : "A HIDDEN CHANNEL?"}
+                {pull > 0.7 ? "Opening the terminal…" : "Hidden terminal"}
               </span>
-              <p>Keep pulling. There’s something down here.</p>
+              <p>Keep pulling to open the terminal.</p>
               <i style={{ transform: `scaleX(${pull})` }} />
             </div>
           )}
@@ -402,14 +401,14 @@ export default function SecretTerminal({
               </p>
               <div className="terminal-response">
                 <span className="terminal-response-label">
-                  {/^qn\s/i.test(entry.command) ? "AI uplink" : "Local output"}
+                  {/^qn\s/i.test(entry.command) ? "Anthropic" : "Local output"}
                 </span>
                 <pre>
                   <TerminalText
                     text={
                       entry.text ||
                       (busy && i === entries.length - 1
-                        ? "[Establishing uplink ...]"
+                        ? "[Waiting for Anthropic…]"
                         : "")
                     }
                   />
@@ -429,7 +428,7 @@ export default function SecretTerminal({
               className="terminal-skip"
               onClick={() => setBootLength(BOOT.length)}
             >
-              Skip boot sequence <Icon name="enter" />
+              Skip startup <Icon name="enter" />
             </button>
           ) : (
             <form onSubmit={submit} className="terminal-command">
@@ -447,7 +446,7 @@ export default function SecretTerminal({
                   onChange={(e) => setCommand(e.target.value)}
                   readOnly={busy}
                   maxLength={MAX_QUESTION_LENGTH + 3}
-                  placeholder="Type help, or qn your question ..."
+                  placeholder="Type help or ask a question with qn"
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
@@ -507,15 +506,16 @@ export default function SecretTerminal({
                     className="terminal-privacy-popover"
                     role="note"
                   >
-                    <strong>Privacy &amp; AI</strong>
+                    <strong>Privacy and AI</strong>
                     <p>
-                      Local commands stay here. <strong>qn</strong> sends your
-                      question + public portfolio facts to Anthropic. No chat
-                      history is sent. AI answers may be imperfect.
+                      Local commands run in your browser. <strong>qn</strong>{" "}
+                      sends your question and public portfolio facts to
+                      Anthropic. It sends no chat history. AI answers may
+                      contain errors.
                     </p>
                     <p>
                       Vercel Firewall counts requests by network to limit abuse.
-                      Questions are not sent to the rate limiter.
+                      The site sends no question text to the rate limiter.
                     </p>
                   </div>
                 )}
@@ -525,7 +525,7 @@ export default function SecretTerminal({
                   type="button"
                   onClick={() => controller.current?.abort()}
                 >
-                  STOP
+                  Stop
                 </button>
               ) : (
                 <button

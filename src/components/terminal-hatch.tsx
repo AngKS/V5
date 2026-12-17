@@ -241,7 +241,7 @@ export function TerminalHatch() {
         }}
         aria-label="Open hidden terminal"
       >
-        <span aria-hidden="true">[ END OF TRANSMISSION ]</span>
+        <span aria-hidden="true">[ Hidden terminal ]</span>
       </button>
       {primed && (
         <Suspense fallback={null}>

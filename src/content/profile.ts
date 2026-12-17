@@ -17,36 +17,103 @@ export type Experience = {
 export const linkedinSnapshot = {
   source: profile.linkedin,
   checkedAt: "2026-11-03",
-  note: "Self-reported LinkedIn information, manually reviewed on 3 November 2026. Present/current refers to that snapshot; updates are not automatically synced.",
+  note: "Kah Shin reported these roles on LinkedIn. The site uses a copy dated 3 November 2026. A current role means he held it on that date. The site does not sync with LinkedIn.",
 };
 export const experience: Experience[] = [
-  { role: "Solutions Architect", company: "GroundCrew.io", dates: "Oct 2026 – Present", description: "Freelance · Singapore · Remote", current: true },
-  { role: "Seasonal Specialist", company: "Apple", dates: "Aug 2026 – Present", description: "Part-time · Helping more dreamers become doers.", current: true },
-  { role: "Seasonal Specialist", company: "Apple", dates: "Aug 2025 – Mar 2026", description: "Part-time · Helping dreamers become doers.", current: false },
-  { role: "Technical Lead", company: "Singapore Army", dates: "Aug 2024 – Jul 2025", description: "Led a supply-unit technology team building cloud solutions and digitising administrative workflows. Oversaw product delivery and migration to AWS serverless infrastructure.", current: false },
-  { role: "Full-stack Developer", company: "Singapore Army", dates: "Dec 2023 – Aug 2024", description: "Cloud development, with AWS CloudFormation and AWS Identity and Access Management listed among the role’s skills.", current: false },
-  { role: "Enlistee", company: "Singapore Army", dates: "Sep 2023 – Dec 2023", description: "Full-time · Singapore", current: false },
-  { role: "Full Stack Engineer", company: "FWD Insurance", dates: "Jul 2023 – Sep 2023", description: "Full-time · Singapore · Remote", current: false },
-  { role: "AI Research and Development", company: "FWD Insurance", dates: "Jan 2023 – Feb 2023", description: "Internship researching e-KYC using computer vision and natural language processing, and developing an internal test and validation environment for a voice-call agent pipeline.", current: false },
-  { role: "Software Engineer Intern", company: "FWD Insurance", dates: "Mar 2022 – Feb 2023", description: "Supported Southeast Asian markets with AI/ML adoption and commerce-platform development.", current: false },
+  {
+    role: "Solutions architect",
+    company: "GroundCrew.io",
+    dates: "Since October 2026",
+    description:
+      "I work remotely as a freelance architect in Singapore. I design identity checks and document approvals for corporate clients.",
+    current: true,
+  },
+  {
+    role: "Seasonal specialist",
+    company: "Apple",
+    dates: "Since August 2026",
+    description:
+      "I work part time and help customers choose Apple products and services.",
+    current: true,
+  },
+  {
+    role: "Seasonal specialist",
+    company: "Apple",
+    dates: "August 2025 to March 2026",
+    description:
+      "I worked part time and helped customers choose products that worked with their devices.",
+    current: false,
+  },
+  {
+    role: "Technical lead",
+    company: "Singapore Army",
+    dates: "August 2024 to July 2025",
+    description:
+      "I led a supply unit's technology team. We replaced paper forms with digital records. I managed releases and our move to serverless infrastructure on Amazon Web Services.",
+    current: false,
+  },
+  {
+    role: "Full stack developer",
+    company: "Singapore Army",
+    dates: "December 2023 to August 2024",
+    description:
+      "My cloud development role covered AWS CloudFormation and AWS Identity and Access Management.",
+    current: false,
+  },
+  {
+    role: "Enlistee",
+    company: "Singapore Army",
+    dates: "September 2023 to December 2023",
+    description: "I began full-time national service in Singapore.",
+    current: false,
+  },
+  {
+    role: "Full stack engineer",
+    company: "FWD Insurance",
+    dates: "July 2023 to September 2023",
+    description:
+      "I worked remotely in Singapore on a full-time contract. I helped product teams add recommendations to the commerce platform.",
+    current: false,
+  },
+  {
+    role: "AI research and development",
+    company: "FWD Insurance",
+    dates: "January 2023 to February 2023",
+    description:
+      "I studied identity verification with computer vision and natural language processing. I built an internal tool to test a voice assistant.",
+    current: false,
+  },
+  {
+    role: "Software engineering intern",
+    company: "FWD Insurance",
+    dates: "March 2022 to February 2023",
+    description:
+      "I helped teams in Southeast Asia use machine learning and develop the commerce platform.",
+    current: false,
+  },
 ];
 export const education = [
   {
-    institution: "Singapore University of Technology and Design (SUTD)",
+    institution: "Singapore University of Technology and Design",
     qualification: "Bachelor of Engineering, Computer Science and Design",
-    dates: "2025 – Present (expected May 2029)",
+    dates: "Since 2025, expected graduation in May 2029",
     status: "in_progress",
     expectedCompletion: "2029-05",
     activities: ["President, SUTD AI Interest Group"],
-    description: "The LinkedIn snapshot records early matriculation in January 2025. The résumé lists September 2025 as the degree start.",
+    description:
+      "Kah Shin's LinkedIn profile lists early matriculation in January 2025. His résumé lists September 2025 as the start of the degree.",
   },
   {
     institution: "Singapore Polytechnic",
     qualification: "Diploma, Applied AI & Analytics",
-    dates: "Apr 2020 – Apr 2023",
+    dates: "April 2020 to April 2023",
     status: "past",
-    activities: ["President, SP Aikido Club (Apr 2021 – Apr 2022)", "Cadet Lieutenant (NCC), National Cadet Corps Singapore (Oct 2021)"],
-    description: "Entered through the Early Admissions Exercise in Information Technology, then specialised in Data Science and Analytics. Participated in the Polytechnic Technology Programme with FWD Group Innovations for an internship and final-year project.",
+    activities: [
+      "President, SP Aikido Club, April 2021 to April 2022",
+      "Cadet lieutenant, National Cadet Corps Singapore, October 2021",
+    ],
+    description:
+      "I joined the Information Technology course through the Early Admissions Exercise. I specialised in Data Science and Analytics. The Polytechnic Technology Programme placed me with FWD Group Innovations for my internship and final project.",
   },
 ] as const;
 export const selectedWork: ReadonlyArray<{
@@ -62,10 +129,10 @@ export const selectedWork: ReadonlyArray<{
     id: "lychee-ai",
     repo: "custom-agentic-browser-panel",
     name: "Lychee AI",
-    description: "A Chrome side-panel assistant that can work with the page you’re browsing.",
+    description: "Lychee AI reads the current page in Chrome's side panel.",
     contribution:
-      "I built the runtime to support multiple AI providers, recover interrupted sessions, and ask for approval before using tools that need it.",
-    outcome: "Published on the Chrome Web Store.",
+      "I added support for several AI providers. The extension saves sessions so you can resume work. It asks for permission before it runs sensitive tools.",
+    outcome: "I published Lychee AI on the Chrome Web Store.",
     link: {
       label: "View Lychee AI on the Chrome Web Store",
       href: "https://chromewebstore.google.com/detail/lychee-ai/jijmdjncddemapjkbidjdbfbjmonagpn",
@@ -75,44 +142,47 @@ export const selectedWork: ReadonlyArray<{
     id: "sundown",
     name: "Sundown",
     description:
-      "A prototype that uses Bluetooth beacons to show indoor locations on a nursing-home floor plan.",
+      "Sundown uses Bluetooth beacons to show indoor locations on a nursing home's floor plan.",
     contribution:
-      "I conducted on-site research and built the dashboard and serverless pipeline that delivered location updates.",
-    outcome: "Measured under 3 seconds from signal to dashboard in project tests.",
+      "I studied how staff worked on site. I built the dashboard and the serverless system that sent it location updates.",
+    outcome:
+      "In our tests, the dashboard showed each location less than three seconds after the signal.",
   },
   {
     id: "mocha-docs",
     name: "Mocha Docs",
-    description: "A search tool for teams working with scanned and digital documents.",
+    description:
+      "Teams use Mocha Docs to search scanned and digital documents.",
     contribution:
-      "As co-founder and CTO, I built the document processing and combined keyword and semantic search.",
-    outcome: "The enterprise client acquired the platform after a three-month pilot.",
+      "I co-founded Mocha Docs and led engineering. I built the document processor and combined keyword search with semantic search.",
+    outcome:
+      "The enterprise client acquired the platform after a three-month pilot.",
   },
 ];
 
 export const featuredProjects = [
   {
     repo: "Parkinsons_Disease_Experiment",
-    title: "Looking beyond the prediction.",
-    category: "COMPUTER VISION / EXPLAINABLE AI",
+    title: "Parkinson's research with hand drawings",
+    category: "Computer vision and explainable AI",
     art: "vision",
     description:
-      "Exploring Parkinson’s detection from hand-drawn spirals and meanders, with visual explanations of model predictions.",
+      "I tested whether a model can detect signs of Parkinson's in drawings of spirals and meanders. Heatmaps showed which parts of each drawing affected the prediction.",
   },
   {
     repo: "melonspeak",
-    title: "Give the web a voice.",
-    category: "ON-DEVICE AI / BROWSER TOOLS",
+    title: "Web page reader",
+    category: "Browser tools and on-device AI",
     art: "sound",
     description:
-      "Read web pages aloud with neural text-to-speech running entirely on your device.",
+      "MelonSpeak reads web pages aloud. The speech model runs on your device.",
   },
   {
     repo: "Youtube-Utility-Microservice",
-    title: "Less scrubbing. More understanding.",
-    category: "INFRASTRUCTURE / DEVELOPER TOOLS",
+    title: "YouTube transcripts and summaries",
+    category: "Infrastructure and developer tools",
     art: "system",
     description:
-      "A utility microservice for YouTube transcription and summarisation.",
+      "This service transcribes YouTube videos and summarises the transcripts.",
   },
 ] as const;

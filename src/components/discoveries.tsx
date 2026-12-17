@@ -30,7 +30,7 @@ export function Discoveries() {
       setCollected([...readStamps()]);
       const id = (event as CustomEvent).detail;
       const stamp = STAMPS.find((item) => item.id === id);
-      if (stamp) setNotice(`Stamp collected: ${stamp.name}.`);
+      if (stamp) setNotice(`You earned the "${stamp.name}" stamp.`);
     };
     const storage = (event: StorageEvent) => {
       if (event.key === STAMP_KEY) update(event);
@@ -69,9 +69,7 @@ export function Discoveries() {
             {collected.length} / {STAMPS.length}
           </span>
         </summary>
-        <p>
-          Little detours, collected. Saved in this browser—no account needed.
-        </p>
+        <p>This browser saves your stamps. You don&apos;t need an account.</p>
         <ul>
           {STAMPS.map((stamp) => {
             const found = collected.includes(stamp.id);
@@ -84,7 +82,7 @@ export function Discoveries() {
                   <button
                     type="button"
                     className="stamp-replay"
-                    aria-label="Other side: enter breach mode"
+                    aria-label="Enter breach mode"
                     onClick={() =>
                       window.dispatchEvent(new Event(BREACH_REPLAY_EVENT))
                     }
@@ -94,7 +92,7 @@ export function Discoveries() {
                   {found ? <Icon name={stamp.id} /> : "?"}
                 </span>
                 <strong>{found ? stamp.name : "Undiscovered"}</strong>
-                <span>{found ? stamp.description : "Keep exploring."}</span>
+                {found && <span>{stamp.description}</span>}
               </li>
             );
           })}

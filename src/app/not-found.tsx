@@ -25,18 +25,18 @@ export default function NotFound() {
       </Link>
       <LostDetector />
       <h1 className="breach-heading">
-        <ComicInk>OBJECT NOT</ComicInk>
+        <ComicInk>Page not</ComicInk>
         <br />
-        <ComicInk>DETECTED</ComicInk>
+        <ComicInk>found</ComicInk>
         <span className="accent">.</span>
       </h1>
-      <p>This page isn’t here.</p>
+      <p>Check the address or return to the home page.</p>
       <Link
         href="/"
         className="text-link"
         {...analyticsAttributes("navigation_clicked", "home", "not_found")}
       >
-        BACK HOME <Icon name="arrow-up-right" />
+        Back to home <Icon name="arrow-up-right" />
       </Link>
       <Discoveries />
       <TerminalHatch />

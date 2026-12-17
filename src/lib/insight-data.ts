@@ -100,7 +100,7 @@ export function resumeFacts() {
       }
     } else if (sections[i] === "ACHIEVEMENTS & COMPETITIONS") {
       for (const entry of body.split(/^\s*• /m).filter(Boolean))
-        add("Achievements & competitions", "", entry);
+        add("Achievements and competitions", "", entry);
     } else {
       for (const section of body.split(/\n\n+/)) {
         const [heading, ...entries] = section.split(/^• /m);
@@ -130,7 +130,7 @@ export function publicFacts(projects: Repository[]) {
     facts.push({
       id: "note." + note.slug,
       type: "Field note",
-      title: note.subject + " — " + note.title,
+      title: note.subject + " · " + note.title,
       detail: note.kind,
       text: note.summary + " " + note.detail,
     });
@@ -160,7 +160,7 @@ export function publicFacts(projects: Repository[]) {
       detail: [curated?.name, project?.language, ...(project?.topics ?? [])]
         .filter(Boolean)
         .join(" · "),
-      text: text || "No public description supplied.",
+      text: text || "The repository has no public description.",
     });
   }
   return facts;

@@ -234,7 +234,7 @@ export function PortfolioGuide({
         sessionStorage.setItem(failureKey, JSON.stringify(failures));
     } catch {}
     track(event, reason);
-    if (event === "llm_handoff") setBusy("Asking Claude…");
+    if (event === "llm_handoff") setBusy("Waiting for Anthropic…");
   }
   function acknowledge() {
     try {
@@ -331,12 +331,12 @@ export function PortfolioGuide({
     try {
       setDiagnostic(
         await checkRouting(infer, controller.signal, () =>
-          setDiagnostic("Needle passed. Checking Anthropic…"),
+          setDiagnostic("Needle passed the test. Checking Anthropic…"),
         ),
       );
     } catch {
       if (!controller.signal.aborted)
-        setDiagnostic("Routing test interrupted.");
+        setDiagnostic("The routing test stopped.");
     } finally {
       job.current = null;
       setBusy("");
@@ -349,7 +349,7 @@ export function PortfolioGuide({
     job.current = controller;
     setQuestion("");
     setNotice("");
-    setBusy(progress ? "Loading Needle…" : "Asking Needle…");
+    setBusy(progress ? "Loading Needle…" : "Checking Needle…");
     track("guide_step", "search");
     let source = "needle";
     try {
@@ -388,7 +388,7 @@ export function PortfolioGuide({
       show(result, source, q);
     } catch {
       if (!controller.signal.aborted) {
-        setNotice("Couldn’t update the view. Please try again.");
+        setNotice("The view didn't update. Try again.");
         setQuestion(q);
       }
     } finally {
@@ -576,7 +576,7 @@ export function PortfolioGuide({
                   Résumé <ArrowUpRight />
                 </a>
                 <a href={"mailto:" + profile.email}>
-                  Get in touch <ArrowUpRight />
+                  Contact me <ArrowUpRight />
                 </a>
               </div>
             </div>
@@ -604,9 +604,7 @@ export function PortfolioGuide({
                 autoComplete="off"
                 disabled={!accepted}
                 placeholder={
-                  layout < 0
-                    ? "Ask about Kah Shin’s work…"
-                    : "Ask a follow-up or change the view…"
+                  layout < 0 ? "Ask about Kah Shin's work…" : "Ask a follow-up…"
                 }
                 maxLength={600}
                 value={question}
@@ -659,27 +657,30 @@ export function PortfolioGuide({
               {modal === "terms" ? (
                 <div className="guide-terms">
                   <p>
-                    Choose a profile or ask a question to rearrange Kah Shin’s
-                    portfolio around your interests. AI can make mistakes.
+                    Choose a profile or ask a question. The playground
+                    rearranges the page to show relevant work. AI answers may
+                    contain errors.
                   </p>
-                  <h3>How your question is handled</h3>
+                  <h3>How the playground answers questions</h3>
                   <p>
-                    When you acknowledge, your browser downloads Needle 3 (37
-                    MB), a search model (2.2 MB) and a public index. Profiles
-                    work locally. Needle checks new questions on your device.
+                    After you select "I acknowledge", your browser downloads
+                    Needle 3, a 37 MB model. It also downloads a 2.2 MB search
+                    model and a public index. Your browser applies profiles and
+                    runs Needle on new questions.
                   </p>
                   <p>
                     {remoteEnabled
-                      ? "When local matching is uncertain, Anthropic receives your question and view. Only shared portfolio facts and instructions are marked for prompt caching. Leave out sensitive details."
-                      : "This preview answers locally. Questions stay on your device."}{" "}
-                    GitHub and Firecrawl receive no questions.
+                      ? "If Needle is unsure, the site sends Anthropic your question and the current view. The site marks only shared portfolio facts and instructions for prompt caching. Leave out sensitive details."
+                      : "This preview keeps questions on your device."}{" "}
+                    The site never sends your questions to GitHub or Firecrawl.
                   </p>
                   <h3>Storage and analytics</h3>
                   <p>
-                    Your browser remembers this agreement. This tab keeps your
-                    layout and counts. Answers can be reused in memory for five
-                    minutes. Where enabled, Umami tracks actions and routing,
-                    and Vercel measures performance. Both exclude message text.
+                    Your browser remembers this agreement. This tab stores your
+                    layout and usage counts. It can reuse answers in memory for
+                    five minutes. If analytics are on, Umami records actions and
+                    routing decisions. Vercel measures page performance when
+                    enabled. Neither service records message text.
                   </p>
                   <label>
                     <input
@@ -687,8 +688,8 @@ export function PortfolioGuide({
                       checked={personalise}
                       onChange={(e) => setPersonalise(e.target.checked)}
                     />
-                    Suggest a profile using referrals, clicks and project
-                    interests in this tab
+                    Suggest a profile based on the referring site, my clicks and
+                    the projects I view in this tab
                   </label>
                   <Button className="guide-accept" onClick={acknowledge}>
                     I acknowledge <ArrowRight />
@@ -709,7 +710,7 @@ export function PortfolioGuide({
                 </>
               ) : modal === "usage" ? (
                 <div className="usage">
-                  <p>This tab · typed messages only</p>
+                  <p>Questions I typed in this tab</p>
                   <UsageChart counts={counts} />
                   <dl>
                     {routingEvents.map((event) => (
@@ -746,9 +747,9 @@ export function PortfolioGuide({
                   )}
                   <small>
                     {remoteEnabled
-                      ? "Handoffs count requests to the site. Completed handoffs count valid AI responses."
-                      : "Local preview. Anthropic handoffs are disabled on this server."}{" "}
-                    Reused answers skip both models.
+                      ? "Each handoff attempt counts one request to the server. A completed handoff means Anthropic returned a valid answer."
+                      : "This preview answers questions on your device. The server has Anthropic handoffs turned off."}{" "}
+                    The playground skips both models when it reuses an answer.
                   </small>
                   {preview && remoteEnabled && (
                     <div className="routing-check">
@@ -757,7 +758,7 @@ export function PortfolioGuide({
                       </Button>
                       <p role="status">
                         {diagnostic ||
-                          "Two sample questions, one live handoff. Excluded from these counts."}
+                          "This test sends two questions, including one to Anthropic. It leaves your counts unchanged."}
                       </p>
                     </div>
                   )}

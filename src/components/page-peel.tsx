@@ -44,9 +44,9 @@ export function PagePeel() {
       <button
         ref={trigger}
         className="page-peel"
-        aria-label="Peel back the page to explore my interests"
+        aria-label="Open my interests"
         aria-expanded={open}
-        title="Under the surface: a walk through my interests"
+        title="My interests"
         onClick={() => {
           if (document.documentElement.classList.contains("cyber-breach"))
             return;
@@ -56,7 +56,7 @@ export function PagePeel() {
         hidden={open}
       >
         <PageCurl corner="bottom-right" />
-        <span className="peel-hint">Under the surface</span>
+        <span className="peel-hint">My interests</span>
       </button>
       {open && (
         <Suspense fallback={null}>

@@ -8,9 +8,9 @@ export const sources = [
     name: "MelonSpeak",
     area: "On-device AI",
     summary:
-      "A Chrome and Firefox extension that reads articles or highlighted text aloud on the device.",
+      "MelonSpeak reads articles or selected text aloud in Chrome and Firefox.",
     detail:
-      "A browser side panel handles playback, voice selection and reading speed. Speech runs locally after the first model download.",
+      "Readers choose a voice and speed in the side panel. After the initial model download, the device generates the speech.",
     keywords: /\b(melonspeak|speech|voice|tts|on.device|accessibility)\b/i,
   },
   {
@@ -18,9 +18,9 @@ export const sources = [
     name: "Layer",
     area: "Design tools",
     summary:
-      "An iPad canvas that turns Apple Pencil sketches into editable interfaces and SwiftUI code.",
+      "Layer lets designers sketch interfaces on an iPad with Apple Pencil and export SwiftUI code.",
     detail:
-      "A rectangle sets the phone frame. Gestures inside it become titles, images, text and buttons that can be edited.",
+      "A rectangle defines the phone frame. Designers draw and edit titles, images, text and buttons inside it.",
     keywords: /\b(layer|ipad|swiftui|sketch|design tools?)\b/i,
   },
   {
@@ -28,9 +28,9 @@ export const sources = [
     name: "TruthStake",
     area: "News literacy",
     summary:
-      "A prediction market where people use virtual credits to assess the credibility of news stories.",
+      "TruthStake uses a prediction market where readers rate news stories with virtual credits.",
     detail:
-      "The publication is hidden while readers decide how much they trust an article. Built for HackOMania 2026.",
+      "Readers rate the article before they see who published it. The team built TruthStake for HackOMania 2026.",
     keywords: /\b(truthstake|hackomania|news|prediction market)\b/i,
   },
   {
@@ -38,9 +38,9 @@ export const sources = [
     name: "This portfolio",
     area: "Web engineering",
     summary:
-      "A comic-inspired portfolio built with Next.js, TypeScript and Motion on Vercel.",
+      "Kah Shin built this comic portfolio with Next.js, TypeScript and Motion. Vercel hosts it.",
     detail:
-      "The Engine Room shows how the site renders, collects project information and supports AI interactions.",
+      "The engine room explains how the site displays pages, retrieves project data and answers questions.",
     keywords:
       /\b(v5|vercel|next\.?js|this (site|portfolio|website)|engine room)\b/i,
   },
@@ -48,18 +48,19 @@ export const sources = [
     repo: "SUTD-Git-Gud-2026-Workshop",
     name: "Git Gud",
     area: "Interactive workshop",
-    summary: "A bounty wall for SUTD’s version control workshop.",
-    detail:
-      "Each poster on the wall came from a participant’s GitHub pull request.",
+    summary:
+      "Git Gud is a gallery of bounty posters for a version control workshop at SUTD.",
+    detail: "Each participant submitted a poster in a GitHub pull request.",
     keywords: /\bgit[ -]?gud\b|bounty wall/i,
   },
   {
     repo: "SUTD-ReQuest",
     name: "ReQuest",
     area: "Hardware interface",
-    summary: "A browser console for an ESP32 assistance device.",
+    summary:
+      "ReQuest lets users control an ESP32 assistance device in a browser.",
     detail:
-      "Explore the controls for voice messages, proximity pings and assistance requests. Connecting hardware requires opening the site directly.",
+      "The console has controls for voice messages, proximity signals and assistance requests. Open the site in its own tab to connect a device.",
     keywords:
       /\b([Ee][Ss][Pp]32|[Hh]elper console|SUTD-ReQuest|[Rr]equest console)\b|\bReQuest\b/,
   },

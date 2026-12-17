@@ -1,27 +1,27 @@
 export const STAMPS = [
   {
     id: "terminal",
-    name: "Below the fold",
+    name: "Hidden terminal",
     symbol: ">_",
-    description: "Found the hidden terminal.",
+    description: "You opened the terminal.",
   },
   {
     id: "breach",
-    name: "Other side",
+    name: "Breach mode",
     symbol: "◈",
-    description: "Entered breach mode.",
+    description: "You switched themes.",
   },
   {
     id: "engine",
-    name: "Under the hood",
+    name: "Engine room",
     symbol: "</>",
-    description: "Visited the engine room.",
+    description: "You visited the engine room.",
   },
   {
     id: "lost",
-    name: "Object not detected",
+    name: "Page not found",
     symbol: "[?]",
-    description: "Discovered the 404 page.",
+    description: "You found the 404 page.",
   },
 ] as const;
 export type StampId = (typeof STAMPS)[number]["id"];

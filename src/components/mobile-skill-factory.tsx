@@ -1,62 +1,13 @@
 "use client";
 
+import { interests as rooms } from "@/content/interests";
+
 import { trackPortfolioEvent } from "@/lib/portfolio-analytics";
 
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { SkillMachine } from "./skill-machine";
 import "./mobile-skill-factory.css";
-
-const rooms = [
-  {
-    name: "AI Agents",
-    station: "Orchestration bay",
-    description:
-      "Connecting reasoning, tools and feedback into useful workflows.",
-    steps: "Plan / Act / Observe",
-    kind: "agents",
-  },
-  {
-    name: "Computer Vision",
-    station: "Optics workshop",
-    description:
-      "Exploring what machines see, from images to meaningful signals.",
-    steps: "Capture / Detect / Understand",
-    kind: "vision",
-  },
-  {
-    name: "Explainable AI",
-    station: "Inspection lab",
-    description:
-      "Looking beyond predictions to understand how a model arrived there.",
-    steps: "Predict / Inspect / Explain",
-    kind: "explain",
-  },
-  {
-    name: "Infrastructure Engineering",
-    station: "Power & systems",
-    description:
-      "Building the systems and services that bring ideas into the real world.",
-    steps: "Connect / Deploy / Operate",
-    kind: "infra",
-  },
-  {
-    name: "Design Thinking",
-    station: "Prototype studio",
-    description:
-      "Turning questions into experiments, then learning from what happens.",
-    steps: "Ask / Prototype / Iterate",
-    kind: "design",
-  },
-  {
-    name: "Human-AI Collaboration",
-    station: "Control room",
-    description:
-      "Exploring how people and intelligent tools can work better together.",
-    steps: "Listen / Collaborate / Refine",
-    kind: "human",
-  },
-] as const;
 
 export default function MobileSkillFactory({
   onClose,
@@ -142,8 +93,8 @@ export default function MobileSkillFactory({
           className="floorplan-return-peel"
           onClick={() => setClosing(true)}
           disabled={closing}
-          aria-label="Peel back to the introduction"
-          title="Peel back to the introduction"
+          aria-label="Back to introduction"
+          title="Back to introduction"
         >
           <span className="return-peel-underlay" aria-hidden="true" />
           <span className="return-peel-paper" aria-hidden="true" />
@@ -151,20 +102,20 @@ export default function MobileSkillFactory({
         <div className="floorplan-floor">
           <header className="floorplan-header">
             <div>
-              <p>Behind the paper / Kah Shin’s workshop</p>
-              <h2 id="floorplan-title">Where the ideas get built.</h2>
+              <p>Kah Shin Ang</p>
+              <h2 id="floorplan-title">My interests</h2>
             </div>
           </header>
           <div className="floorplan-plan">
             <div className="floorplan-aisle" aria-hidden="true">
-              <span>Ideas in</span>
-              <span>Assembly line</span>
-              <span>Into the world</span>
+              <span>Research</span>
+              <span>Projects</span>
+              <span>Tools</span>
             </div>
             <div
               className="floorplan-rooms"
               role="group"
-              aria-label="Explore the workshop rooms"
+              aria-label="Choose an interest"
             >
               {rooms.map((room, index) => (
                 <button
@@ -186,7 +137,7 @@ export default function MobileSkillFactory({
                   <span className="room-station">{room.station}</span>
                   <SkillMachine kind={room.kind} />
                   <strong>{room.name}</strong>
-                  <span className="room-process">{room.steps}</span>
+                  <span className="room-process">{room.project}</span>
                 </button>
               ))}
             </div>
@@ -204,14 +155,11 @@ export default function MobileSkillFactory({
             aria-live="polite"
             aria-atomic="true"
           >
-            <span>Inside {rooms[selected].station.toLowerCase()}</span>
+            <span>{rooms[selected].project}</span>
             <p>{rooms[selected].description}</p>
           </div>
           <footer className="floorplan-footer">
-            <span>
-              A floor plan of my interests. Always under construction.
-            </span>
-            <span>Select a room to take a closer look.</span>
+            <span>Select a room to see a project example.</span>
           </footer>
         </div>
       </motion.div>

@@ -30,7 +30,7 @@ test("preview check counts exactly one live handoff, detects missing configurati
       /read 4500 tokens and wrote 0/,
     ],
     [
-      new Response("The Q&A uplink isn't connected yet.", { status: 503 }),
+      new Response("This terminal isn't connected yet.", { status: 503 }),
       /not configured/,
     ],
     [Response.json({ html: "unsafe" }), /Invalid A2UI/],

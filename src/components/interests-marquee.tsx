@@ -1,16 +1,9 @@
 "use client";
 
+import { interests } from "@/content/interests";
+
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { useEffect, useRef, useState } from "react";
-
-const interests = [
-  "AI Agents",
-  "Computer Vision",
-  "Explainable AI",
-  "Infrastructure Engineering",
-  "Design Thinking",
-  "Human-AI Collaboration",
-];
 
 export function InterestsMarquee() {
   const [paused, setPaused] = useState(false);
@@ -46,7 +39,7 @@ export function InterestsMarquee() {
               key={copy}
               aria-hidden={copy === 1 ? true : undefined}
             >
-              {interests.map((interest) => (
+              {interests.map(({ name: interest }) => (
                 <li key={interest}>
                   {interest}
                   <span aria-hidden="true">·</span>

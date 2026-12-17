@@ -12,100 +12,100 @@ export const engineStations: EngineStation[] = [
   {
     id: "design",
     number: "01",
-    name: "Design bench",
+    name: "Interface design",
     position: [-4.3, -3.4],
     height: 2.2,
     description:
-      "The interface uses locally hosted Barlow Condensed and DM Sans fonts, CSS layouts, and Motion for animation.",
+      "I host Barlow Condensed and DM Sans on this site. I use CSS for layout and Motion for animation.",
     detail:
-      "The factory is built with Three.js. Animation pauses offscreen and respects reduced-motion preferences. Its code loads separately from the homepage.",
+      "I built the factory with Three.js. The browser loads its code separately from the home page. The animation pauses off screen and follows your reduced motion settings.",
   },
   {
     id: "render",
     number: "02",
-    name: "Render press",
+    name: "Page rendering",
     position: [0, -3.4],
     height: 3.3,
     description:
-      "Next.js App Router and React render the pages. TypeScript defines the content, component and API contracts.",
+      "I use the Next.js App Router and React to render pages. TypeScript defines the data each component and API accepts.",
     detail:
-      "The homepage fetches projects and writing in parallel, revalidates hourly, and uses client components for interactive features.",
+      "The home page requests projects and articles in parallel. It refreshes the data once an hour. React components in the browser handle interactions.",
   },
   {
     id: "delivery",
     number: "03",
-    name: "Dispatch racks",
+    name: "Hosting and analytics",
     position: [4.3, -3.4],
     height: 3.4,
     description:
-      "Vercel builds and serves the site. Static assets use its delivery layer; Functions run the API routes.",
+      "Vercel builds and hosts the site. Its delivery network serves static files, including my résumé. Vercel Functions handle API requests.",
     detail:
-      "Umami measures anonymous traffic and interactions. Vercel Speed Insights reports real-user performance. The resume PDF is served directly from this deployment.",
+      "Umami counts visits and interactions without recording names. Vercel Speed Insights measures page performance in visitors' browsers.",
   },
   {
     id: "writing",
     number: "04",
-    name: "Story mill",
+    name: "Medium articles",
     position: [-4.3, 0.2],
     height: 2.6,
     description:
-      "Medium’s RSS feed supplies article titles, images, excerpts and links. Results are cached for an hour.",
+      "The site reads titles, images, excerpts and links from my Medium feed. It caches the results for an hour.",
     detail:
-      "A bounded fetch timeout prevents a stalled feed from blocking the page. On failure, a dated preview snapshot is used. A successful empty response stays empty.",
+      "The site sets a time limit on the request. If the request fails, the site uses a saved copy of the feed. If Medium returns an empty feed, the page shows no articles.",
   },
   {
     id: "archive",
     number: "05",
-    name: "Evidence store",
+    name: "Résumé and work history",
     position: [0, 0.2],
     height: 2.2,
     description:
-      "The resume is hosted at /resume.pdf. Public API responses include its extracted text, section names, page count and document hash.",
+      "My résumé is at /resume.pdf. The public API includes the text, section names, page count and document hash.",
     detail:
-      "Career information uses a dated, reviewed LinkedIn snapshot. Source dates and differences between documents are retained; LinkedIn is not automatically synced.",
+      "I reviewed my LinkedIn profile on 3 November 2026. The site keeps that copy and records differences between sources. It does not sync with LinkedIn.",
   },
   {
     id: "security",
     number: "06",
-    name: "Perimeter gate",
+    name: "Request limits",
     position: [4.3, 0.2],
     height: 2.6,
     description:
-      "Vercel Firewall limits AI questions to 30 per 60-second window using a trusted client-network key. IPv6 addresses are grouped by /64.",
+      "Vercel Firewall limits each network to 30 AI questions per minute. It groups IPv6 addresses by their first 64 bits.",
     detail:
-      "The API also checks origin, body size and question length. Failed limit checks block the request. Counters are regional and do not impose a global spending cap.",
+      "The API checks the request origin, body size and question length. It rejects requests if the limit check fails. Each region counts requests separately. These limits do not cap total spending.",
   },
   {
     id: "github",
     number: "07",
-    name: "Repository belt",
+    name: "GitHub projects",
     position: [-4.3, 3.8],
     height: 2.3,
     description:
-      "The project catalog comes from public GitHub repositories, excluding forks, archived repositories and empty projects.",
+      "The site lists my public GitHub repositories. It excludes forks, archived repositories and empty projects.",
     detail:
-      "Results are cached, ranked by stars and latest commit, then paginated. Agent tools filter the same catalog by repository, language or search terms.",
+      "The site caches the list. It sorts projects by star count and then by the latest commit. Agent tools filter the same list by repository, language or search terms.",
   },
   {
     id: "ai",
     number: "08",
-    name: "Question reactor",
+    name: "Terminal questions",
     position: [0, 3.8],
     height: 2.8,
     description:
-      "The terminal’s qn command uses Anthropic Haiku to answer questions about the portfolio with its public evidence.",
+      "The terminal sends questions you ask with qn to Anthropic's Claude Haiku. It uses public portfolio records to answer them.",
     detail:
-      "Questions are capped at 600 characters, with two tool-lookup rounds, bounded output and a 20-second deadline. No conversation history is sent. Closing the terminal cancels the request and clears the session.",
+      "Each question can have up to 600 characters. The server limits the reply length and allows two rounds of tool calls within 20 seconds. It sends no chat history. Closing the terminal cancels the request and clears the session.",
   },
   {
     id: "tools",
     number: "09",
-    name: "Tool switchboard",
+    name: "Agent tools",
     position: [4.3, 3.8],
     height: 2.2,
     description:
-      "Ten read-only WebMCP tools expose profile, career, education, writing, project and resume information. The terminal uses the same definitions.",
+      "The terminal and browsers that support WebMCP share ten read-only tools. They cover my profile, work history, education, articles, projects and résumé.",
     detail:
-      "Schemas validate inputs. Tools search bundled evidence and cached public data; they cannot fetch arbitrary URLs or modify the site. JSON endpoints and /llms.txt support agents without WebMCP.",
+      "Each tool checks its inputs and searches local records or cached public data. Tools cannot open arbitrary links or change the site. Agents without WebMCP can use the JSON endpoints in /llms.txt.",
   },
 ];

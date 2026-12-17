@@ -229,7 +229,7 @@ export function EngineFactory({
           <p className="engine-fallback" role="status">
             {status === "loading"
               ? "Loading…"
-              : "3D unavailable. Choose a station to view its details."}
+              : "The 3D view is unavailable. Choose a station to read its details."}
           </p>
         )}
         <div className="engine-markers" hidden={status !== "ready"}>
@@ -261,9 +261,9 @@ export function EngineFactory({
             <Button asChild size="icon" className="engine-back">
               <Link
                 href="/"
-                aria-label="Back to portfolio"
+                aria-label="Back to home"
                 {...analyticsAttributes("navigation_clicked", "home", "engine")}
-                title="Back to portfolio"
+                title="Back to home"
               >
                 <ArrowLeft aria-hidden="true" />
               </Link>
@@ -273,7 +273,7 @@ export function EngineFactory({
                 type="button"
                 className="engine-title-reset"
                 onClick={reset}
-                aria-label="Engine room — reset view"
+                aria-label="Reset the engine room view"
                 title="Reset view"
               >
                 Engine room
@@ -298,7 +298,7 @@ export function EngineFactory({
                 ref={selector}
                 id="engine-station-select"
                 className="engine-station-trigger"
-                aria-label={`Station: ${station?.name ?? "All stations"}`}
+                aria-label={`Choose a station, ${station?.name ?? "All stations"}`}
               >
                 <Grid2X2 aria-hidden="true" />
                 <span>{station?.name ?? "All stations"}</span>
@@ -466,14 +466,14 @@ export function EngineFactory({
               target="_blank"
               rel="noreferrer"
             >
-              GitHub ↗
+              GitHub
             </a>
           </div>
           <div className="engine-detail-footer">
             {previousStation && (
               <Button
                 type="button"
-                aria-label={`Previous section: ${previousStation.name}`}
+                aria-label={`Previous section, ${previousStation.name}`}
                 onClick={() => select(previousStation.id)}
               >
                 <ArrowLeft aria-hidden="true" />
@@ -483,7 +483,7 @@ export function EngineFactory({
             {nextStation && (
               <Button
                 type="button"
-                aria-label={`Next section: ${nextStation.name}`}
+                aria-label={`Next section, ${nextStation.name}`}
                 onClick={() => select(nextStation.id)}
               >
                 Next

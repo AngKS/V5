@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     });
   } catch {
     return Response.json(
-      { error: "GitHub is taking a break. Please try again shortly." },
+      { error: "The project list is unavailable. Try again later." },
       { status: 503 },
     );
   }

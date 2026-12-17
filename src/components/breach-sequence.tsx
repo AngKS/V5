@@ -94,7 +94,7 @@ export function BreachSequence() {
       <div className="hologram-deck">
         <div className="holo-panel holo-vision">
           <header>
-            <span>01 / VISION ENGINE</span>
+            <span>01 / Computer vision</span>
             <b>CV</b>
           </header>
           <svg viewBox="0 0 300 145">
@@ -130,11 +130,11 @@ export function BreachSequence() {
               ))}
             </g>
           </svg>
-          <footer>INPUT → FEATURES → EXPLANATION</footer>
+          <footer>Image classification</footer>
         </div>
         <div className="holo-panel holo-infra">
           <header>
-            <span>02 / SYSTEM TOPOLOGY</span>
+            <span>02 / System layout</span>
             <b>SYS</b>
           </header>
           <svg viewBox="0 0 300 145">
@@ -150,11 +150,11 @@ export function BreachSequence() {
               ))}
             </g>
           </svg>
-          <footer>EDGE / COMPUTE / STORAGE</footer>
+          <footer>Compute and storage</footer>
         </div>
         <div className="holo-panel holo-audio">
           <header>
-            <span>03 / SIGNAL PROCESSOR</span>
+            <span>03 / Audio signals</span>
             <b>WAV</b>
           </header>
           <svg viewBox="0 0 300 145">
@@ -177,11 +177,11 @@ export function BreachSequence() {
               opacity=".3"
             />
           </svg>
-          <footer>ON-DEVICE / AUDIO SYNTHESIS</footer>
+          <footer>Speech on your device</footer>
         </div>
         <div className="holo-panel holo-model">
           <header>
-            <span>04 / MODEL GRAPH</span>
+            <span>04 / Model graph</span>
             <b>XAI</b>
           </header>
           <svg viewBox="0 0 300 145">
@@ -208,7 +208,7 @@ export function BreachSequence() {
               )}
             </g>
           </svg>
-          <footer>OBSERVE / REASON / UNDERSTAND</footer>
+          <footer>Prediction analysis</footer>
         </div>
       </div>
       <div className="breach-core">
@@ -224,14 +224,14 @@ export function BreachSequence() {
           </g>
         </svg>
         <div>
-          <span>ANGKS / AUXILIARY 05</span>
+          <span>ANGKS / System 05</span>
           <strong>
-            ACCESS
+            Breach
             <br />
-            UNLOCKED
+            mode
           </strong>
           <i />
-          <small>ENTERING THE OTHER SIDE</small>
+          <small>Loading the alternate theme</small>
         </div>
       </div>
       <div className="breach-scan-line" />

@@ -20,7 +20,6 @@
   font:
     700 clamp(37px, 5.6vw, 84px)/0.96 var(--font-display),
     sans-serif;
-  text-transform: uppercase;
   margin: 0;
 }
 .insight-panel h2 span,

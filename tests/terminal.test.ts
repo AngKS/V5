@@ -328,7 +328,7 @@ test("Anthropic streams bounded stateless answers and sanitizes provider failure
     assert.match(JSON.stringify(sent.system), /Mocha Docs|Sundown/);
     failure = true;
     const failed = await POST(questionRequest());
-    assert.match(await failed.text(), /Uplink interrupted/);
+    assert.match(await failed.text(), /The connection closed/);
     assert.equal(requests.length, 2, "provider errors are not retried");
     failure = false;
     output = "a".repeat(3000);

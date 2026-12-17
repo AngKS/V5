@@ -148,7 +148,7 @@ test("GitHub calendar checks all dates and totals before aggregating active days
   assert.match(result.answer, /1,206/);
   assert.match(
     ask("How many commits?", { ...data, activity }).answer,
-    /can’t give a commit count/,
+    /does not give a commit count/,
   );
   assert.match(ask("GitHub contributions").answer, /unavailable/);
 });
@@ -172,11 +172,11 @@ test("recent work excludes watches, private events, other authors, payloads and 
   assert.deepEqual(recent, [
     { repo: "AngKS/Layer", pushes: 1, pullRequests: 1, latest: "2026-10-15" },
   ]);
-  assert.equal(
-    blocks(
-      ask("Which repos has he contributed to?", { ...data, recent }).view,
-    )[0],
-    "Recent",
+  const result = ask("Which repos has he contributed to?", { ...data, recent });
+  assert.equal(blocks(result.view)[0], "Recent");
+  assert.match(
+    result.answer,
+    /1 push and 1 pull request event for AngKS\/Layer/,
   );
 });
 test("language and star charts preserve totals and separate missing data from zero", () => {

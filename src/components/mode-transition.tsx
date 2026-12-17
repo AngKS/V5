@@ -67,20 +67,16 @@ export function ModeTransition({
         ) : (
           <div className="comic-sequence">
             {[
-              ["detail", "01 / LOOK CLOSER."],
-              ["observe", "02 / CAPTURE THE MOMENT.", "/comics/observe.webp"],
-              ["servers", "03 / BUILD THE SYSTEM."],
-              [
-                "collaborate",
-                "04 / BUILD TOGETHER.",
-                "/comics/collaborate.webp",
-              ],
-              ["audio", "05 / FIND THE SIGNAL."],
-              ["experiment", "06 / TEST THE IDEA.", "/comics/experiment.webp"],
-              ["eyes", "07 / STAY CURIOUS."],
-              ["focus", "08 / FIND THE FLOW.", "/comics/focus.webp"],
-              ["create", "09 / KEEP CREATING.", "/comics/create.webp"],
-              ["portrait", "10 / THE HUMAN BEHIND IT ALL."],
+              ["detail", "01 / Detail"],
+              ["observe", "02 / Observation", "/comics/observe.webp"],
+              ["servers", "03 / Servers"],
+              ["collaborate", "04 / Teamwork", "/comics/collaborate.webp"],
+              ["audio", "05 / Audio"],
+              ["experiment", "06 / Experiments", "/comics/experiment.webp"],
+              ["eyes", "07 / Vision"],
+              ["focus", "08 / Research", "/comics/focus.webp"],
+              ["create", "09 / Design", "/comics/create.webp"],
+              ["portrait", "10 / Kah Shin Ang"],
             ].map(([scene, caption, artwork], index) => (
               <div
                 className={`comic-shot comic-shot-${scene}${artwork ? " comic-shot-working" : ""}`}
@@ -101,15 +97,13 @@ export function ModeTransition({
             ))}
             <div className="comic-page">
               <div className="comic-artwork" />
-              <span className="comic-caption">
-                MEANWHILE, BACK IN THE REAL WORLD...
-              </span>
+              <span className="comic-caption">ANGKS</span>
               <strong className="comic-stamp">
-                BACK TO
+                Back to
                 <br />
-                THE HUMAN.
+                the portfolio.
               </strong>
-              <span className="comic-issue">ANGKS / VOL. 05</span>
+              <span className="comic-issue">Volume 05</span>
             </div>
             <div className="comic-speed-lines" />
           </div>
