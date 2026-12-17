@@ -81,24 +81,52 @@
   width: 100%;
   height: auto;
 }
-.plate h3,
-.plate .picker {
+.plate h3 {
+  display: grid;
+  place-items: center;
+  width: 100%;
   margin: 0;
   text-align: center;
   font:
-    800 clamp(28px, 3.2cqi, 38px)/1 var(--font-display),
+    800 clamp(28px, 3.2cqi, 38px)/1.1 var(--font-display),
     sans-serif;
   text-wrap: balance;
 }
+.plate h3 span,
+.columns {
+  grid-area: 1 / 1;
+}
+.plate h3 span[aria-hidden="true"],
+.columns[inert] {
+  visibility: hidden;
+}
 .plate .picker {
   display: none;
+}
+.tables {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 .columns {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: 4cqi;
-  align-content: center;
-  padding: clamp(20px, 2.7cqi, 32px) 3.2cqi;
+  padding: clamp(20px, 2.5cqi, 30px) 3.2cqi;
+}
+.columns > div {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+@supports (grid-template-rows: subgrid) {
+  @container (width > 520px) {
+    .columns {
+      grid-template-rows: auto 1fr;
+    }
+    .columns > div {
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+    }
+  }
 }
 .columns h4 {
   color: var(--ink);
@@ -120,8 +148,8 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 8px 0;
-  min-height: 53px;
+  padding: 6px 0;
+  min-height: 43px;
   font:
     600 clamp(15px, 1.52cqi, 18px)/1.25 var(--font-body),
     sans-serif;
@@ -132,8 +160,14 @@
 .columns li span:first-child {
   display: grid;
   place-items: center;
+  width: 23px;
+  height: 23px;
   flex: none;
   color: var(--accent);
+}
+.columns li span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .columns small {
   display: block;
@@ -146,16 +180,14 @@
 .columns p {
   grid-column: 1/-1;
 }
-/* Keep both columns on the same baseline when a qualification wraps. */
-@supports (grid-template-rows: subgrid) {
-  @container (width > 520px) {
-    .columns > div,
-    .columns ul {
-      display: grid;
-      grid-template-rows: subgrid;
-    }
-    .columns ul {
-      grid-row: 2 / -1;
+@media (prefers-reduced-motion: no-preference) {
+  .columns[aria-hidden="false"] {
+    animation: reveal 0.22s ease-out;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
     }
   }
 }
@@ -194,7 +226,11 @@
     border-bottom: 2px solid var(--frame, var(--ink));
   }
   .plate h3 {
-    display: none;
+    min-height: clamp(94px, 24cqi, 115px);
+    text-align: left;
+    justify-items: start;
+    padding: 14px 54px 14px min(36%, 185px);
+    font-size: clamp(23px, 6.6cqi, 32px);
   }
   .art {
     position: absolute;
@@ -202,15 +238,11 @@
     left: 1%;
   }
   .plate .picker {
-    width: 100%;
     display: flex;
-    justify-content: space-between;
-    text-align: left;
-    gap: 9px;
-    min-height: clamp(94px, 24cqi, 115px);
-    white-space: normal;
-    padding: 14px 14px 14px min(36%, 185px);
-    font-size: clamp(23px, 6.6cqi, 32px);
+    position: absolute;
+    inset: 0;
+    justify-content: flex-end;
+    padding-right: 14px;
     background: none;
     color: white;
     border-radius: 0;
@@ -263,20 +295,19 @@
 }
 @container (max-width:520px) {
   .columns {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
     padding: 18px;
     gap: 14px;
-  }
-  .columns h4 {
-    padding-bottom: 7px;
   }
   .columns ul {
     grid-auto-rows: auto;
   }
+  .columns h4 {
+    padding-bottom: 7px;
+  }
   .columns li {
-    min-height: 43px;
-    padding: 9px 0;
+    min-height: 38px;
+    padding: 6px 0;
     font-size: 16px;
     gap: 13px;
   }

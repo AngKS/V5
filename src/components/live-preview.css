@@ -6,8 +6,9 @@
   overflow-wrap: anywhere;
 }
 .preview-play {
-  flex: 0 0 40px;
-  height: 40px;
+  flex: none;
+  width: var(--preview-size, 40px);
+  height: var(--preview-size, 40px);
   display: inline-grid;
   place-items: center;
   border: 0;
@@ -15,7 +16,10 @@
   color: var(--on-accent);
   border-radius: 50%;
   cursor: pointer;
-  padding: 0 0 0 2px;
+  padding: 0;
+}
+.preview-play > svg {
+  translate: 1px 0;
 }
 .preview-play:hover {
   background: var(--ink);
@@ -291,18 +295,23 @@ body:has(.demo-panel[open]) {
 .metric-preview a {
   min-width: 0;
 }
+.metric-preview a svg {
+  flex: none;
+}
+.metric-preview .preview-play {
+  margin-inline-start: auto;
+}
 .metric-preview .preview-play,
 .result-grid .preview-play {
-  height: 30px;
-  flex-basis: 30px;
+  --preview-size: 32px;
 }
 .metric-preview .preview-play svg {
-  width: 13px;
+  width: 14px;
+  height: 14px;
 }
-@media (max-width: 620px) {
-  .recent-work .metric-preview {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 6px;
+@media (pointer: coarse) {
+  .metric-preview .preview-play,
+  .result-grid .preview-play {
+    --preview-size: 40px;
   }
 }

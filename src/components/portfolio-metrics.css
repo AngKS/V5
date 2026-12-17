@@ -134,7 +134,9 @@
   margin: 10px 0 0;
   line-height: 1.4;
 }
-.insight-graph button {
+.graph-summary > button,
+.month-chart > button,
+.language-chart > [role="group"] > button {
   font: inherit;
   background: none;
   border: 0;
@@ -206,9 +208,6 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-.recent-work a svg {
-  flex-shrink: 0;
-}
 @media (max-width: 620px) {
   .recent-work :is(th, td) {
     font-size: 13px;
@@ -217,8 +216,11 @@
   .recent-work a {
     font-size: 13px;
   }
+  .recent-work th:first-child {
+    width: 60%;
+  }
   .recent-work tr > :last-child,
-  .recent-work svg {
+  .recent-work a svg {
     display: none;
   }
   .month-chart {
@@ -262,29 +264,35 @@
   color: var(--accent);
   text-decoration: underline;
 }
+.language-chart {
+  container-type: inline-size;
+}
 .language-chart [role="group"] {
   display: flex;
   margin-bottom: 20px;
 }
-.language-chart button {
+.language-chart > [role="group"] > button {
   padding: 10px 16px;
   border: 1px solid;
   font-weight: 600;
   font-size: 14px;
 }
-.language-chart button[aria-pressed="true"] {
+.language-chart > [role="group"] > button[aria-pressed="true"] {
   color: var(--on-accent);
   background: var(--ink);
   border-color: var(--ink);
 }
 .language-chart dl > div {
   display: grid;
-  grid-template-columns: minmax(115px, 35%) 1fr;
+  grid-template-columns: 36% minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   font-weight: 600;
   font-size: 15px;
   margin-top: 14px;
+}
+.language-chart dt {
+  min-width: 0;
 }
 .language-chart dd {
   display: flex;
@@ -299,6 +307,22 @@
   height: 16px;
   transform-origin: left;
   animation-name: insight-wide;
+}
+/* The repository chart can also occupy half a desktop row. */
+@container (width < 510px) {
+  .language-chart dl > div:has(.metric-preview) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    margin-top: 10px;
+  }
+  .language-chart dd i {
+    height: 12px;
+  }
+}
+@container (width < 270px) {
+  .language-chart .metric-preview a svg {
+    display: none;
+  }
 }
 @keyframes insight-grow {
   from {
@@ -385,9 +409,8 @@
   }
   .language-chart dl > div {
     font-size: 13px;
-    grid-template-columns: minmax(90px, 38%) 1fr;
   }
-  .language-chart button {
+  .language-chart > [role="group"] > button {
     font-size: 13px;
     padding: 10px;
   }

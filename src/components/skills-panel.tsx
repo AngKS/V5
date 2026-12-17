@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ComponentType } from "react";
+import {
+  memo,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   Braces,
@@ -145,6 +152,41 @@ const marks: Record<string, ComponentType<{ size: number }>> = {
   Canva: PenLine,
 };
 
+// The tables occupy the same grid cell. Only the selected one is interactive
+// and only it needs to render the brand icons.
+const SkillTable = memo(function SkillTable({
+  area,
+  active,
+}: {
+  area: (typeof skills)[number];
+  active: boolean;
+}) {
+  return (
+    <div className={styles.columns} aria-hidden={!active} inert={!active}>
+      {area.groups.length === 0 && <p>{area.summary}</p>}
+      {area.groups.map((group) => (
+        <div key={group.heading}>
+          <h4>{group.heading}</h4>
+          <ul>
+            {group.entries.map(({ name, detail }) => {
+              const Mark = marks[name] ?? CodeXml;
+              return (
+                <li key={name}>
+                  <span aria-hidden>{active && <Mark size={23} />}</span>
+                  <span>
+                    {name}
+                    {detail && <small>{detail}</small>}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+});
+
 export function SkillsPanel() {
   const { spotlight, intentId } = useGuideLayout();
   const initial = skills.find((area) => area.id === spotlight) ?? skills[0];
@@ -220,7 +262,13 @@ export function SkillsPanel() {
             >
               <SkillArt area={item.id} />
             </motion.div>
-            <h3>{item.heading}</h3>
+            <h3>
+              {skills.map((area) => (
+                <span key={area.id} aria-hidden={area !== item}>
+                  {area.heading}
+                </span>
+              ))}
+            </h3>
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -229,7 +277,6 @@ export function SkillsPanel() {
                   className={styles.picker}
                   aria-label={"Choose skill area, " + item.heading}
                 >
-                  {item.heading}
                   <ChevronDown aria-hidden />
                 </Button>
               </DropdownMenuTrigger>
@@ -265,39 +312,11 @@ export function SkillsPanel() {
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
-          <motion.div
-            key={item.id}
-            className={styles.columns}
-            initial={reduced ? false : { opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: timing.switch }}
-          >
-            {item.groups.length === 0 && <p>{item.summary}</p>}
-            {item.groups.map((group) => (
-              <div
-                key={group.heading}
-                style={{ gridRow: "1 / span " + (group.entries.length + 1) }}
-              >
-                <h4>{group.heading}</h4>
-                <ul>
-                  {group.entries.map(({ name, detail }) => {
-                    const Mark = marks[name] ?? CodeXml;
-                    return (
-                      <li key={name}>
-                        <span aria-hidden>
-                          <Mark size={23} />
-                        </span>
-                        <span>
-                          {name}
-                          {detail && <small>{detail}</small>}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+          <div className={styles.tables}>
+            {skills.map((area) => (
+              <SkillTable key={area.id} area={area} active={area === item} />
             ))}
-          </motion.div>
+          </div>
         </div>
       </div>
     </Panel>

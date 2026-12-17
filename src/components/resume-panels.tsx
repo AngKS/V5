@@ -8,12 +8,6 @@ import {
   GraduationCap,
   School,
   Trophy,
-  Medal,
-  Users,
-  Flag,
-  Lightbulb,
-  BookOpen,
-  BriefcaseBusiness,
   Search,
 } from "lucide-react";
 import { jobs, cases, awards, type Spotlight } from "@/lib/resume-stories";
@@ -130,7 +124,6 @@ const leads = [
     title: "Lead developer",
     org: "MINDEF / SAF",
     when: "2023 to 2025",
-    icon: Users,
     copy: "I led a team of eight. We digitised over 60% of the unit's paper records and workflows. I reviewed progress with base command each week.",
   },
   {
@@ -138,7 +131,6 @@ const leads = [
     title: "President",
     org: "SUTD AI Interest Group",
     when: "March 2026 to March 2027",
-    icon: BookOpen,
     copy: "I organise AI and machine learning workshops and events. I also coordinate the group's partnerships.",
   },
   {
@@ -146,7 +138,6 @@ const leads = [
     title: "Co-founder and chief technology officer",
     org: "Mocha Docs",
     when: "2023",
-    icon: BriefcaseBusiness,
     copy: "I built the document processor and search service. The client acquired Mocha Docs after a three-month pilot.",
   },
   {
@@ -154,7 +145,6 @@ const leads = [
     title: "Chief technology officer",
     org: "DoThi AI",
     when: "May 2026",
-    icon: Lightbulb,
     copy: "I led the technical design. Our team in Hanoi presented a simulation of how new developments affect traffic.",
   },
   {
@@ -162,7 +152,6 @@ const leads = [
     title: "Product research",
     org: "Sundown",
     when: "SUTD",
-    icon: Flag,
     copy: "I visited the nursing home and wrote the product requirements for our team of five.",
   },
 ] as const;
@@ -176,12 +165,9 @@ export function LeadershipPanel() {
       <div className="cv-leads">
         {list
           .slice(0, all ? list.length : 3)
-          .map(({ id, title, org, when, icon: Icon, copy }) => (
+          .map(({ id, title, org, when, copy }) => (
             <article className="cv-frame" key={id}>
-              <div>
-                <Icon size={26} />
-                <small>{when}</small>
-              </div>
+              <small>{when}</small>
               <h3>{org}</h3>
               <strong>{title}</strong>
               <p>{copy}</p>
@@ -213,12 +199,11 @@ export function AchievementsPanel() {
           {focus.note && <p>{focus.note}</p>}
           <small>{focus.date}</small>
         </div>
-        <div>
+        <div className="cv-award-list">
           {awards
             .filter((a) => a !== focus)
             .map((a) => (
               <article key={a.id}>
-                <Medal size={24} />
                 <div>
                   <h3>{a.name}</h3>
                   {a.note && <small>{a.note}</small>}

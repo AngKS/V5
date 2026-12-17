@@ -107,7 +107,6 @@
   flex-direction: column;
   padding: var(--pad);
 }
-.cv-leads article > div,
 .cv-schools article > div,
 .cv-case-title {
   display: flex;
@@ -115,7 +114,7 @@
   justify-content: space-between;
   gap: 14px;
 }
-.cv-leads article > div,
+.cv-leads article > small,
 .cv-schools article > div {
   color: var(--accent);
   border-bottom: 1px solid var(--rule);
@@ -129,7 +128,7 @@
     var(--feature-panel);
   color: white;
 }
-.cv-leads article:first-child :is(small, div, strong),
+.cv-leads article:first-child :is(small, strong),
 .cv-prize small,
 .cv-prize svg {
   color: var(--feature-label);
@@ -171,18 +170,19 @@
 .cv-prize small {
   margin-top: 14px;
 }
+.cv-award-list {
+  display: grid;
+  grid-auto-rows: 1fr;
+}
 .cv-awards article {
   display: grid;
   align-items: center;
-  grid-template-columns: auto 1fr minmax(130px, 26%);
+  grid-template-columns: minmax(0, 1fr) minmax(130px, 26%);
   gap: 16px;
   padding: 18px var(--pad);
 }
 .cv-awards article + article {
   border-top: 1px solid var(--rule);
-}
-.cv-awards article svg {
-  color: var(--accent);
 }
 .cv-awards article div:last-child {
   text-align: right;
@@ -327,9 +327,6 @@
     padding: 15px;
     gap: 8px;
   }
-  .cv-awards article svg {
-    display: none;
-  }
 }
 @media (max-width: 700px) {
   .cv-jobs,
@@ -396,5 +393,18 @@
   }
   .cv-case-title b {
     font-size: 38px;
+  }
+}
+@media (max-width: 380px) {
+  .cv-awards article {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+  }
+  .cv-awards article div:last-child {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
   }
 }
