@@ -23,7 +23,7 @@ The screenshot captures the local application; explore the live site for the ful
 
 ## Stack
 
-Next.js App Router · React · TypeScript · Motion for React · Vercel AI SDK · OpenAI · Vercel Blob
+Next.js App Router · React · TypeScript · Motion for React · Vercel AI SDK · Anthropic · Vercel Blob
 
 ## Run locally
 
@@ -37,7 +37,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [localhost:3005](http://localhost:3005). The portfolio works without an OpenAI key.
+Open [localhost:3005](http://localhost:3005). The portfolio and local Needle routing work without an Anthropic key.
 
 ```sh
 npm run typecheck
@@ -67,10 +67,11 @@ All credentials stay server-side. Never prefix secret keys with `NEXT_PUBLIC_` o
 | ----------------------- | ----------------------------------------------------------------------------- |
 | `GITHUB_TOKEN`          | Optional higher rate limit for GitHub metadata                                |
 | `MEDIUM_PROFILE_URL`    | Optional Medium profile for article previews                                  |
-| `OPENAI_API_KEY`        | Enables optional AI responses                                                 |
-| `OPENAI_MODEL`          | Selects the OpenAI model; review provider availability and pricing before use |
+| `ANTHROPIC_API_KEY`     | Enables terminal answers and playground handoffs with Vercel Firewall         |
 | `BLOB_READ_WRITE_TOKEN` | Owner-only script credential for uploading public portfolio files             |
 | `PORTFOLIO_BLOB_URL`    | Public Blob store origin                                                      |
+
+The [prompt caching guide](docs/adaptive-guide.md#anthropic-prompt-caching) covers setup, verification and token counts for both Claude paths.
 
 See [`.env.example`](.env.example) for the configured defaults. GitHub metadata and Medium feeds are cached for one hour. Unavailable commit dates fall back to repository push dates and are labeled in the interface.
 

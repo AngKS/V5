@@ -6,6 +6,31 @@ import {
   questionRefusal,
 } from "../src/lib/terminal";
 import { POST } from "../src/app/api/terminal/route";
+import { terminalInstructions } from "../src/content/terminal-knowledge";
+import { promptUsageHeader, readPromptUsage } from "../src/lib/prompt-usage";
+
+const marker = { type: "ephemeral", ttl: "5m" };
+function assertCacheBoundary(
+  sent: Record<string, unknown>,
+  playground = false,
+) {
+  const system = sent.system as { text: string; cache_control?: unknown }[];
+  assert.equal(system.length, playground ? 3 : 1);
+  assert.equal(system[0].text, terminalInstructions);
+  assert.deepEqual(system[0].cache_control, marker);
+  if (playground) {
+    assert.match(system[1].text, /PLAYGROUND RESPONSE FORMAT/);
+    assert.match(system[1].text, /Public repository catalog/);
+    assert.deepEqual(system[1].cache_control, marker);
+    assert.match(system[2].text, /Matched public passages/);
+    assert.match(system[2].text, /Current view/);
+    assert.match(system[2].text, /Public calendar/);
+    assert.equal(system[2].cache_control, undefined);
+  }
+  assert.equal(sent.cache_control, undefined);
+  assert.doesNotMatch(JSON.stringify(sent.messages), /"cache_control"/);
+  return system;
+}
 
 test("virtual filesystem exposes only the three public files", () => {
   assert.deepEqual(runCommand("ls"), {
@@ -279,6 +304,8 @@ test("Anthropic streams bounded stateless answers and sanitizes provider failure
     const response = await POST(req);
     assert.equal(await response.text(), output);
     const sent = requests[0];
+    assertCacheBoundary(sent);
+    assert.equal(response.headers.get("cache-control"), "no-store");
     assert.equal(sent.max_tokens, 400);
     assert.equal(sent.model, "claude-haiku-5-5");
     assert.deepEqual(sent.thinking, { type: "disabled" });
@@ -403,7 +430,8 @@ test("chunked oversized bodies, malformed UTF-8 and stalled uploads are bounded"
   }
 });
 
-test("Q&A permits two portfolio lookup rounds then disables tools for its final answer", async () => {
+test("Q&A caches a stable prefix across two tool rounds and totals reported usage", async (t) => {
+  const logs = t.mock.method(console, "info", () => {});
   const restore = configured();
   const originalFetch = globalThis.fetch;
   const calls: Record<string, unknown>[] = [];
@@ -420,7 +448,12 @@ test("Q&A permits two portfolio lookup rounds then disables tools for its final 
           message: {
             id: "msg_tool",
             model: "claude-haiku-5-5",
-            usage: { input_tokens: 100, output_tokens: 0 },
+            usage: {
+              input_tokens: 100,
+              output_tokens: 0,
+              cache_creation_input_tokens: calls.length === 1 ? 5000 : 0,
+              cache_read_input_tokens: calls.length === 2 ? 5000 : 0,
+            },
           },
         },
         {
@@ -472,13 +505,24 @@ test("Q&A permits two portfolio lookup rounds then disables tools for its final 
       "Kah Shin explores explainable AI.",
     );
     assert.equal(calls.length, 3);
+    for (const body of calls) assertCacheBoundary(body);
+    assert.deepEqual(
+      logs.mock.calls.map((c) => c.arguments),
+      [
+        [
+          "anthropic_prompt_cache",
+          { surface: "terminal", read: 5000, write: 5000 },
+        ],
+      ],
+    );
   } finally {
     globalThis.fetch = originalFetch;
     restore();
   }
 });
 
-test("playground uses the same guarded Anthropic account and returns only validated A2UI", async () => {
+test("playground keeps the same public prefix for different questions and reports only provider token counts", async (t) => {
+  const logs = t.mock.method(console, "info", () => {});
   const restore = configured();
   const old = globalThis.fetch;
   let attempts = 0;
@@ -508,7 +552,12 @@ test("playground uses the same guarded Anthropic account and returns only valida
       content: [{ type: "text", text: JSON.stringify(decision) }],
       stop_reason: "end_turn",
       stop_sequence: null,
-      usage: { input_tokens: 54, output_tokens: 40 },
+      usage: {
+        input_tokens: 54,
+        output_tokens: 40,
+        cache_creation_input_tokens: attempts === 1 ? 6200 : 0,
+        cache_read_input_tokens: attempts === 2 ? 6200 : 0,
+      },
     });
   };
   try {
@@ -532,6 +581,45 @@ test("playground uses the same guarded Anthropic account and returns only valida
     assert.equal(body.updateComponents.components[0].answer, decision.answer);
     assert.equal(body.updateComponents.components[1].component, "Work");
     assert.equal(body.updateComponents.components[2].component, "Writing");
+    const first = assertCacheBoundary(sent, true);
+    assert.doesNotMatch(
+      JSON.stringify(first.slice(0, 2)),
+      /How was Sundown built\?/,
+    );
+    assert.equal(res.headers.get("cache-control"), "no-store");
+    assert.deepEqual(readPromptUsage(res.headers.get(promptUsageHeader)), {
+      read: 0,
+      write: 6200,
+    });
+    const other = questionRequest("How did Kah Shin build Layer?");
+    other.headers.set(
+      "x-playground-view",
+      JSON.stringify({ layout: 0, project: 0, focus: 1 }),
+    );
+    const next = await POST(other);
+    assert.equal(next.status, 200);
+    assert.equal(attempts, 2);
+    const second = assertCacheBoundary(sent, true);
+    assert.deepEqual(first.slice(0, 2), second.slice(0, 2));
+    assert.notEqual(first[2].text, second[2].text);
+    assert.match(JSON.stringify(sent.messages), /How did Kah Shin build Layer/);
+    assert.deepEqual(readPromptUsage(next.headers.get(promptUsageHeader)), {
+      read: 6200,
+      write: 0,
+    });
+    assert.deepEqual(
+      logs.mock.calls.map((c) => c.arguments),
+      [
+        [
+          "anthropic_prompt_cache",
+          { surface: "playground", read: 0, write: 6200 },
+        ],
+        [
+          "anthropic_prompt_cache",
+          { surface: "playground", read: 6200, write: 0 },
+        ],
+      ],
+    );
   } finally {
     globalThis.fetch = old;
     restore();

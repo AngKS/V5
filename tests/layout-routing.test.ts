@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { LayoutCache, queryKey } from "../src/lib/layout-cache";
+import { promptUsageHeader, readPromptUsage } from "../src/lib/prompt-usage";
 import {
   RoutingSession,
   localSurface,
@@ -126,6 +127,27 @@ test("local layouts can be reused after unrelated questions when the search plan
   assert.equal(events.at(-1), "layout_cache_hit");
   await ask(resume, { ...next.view, pinned: true }, confident);
   assert.equal(events.at(-1), "needle_decision");
+});
+test("replaying a layout cannot replay Anthropic token usage", async () => {
+  const tokens = { read: 5300, write: 0 };
+  const { ask, events } = scenario(true, () => {
+    const response = answer();
+    response.headers.set(promptUsageHeader, JSON.stringify(tokens));
+    return response;
+  });
+  const fresh = await ask(question);
+  assert.deepEqual(fresh.promptUsage, tokens);
+  const reused = await ask(question, fresh.view);
+  assert.equal(events.at(-1), "layout_cache_hit");
+  assert.equal(reused.promptUsage, undefined);
+  for (const value of [
+    null,
+    "broken",
+    '{"read":-1,"write":0}',
+    '{"read":1.1,"write":0}',
+    '{"write":4}',
+  ])
+    assert.equal(readPromptUsage(value), undefined);
 });
 test("contextual questions bypass the cache", async () => {
   const { ask, events } = scenario();

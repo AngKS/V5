@@ -48,10 +48,20 @@ Umami respects the existing production hostname and privacy controls. Preview co
 
 In Vercel Preview, **Model usage → Test routing** runs two fixed prompts through the real worker. It expects a local résumé decision followed by one handoff for a question about Sundown. A passing run requires a validated A2UI answer from the guarded terminal endpoint. Diagnostics have separate counters. A live test consumes provider quota.
 
+## Anthropic prompt caching
+
+The terminal and playground use Vercel AI SDK 7 with `@ai-sdk/anthropic`. The existing server key and Vercel Firewall rule `terminal-questions` are sufficient. No new key, database or gateway is required.
+
+The [Anthropic provider](https://ai-sdk.dev/providers/ai-sdk-providers/anthropic#cache-control) sends explicit five-minute cache breakpoints. The first follows the shared tools, instructions and curated public facts. A second playground breakpoint includes the A2UI formatting rules and fixed repository catalog. Live GitHub data, article titles, matched passages, the visitor's view, the question and tool results follow the last cache marker. Keep variable inputs after it. Cached prefixes require an exact match and are subject to Anthropic's model-specific size minimum. Writes cost extra, so savings depend on reuse before expiry.
+
+A browser layout hit skips Claude entirely. An Anthropic cache read still generates a fresh answer and counts as a handoff. After a successful handoff, **Model usage → Anthropic prompt cache** shows this tab's reported input tokens read and written across completed handoffs, including tool rounds. The `X-Prompt-Cache-Tokens` header carries only these counts. Terminal streams and playground responses stay `no-store`. Vercel runtime logs include `anthropic_prompt_cache` with the surface and token counts, excluding prompts and answers.
+
+To check a deployment, run **Test routing** twice within five minutes on its protected Vercel Preview. Each run uses one live handoff, bypasses the browser layout cache and reports its own counts. A positive read confirms reuse, even if the first request already found a warm prefix. A positive write confirms creation. Zeros alone do not demonstrate a hit. The Cloud preview runs locally and cannot measure Anthropic usage.
+
 ## Storage and controls
 
 - `portfolio.playground.ack.v2` in local storage remembers acceptance for this browser and origin.
-- Session storage keeps bounded identifiers in `portfolio.playground.view.v2`, numeric counters in `portfolio.playground.usage.v1`, failure categories in `portfolio.playground.failures.v1` and optional suggestions in `portfolio.playground.activity.v1`. The guide does not persist questions or replies.
+- Session storage keeps bounded identifiers in `portfolio.playground.view.v2`, numeric counters in `portfolio.playground.usage.v1`, Anthropic token counts in `portfolio.playground.promptTokens.v1`, failure categories in `portfolio.playground.failures.v1` and optional suggestions in `portfolio.playground.activity.v1`. The guide does not persist questions or replies.
 - Reset clears the view and optional suggestions, leaving acceptance, counters and the cached public model intact. Clearing browser storage removes them.
 
 ## Project context

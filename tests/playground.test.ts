@@ -24,6 +24,12 @@ test("preview check counts exactly one live handoff, detects missing configurati
   for (const [res, expected] of [
     [Response.json(updateSurface(profile, "A valid answer.")), /^Passed/],
     [
+      Response.json(updateSurface(profile, "A cached prefix."), {
+        headers: { "X-Prompt-Cache-Tokens": '{"read":4500,"write":0}' },
+      }),
+      /read 4500 tokens and wrote 0/,
+    ],
+    [
       new Response("The Q&A uplink isn't connected yet.", { status: 503 }),
       /not configured/,
     ],

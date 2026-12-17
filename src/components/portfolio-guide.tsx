@@ -31,6 +31,7 @@ import {
   type Failure,
 } from "@/lib/needle-routing";
 import { checkRouting } from "@/lib/check-routing";
+import { readPromptUsage, type PromptUsage } from "@/lib/prompt-usage";
 import { original, restoreView, type View } from "@/lib/view-plan";
 import {
   trackPortfolioEvent as track,
@@ -55,6 +56,7 @@ const consentKey = "portfolio.playground.ack.v2";
 const viewKey = "portfolio.playground.view.v2";
 const usageKey = "portfolio.playground.usage.v1";
 const failureKey = "portfolio.playground.failures.v1";
+const promptUsageKey = "portfolio.playground.promptTokens.v1";
 const labels: Record<RoutingEvent, string> = {
   needle_decision: "Needle decisions",
   llm_handoff: "Handoff attempts",
@@ -96,6 +98,7 @@ export function PortfolioGuide({
 }: Sections & { preview?: boolean; remoteEnabled?: boolean }) {
   const router = useRouter();
   const [routing] = useState(() => new RoutingSession(remoteEnabled));
+  const [promptTokens, setPromptTokens] = useState<PromptUsage>();
   const [failureCounts, setFailureCounts] = useState<
     Partial<Record<Failure, number>>
   >({});
@@ -146,6 +149,7 @@ export function PortfolioGuide({
         if (Number.isSafeInteger(totals?.[key]) && totals[key] >= 0)
           counter.current[key] = totals[key];
       setCounts({ ...counter.current });
+      setPromptTokens(readPromptUsage(sessionStorage.getItem(promptUsageKey)));
       const stored = JSON.parse(sessionStorage.getItem(failureKey) ?? "{}");
       const reasons: Partial<Record<Failure, number>> = {};
       for (const key of Object.keys(failureLabels) as Failure[]) {
@@ -302,7 +306,18 @@ export function PortfolioGuide({
         routing,
         answerLocally,
       );
-      if (!controller.signal.aborted) show(result, source, q);
+      if (controller.signal.aborted) return;
+      if (result.promptUsage) {
+        const next = {
+          read: (promptTokens?.read ?? 0) + result.promptUsage.read,
+          write: (promptTokens?.write ?? 0) + result.promptUsage.write,
+        };
+        setPromptTokens(next);
+        try {
+          sessionStorage.setItem(promptUsageKey, JSON.stringify(next));
+        } catch {}
+      }
+      show(result, source, q);
     } catch {
       if (!controller.signal.aborted) {
         setNotice("Couldn’t update the view. Please try again.");
@@ -579,7 +594,7 @@ export function PortfolioGuide({
                   </p>
                   <p>
                     {remoteEnabled
-                      ? "When local matching is uncertain, the server shares your question and view with Anthropic. Leave out sensitive details."
+                      ? "When local matching is uncertain, Anthropic receives your question and view. Only shared portfolio facts and instructions are marked for prompt caching. Leave out sensitive details."
                       : "This preview answers locally. Questions stay on your device."}{" "}
                     GitHub and Firecrawl receive no questions.
                   </p>
@@ -628,8 +643,23 @@ export function PortfolioGuide({
                       </div>
                     ))}
                   </dl>
+                  {promptTokens && (
+                    <details className="usage-details">
+                      <summary>Anthropic prompt cache</summary>
+                      <dl>
+                        <div>
+                          <dt>Tokens read</dt>
+                          <dd>{promptTokens.read.toLocaleString("en-US")}</dd>
+                        </div>
+                        <div>
+                          <dt>Tokens written</dt>
+                          <dd>{promptTokens.write.toLocaleString("en-US")}</dd>
+                        </div>
+                      </dl>
+                    </details>
+                  )}
                   {Object.keys(failureCounts).length > 0 && (
-                    <details className="failure-details">
+                    <details className="usage-details">
                       <summary>Handoff failures</summary>
                       {Object.entries(failureCounts).map(([key, n]) => (
                         <p key={key}>

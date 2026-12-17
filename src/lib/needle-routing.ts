@@ -7,6 +7,11 @@ import {
 } from "./playground";
 import { repoIndex, type View } from "./view-plan";
 import { LayoutCache, queryKey } from "./layout-cache";
+import {
+  promptUsageHeader,
+  readPromptUsage,
+  type PromptUsage,
+} from "./prompt-usage";
 import { questionRefusal } from "./terminal";
 import type { RoutingEvent } from "./portfolio-analytics";
 
@@ -115,7 +120,12 @@ export async function routeQuestion(
   request: typeof fetch = fetch,
   session?: RoutingSession,
   resolve?: LocalResolver,
-) {
+): Promise<
+  ReturnType<typeof localSurface> & {
+    notice: string;
+    promptUsage?: PromptUsage;
+  }
+> {
   const key =
     session && !contextual.test(query) ? await queryKey(query) : undefined;
   signal.throwIfAborted();
@@ -183,7 +193,12 @@ export async function routeQuestion(
       signal.throwIfAborted();
       session?.cache.put(key, view, answer);
       count("llm_success");
-      return { ...answer, notice: "" };
+      // Report provider tokens for this request only. The layout cache holds
+      // just the validated answer, so a local replay never adds tokens.
+      const promptUsage = readPromptUsage(
+        response.headers.get(promptUsageHeader),
+      );
+      return { ...answer, notice: "", ...(promptUsage && { promptUsage }) };
     }
     reason = failureReason(response);
     session?.pause(reason, response.headers.get("retry-after"));

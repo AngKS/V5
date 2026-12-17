@@ -58,5 +58,11 @@ export async function checkRouting(
     !response.answer.trim()
   )
     return "Needle passed. " + failure;
-  return "Passed. 1 Needle decision, 1 Anthropic handoff, 1 valid A2UI response.";
+  const usage = response.promptUsage;
+  return (
+    "Passed. 1 Needle decision, 1 Anthropic handoff, 1 valid A2UI response." +
+    (usage
+      ? ` Prompt cache read ${usage.read} tokens and wrote ${usage.write}.`
+      : "")
+  );
 }

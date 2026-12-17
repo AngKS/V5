@@ -1,6 +1,6 @@
 import { anthropic } from "@ai-sdk/anthropic";
 import { isStepCount, streamText } from "ai";
-import { terminalInstructions } from "@/content/terminal-knowledge";
+import { portfolioSystem, reportPromptCache } from "@/lib/anthropic-prompt";
 import { questionRefusal, validateQuestion } from "@/lib/terminal";
 import { reserveQuestion } from "@/lib/terminal-guard";
 import { playgroundResponse } from "@/lib/playground-model";
@@ -141,7 +141,10 @@ export async function POST(request: Request) {
         signal.throwIfAborted();
         const result = streamText({
           model: anthropic(MODEL),
-          system: terminalInstructions,
+          instructions: portfolioSystem,
+          onEnd: ({ usage }) => {
+            reportPromptCache("terminal", usage);
+          },
           prompt: question,
           tools: terminalTools(),
           stopWhen: isStepCount(3),

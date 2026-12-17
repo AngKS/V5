@@ -981,12 +981,12 @@ body:has(.guide-dialog[open]) {
 .usage dl div {
   padding: 7px 0;
 }
-.usage .failure-details {
+.usage .usage-details {
   border-block: 1px solid var(--rule);
   padding-block: 12px;
   margin-bottom: 10px;
 }
-.failure-details summary {
+.usage-details summary {
   cursor: pointer;
   color: var(--accent);
 }
