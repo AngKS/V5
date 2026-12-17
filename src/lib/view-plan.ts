@@ -206,6 +206,13 @@ export function blocks(view: View): Block[] {
         : base[0];
   return [...new Set([...(view.order ?? []), priority, ...base])];
 }
+
+// The project can set the lead section for a new answer. A change inside an
+// existing panel should keep the reader's section and the rest of the order.
+export function selectProject(view: View, project: number): View {
+  return { ...view, project, order: blocks(view) };
+}
+
 export function pageProgram(view: View) {
   return (
     "root = Page([" +

@@ -9,7 +9,13 @@ import {
 } from "../src/lib/needle-routing";
 import { updateSurface } from "../src/lib/playground";
 import { storyColumns } from "../src/lib/story-layout";
-import { original, type View } from "../src/lib/view-plan";
+import {
+  blocks,
+  original,
+  restoreView,
+  selectProject,
+  type View,
+} from "../src/lib/view-plan";
 
 const view = { layout: 0, project: 0, focus: -1 };
 const question = "How was Sundown built?";
@@ -41,6 +47,24 @@ function scenario(remote = true, send: () => Response = answer) {
     );
   return { events, ask, session };
 }
+test("choosing a project in About me preserves the saved reading order", () => {
+  const engineering = { ...view, layout: 1 };
+  const custom: View = {
+    ...engineering,
+    order: ["Education", "Bio", "Career", "Metrics"],
+  };
+  for (const initial of [engineering, custom]) {
+    const order = blocks(initial);
+    let current = initial;
+    for (const project of [1, 2, 0]) {
+      current = restoreView(JSON.stringify(selectProject(current, project)));
+      assert.equal(current.project, project);
+      assert.deepEqual(blocks(current), order);
+    }
+  }
+  assert.equal(blocks({ ...engineering, project: 1 })[0], "Work");
+});
+
 test("adjacent charts pair without changing the freeform reading order", () => {
   assert.deepEqual(
     storyColumns(["Career", "Metrics", "Work", "Languages", "Contributions"]),

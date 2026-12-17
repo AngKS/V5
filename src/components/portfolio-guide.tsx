@@ -45,7 +45,12 @@ import {
 } from "@/lib/needle-routing";
 import { checkRouting } from "@/lib/check-routing";
 import { readPromptUsage, type PromptUsage } from "@/lib/prompt-usage";
-import { original, restoreView, type View } from "@/lib/view-plan";
+import {
+  original,
+  restoreView,
+  selectProject,
+  type View,
+} from "@/lib/view-plan";
 import {
   trackPortfolioEvent as track,
   guideTiming,
@@ -158,15 +163,11 @@ export function PortfolioGuide({
   remoteEnabled = false,
   work,
   writing,
-  about,
 }: Sections & { preview?: boolean; remoteEnabled?: boolean }) {
   const router = useRouter();
   const breached = useBreachMode();
   const [arranging, startLayout] = useTransition();
-  const sections = useMemo(
-    () => ({ work, writing, about }),
-    [work, writing, about],
-  );
+  const sections = useMemo(() => ({ work, writing }), [work, writing]);
   const [routing] = useState(() => new RoutingSession(remoteEnabled));
   const [promptTokens, setPromptTokens] = useState<PromptUsage>();
   const [failureCounts, setFailureCounts] = useState<
@@ -203,7 +204,7 @@ export function PortfolioGuide({
     () => ({
       ...view,
       intentId,
-      pick: (project: number) => save({ ...view, project }),
+      pick: (project: number) => save(selectProject(view, project)),
     }),
     [view, intentId],
   );

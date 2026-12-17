@@ -1,5 +1,11 @@
 "use client";
-import { useContext, useState, useEffect, type ReactNode } from "react";
+import {
+  useContext,
+  useState,
+  useEffect,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import {
   ArrowUpRight,
   FileText,
@@ -29,7 +35,7 @@ export function Panel({
   id: string;
   title: string;
   children: ReactNode;
-  source?: "GitHub" | "Résumé" | null;
+  source?: "GitHub" | "Résumé" | ReactElement | null;
 }) {
   return (
     <section className="wrap insight-panel" id={id} data-portfolio-view={id}>
@@ -38,7 +44,7 @@ export function Panel({
           {title}
           <span>.</span>
         </h2>
-        {source && (
+        {typeof source === "string" ? (
           <a
             href={source === "GitHub" ? profile.github : profile.resume}
             {...analyticsAttributes("guide_action", id, "source")}
@@ -46,6 +52,8 @@ export function Panel({
             {source}
             <ArrowUpRight size={17} />
           </a>
+        ) : (
+          source
         )}
       </header>
       {children}

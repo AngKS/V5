@@ -90,8 +90,7 @@ main[data-layout="show_resume"] .guide-career .career-overview {
 }
 .repo-desk a,
 .project-readme strong,
-.guide-results a,
-.repo-jump {
+.guide-results a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -123,8 +122,7 @@ main[data-layout="show_resume"] .guide-career .career-overview {
   margin-top: 28px;
 }
 .guide-projects a:hover,
-.guide-results a:hover,
-.repo-jump:hover {
+.guide-results a:hover {
   text-decoration: underline;
 }
 .guide-dialog footer .guide-reset + .guide-reset {
@@ -187,7 +185,8 @@ main[data-layout="show_resume"] .guide-career .career-overview {
 .story-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: clamp(20px, 2.8vw, 40px);
+  --story-gap: clamp(20px, 2.8vw, 40px);
+  column-gap: var(--story-gap);
 }
 .story-grid > [data-section] {
   min-width: 0;
@@ -224,7 +223,6 @@ main[data-layout="show_resume"] .guide-career .career-overview {
     .guide-results,
     .guide-career,
     .writing,
-    .about,
     .insight-panel,
     .portfolio
   )
@@ -244,13 +242,7 @@ main[data-layout="show_resume"] .guide-career .career-overview {
   color: var(--accent);
 }
 .story-grid
-  :is(
-    .insight-panel header,
-    .career-heading,
-    .writing-grid,
-    .section-heading,
-    .about-title
-  ),
+  :is(.insight-panel header, .career-heading, .writing-grid, .section-heading),
 .story-grid :is(.guide-projects, .guide-results) h2.comic-heading {
   margin-bottom: 22px;
 }
@@ -451,27 +443,6 @@ main[data-layout="show_resume"] .guide-career .career-overview {
   color: var(--accent);
   font-weight: 600;
 }
-.story-grid .about-grid {
-  display: block;
-}
-.story-grid .about-title br {
-  display: none;
-}
-.story-grid .about-title .comic-ink:first-child {
-  margin-right: 0.15em;
-}
-.story-grid .about-grid > div:last-child {
-  column-count: 2;
-  column-gap: 44px;
-}
-.story-grid .about-grid .body-copy {
-  font: 19px/1.5 var(--serif);
-  color: var(--ink);
-  margin: 0 0 14px;
-}
-.story-grid .about-grid .text-link {
-  margin-top: 10px;
-}
 @media (min-width: 990px) {
   .story-grid > [data-span="8"] {
     grid-column: span 8;
@@ -580,7 +551,6 @@ main[data-layout="show_resume"] .guide-career .career-overview {
       .guide-results,
       .guide-career,
       .writing,
-      .about,
       .insight-panel,
       .portfolio
     )
@@ -597,8 +567,7 @@ main[data-layout="show_resume"] .guide-career .career-overview {
       .insight-panel header,
       .career-heading,
       .writing-grid,
-      .section-heading,
-      .about-title
+      .section-heading
     ),
   .story-grid :is(.guide-projects, .guide-results) h2.comic-heading {
     margin-bottom: 16px;
@@ -627,9 +596,6 @@ main[data-layout="show_resume"] .guide-career .career-overview {
   }
   .story-grid .insight-measures dd:last-child {
     font-size: 14px;
-  }
-  .story-grid .about-grid > div:last-child {
-    column-count: 1;
   }
   .story-grid .career-chapter summary {
     gap: 8px;

@@ -31,6 +31,7 @@ import {
   CasePanel,
   ArchivePanel,
 } from "./resume-panels";
+import { AboutPanel } from "./about-panel";
 import { SkillsPanel } from "./skills-panel";
 import { PreviewButton } from "./live-preview";
 import { type Sections, useGuideLayout } from "./guide-layout";
@@ -302,8 +303,13 @@ const slot = (name: string, key: keyof Sections) =>
     component: () => useContext(Slots)?.[key] ?? null,
   });
 const Work = slot("Work", "work"),
-  Bio = slot("Bio", "about"),
   Writing = slot("Writing", "writing");
+const Bio = defineComponent({
+  name: "Bio",
+  description: "Biography and profile-specific work",
+  props: z.object({}),
+  component: AboutPanel,
+});
 const Career = defineComponent({
   name: "Career",
   description: "Employment history",

@@ -6,6 +6,14 @@ export const profile = {
   medium: "https://medium.com/@bleb",
   resume: "/resume.pdf",
 };
+export const biography = {
+  lead: "I study how computer vision models make predictions.",
+  research:
+    "In an experiment on Parkinson's disease, I used heatmaps to see which parts of a hand-drawn spiral affected the result.",
+  work: "I led a move to Amazon Web Services for an Army logistics team. At GroundCrew.io, I design how clients sign up and submit documents.",
+  study:
+    "I lead the AI Interest Group at the Singapore University of Technology and Design. I expect to graduate in 2029.",
+};
 export type Experience = {
   role: string;
   company: string;

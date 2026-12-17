@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Icon } from "@/components/icon";
 import { ProjectsCarousel } from "@/components/projects-carousel";
 import { WritingList } from "@/components/writing-list";
-import { profile } from "@/content/profile";
+import { biography, profile } from "@/content/profile";
 import { getWriting } from "@/lib/content";
 export function WorkSection() {
   return (
@@ -60,18 +60,10 @@ export function AboutSection({
           </div>
           <div>
             <p className="body-copy">
-              I study how computer vision models make predictions. In an
-              experiment on Parkinson&apos;s disease, I used heatmaps to see
-              which parts of a hand-drawn spiral affected the result.
+              {biography.lead} {biography.research}
             </p>
-            <p className="body-copy">
-              I led a move to Amazon Web Services for an Army logistics team. At
-              GroundCrew.io, I design how clients sign up and submit documents.
-            </p>
-            <p className="body-copy">
-              I lead the AI Interest Group at the Singapore University of
-              Technology and Design. I expect to graduate in 2029.
-            </p>
+            <p className="body-copy">{biography.work}</p>
+            <p className="body-copy">{biography.study}</p>
             <a
               className="text-link"
               href={profile.resume}

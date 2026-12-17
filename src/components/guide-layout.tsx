@@ -4,7 +4,6 @@ import { original } from "@/lib/view-plan";
 
 export type Sections = {
   work: ReactNode;
-  about: ReactNode;
   writing: ReactNode;
 };
 export const GuideLayout = createContext({

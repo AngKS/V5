@@ -20,20 +20,6 @@
 .guide-download::-moz-progress-bar {
   background: var(--accent);
 }
-.play-lens {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin-top: 32px;
-}
-.play-lens:has(aside) {
-  grid-template-areas: "copy portrait";
-  grid-template-columns: minmax(0, 1fr) minmax(230px, 340px);
-  gap: 32px;
-  align-items: center;
-}
-.play-lens .profile-lens {
-  min-width: 0;
-}
 .guide-reset {
   background: none;
   color: var(--accent);
@@ -952,10 +938,6 @@ body:has(.guide-dialog[open]) {
     margin-top: 12px;
     font-size: 19px;
   }
-  .play-lens:has(aside) {
-    grid-template-areas: "copy" "portrait";
-    grid-template-columns: 1fr;
-  }
 }
 @media (max-width: 480px) {
   .playground[data-layout] .play-bar {
@@ -1108,12 +1090,7 @@ body:has(.guide-dialog[open]) {
 }
 .cyber-breach
   .playground
-  :is(
-    .guide-dialog,
-    .guide-illustration,
-    .play-composer,
-    .panda-shuffle [role="tooltip"]
-  ) {
+  :is(.guide-dialog, .play-composer, .panda-shuffle [role="tooltip"]) {
   border-color: var(--frame);
   box-shadow: var(--shadow);
 }
@@ -1204,5 +1181,21 @@ body:has(.guide-dialog[open]) {
   }
   .cyber-breach .playground .play-bar .ui-button--icon {
     width: 38px;
+  }
+}
+
+@media (max-width: 345px) {
+  .cyber-breach .playground[data-layout] .play-bar {
+    gap: 0;
+  }
+  .cyber-breach .playground[data-layout] .play-bar > a.ui-button:first-child {
+    width: 38px;
+  }
+  .cyber-breach .playground[data-layout] .play-bar .profile-switch {
+    font-size: 12px;
+  }
+  .cyber-breach .playground #about header h2 {
+    font-size: 22px;
+    align-content: center;
   }
 }
