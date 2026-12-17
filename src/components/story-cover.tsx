@@ -5,6 +5,7 @@ import { motion, useReducedMotion, useScroll } from "motion/react";
 import { ArrowUpRight, List } from "lucide-react";
 import { Item } from "@radix-ui/react-dropdown-menu";
 import { profile } from "@/content/profile";
+import { jobs, cases, skillAreas } from "@/lib/resume-stories";
 import { blocks, type Block, type View } from "@/lib/view-plan";
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { Button } from "./ui/button";
@@ -28,6 +29,17 @@ const stories = {
   Recent: ["Recent activity", "recent", "Recent work on GitHub", "experiment"],
   Languages: ["Repositories", "languages", "The GitHub catalog", "create"],
   Metrics: ["Key figures", "metrics", "The work in numbers", "collaborate"],
+  Leadership: ["Leadership", "leadership", "Leading a team", "collaborate"],
+  Achievements: ["Achievements", "achievements", "On the podium", "experiment"],
+  Skills: ["Technical skills", "skills", "Tools of the trade", "create"],
+  Education: ["Education", "education", "From polytechnic to SUTD", "observe"],
+  CaseStudy: [
+    "Project walkthrough",
+    "case-study",
+    "How it works",
+    "experiment",
+  ],
+  Archive: ["Project archive", "archive", "From the archives", "create"],
   Career: ["Experience", "experience", "From logistics to AI", "observe"],
   Work: ["Selected work", "portfolio", "Projects in focus", "experiment"],
   Writing: ["Writing", "writing", "Notes from Kah Shin", "focus"],
@@ -146,6 +158,15 @@ export function AgreementArt() {
 
 function headline(view: View, first: Block, question: string) {
   if (question.endsWith("?") && question.length <= 64) return question;
+  if (view.spotlight) {
+    const job = jobs.find((j) => j.id === view.spotlight);
+    if (first === "Career" && job)
+      return job.id === "intern" ? "Internship at FWD" : "At " + job.org;
+    const project = cases.find((p) => p.id === view.spotlight);
+    if (first === "CaseStudy" && project) return "Inside " + project.name;
+    const skill = skillAreas.find((s) => s.id === view.spotlight);
+    if (first === "Skills" && skill) return skill.title;
+  }
   if (first === "Sources" && view.matches?.length) {
     const repos = view.matches.filter((id) => id.startsWith("repo."));
     if (!repos.length) return "From the résumé";

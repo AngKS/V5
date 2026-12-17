@@ -67,8 +67,8 @@ export function failureReason(response: Response): Failure {
 // High precision layout vocabulary is a separate local path. A weak Needle
 // guess is never credited as a model decision just because a rule matched.
 const layoutTopics = [
-  /\b(recruiters?|hiring|hire|resume|cv|job history|work history|experience|career|leadership|education|qualifications|skills?|mindef|army|fwd|apple|groundcrew|sutd|degree)\b|résumé/i,
-  /\b(engineering manager|github|code|tech stack|architecture|machine learning|computer vision|infrastructure|repositories|repository|repos?|projects?|contributions?|contributed|commits?|pull requests?|programming languages?|stars?|starred|lychee|sundown|demos?)\b/i,
+  /\b(recruiters?|hiring|hire|resume|cv|job history|work history|experience|career|roles?|internship|leadership|awards?|nominations?|grants?|achievements?|competitions?|hackathons?|president|cto|co-?founder|polytechnic|diploma|academic|education|coursework|qualifications|hacksingapore|polyhack|skills?|mindef|army|fwd|apple|groundcrew|sutd|degree)\b|résumé/i,
+  /\b(engineering manager|github|code|tech stack|architecture|machine learning|computer vision|infrastructure|repositories|repository|repos?|projects?|contributions?|contributed|commits?|pull requests?|programming languages?|stars?|starred|lychee|dothi|sundown|demos?|readmes?|project archive)\b/i,
   /\b(business owner|client results?|impact|metrics?|outcomes?|case stud(?:y|ies)|acquisition|mocha docs)\b/i,
   /\b(exploring|explore|blog|writing|medium|articles?|posts?|hobbies|interests?)\b/i,
 ];

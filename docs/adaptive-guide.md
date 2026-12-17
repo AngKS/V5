@@ -22,6 +22,13 @@ After acknowledgement the client loads `/api/insights` and a self-hosted 2.2 MB 
 | `Contributions` | Monthly profile contributions and active days | Which month had the most GitHub contributions? |
 | `Recent` | Public push and pull request events grouped by repository | Which repos has he contributed to? |
 | `Languages` | Repository counts by primary language and the most starred projects | Which GitHub repos have the most stars? |
+| `Career` | Six selectable roles, including both stints at FWD | Show me the FWD internship |
+| `Leadership` | Team and project responsibilities | What did he lead at SUTD? |
+| `Achievements` | Grants, nominations and competition results | Show me HackSingapore |
+| `Education` | Qualifications, dates and coursework | What did he study at Singapore Polytechnic? |
+| `Skills` | Seven skill groups from the résumé | Show his DevOps skills |
+| `CaseStudy` | Three-step walkthroughs of Lychee AI, Sundown and DoThi AI | Tell me about DoThi AI |
+| `Archive` | Searchable public projects with an optional live site filter | Show live demos and READMEs |
 
 The catalog uses the public résumé extraction, public repository descriptions, topics, selected README summaries and reviewed project notes. It excludes empty, archived and forked repositories from statistics. GitHub requests use fixed endpoints with hourly revalidation. Contribution totals must match the public profile calendar. The first and last months can be partial. The calendar combines activity types and may include anonymous private activity. It cannot attribute commits to repositories. Recent work uses up to 100 public events, shows the ten busiest matching repositories and counts events rather than distinct pull requests. Missing data remains unavailable.
 
@@ -65,6 +72,12 @@ To check a deployment, run **Test routing** twice within five minutes on its pro
 - Reset clears the view and optional suggestions, leaving acceptance, counters and the cached public model intact. Clearing browser storage removes them.
 
 ## Project context
+
+The A2UI page can select a role, school, award, skill or project by a validated `spotlight` ID. Keep the display copy in `src/lib/resume-stories.ts` and the leadership and education cards in `src/components/resume-panels.tsx` aligned with the public résumé when it changes.
+
+Playground play buttons open the GitHub Website or Pages address in a sandboxed frame, or a formatted README if there is no live site. Visitors can switch between the two when both are available. The toolbar also opens the original in a new tab for sites that block framing. On phones, drag the sheet handle to resize or dismiss. Desktop and tablet use a dialog.
+
+The README route checks the name against the public AngKS catalog and only fetches from GitHub. The server caches public documents for an hour. Markdown is rendered without raw HTML, with inline images limited to GitHub hosts. Streamlit projects open the README with a separate launch link because their apps require browser storage. Visitor prompts and model output cannot set iframe URLs.
 
 Vercel AI SDK UI streams typed repository data into the project explorer. The client posts an empty object. The server fetches the same public AngKS repositories for every view, with a one-hour cache. Change the allowlist and local summaries in `src/lib/view-plan.ts`.
 

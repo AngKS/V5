@@ -198,3 +198,111 @@ body:has(.demo-panel[open]) {
     }
   }
 }
+.demo-switch {
+  display: flex;
+  align-items: center;
+  background: #fffef9;
+  border-bottom: 2px solid var(--ink);
+}
+.demo-switch button {
+  flex: 1;
+  min-height: 42px;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  cursor: pointer;
+  font-weight: 700;
+}
+.demo-switch button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+.demo-switch a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 12px;
+  background: var(--accent);
+  color: white;
+  font-weight: 700;
+}
+.demo-document {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fffef9;
+  color: var(--ink);
+  padding: clamp(18px, 4vw, 56px) max(20px, calc((100% - 760px) / 2)) 64px;
+  font:
+    18px/1.6 Georgia,
+    serif;
+  overflow-wrap: anywhere;
+  scroll-padding: 20px;
+}
+.demo-document :is(h1, h2, h3, h4) {
+  font:
+    700 30px/1.05 var(--font-display),
+    sans-serif;
+  margin: 1.2em 0 0.5em;
+}
+.demo-document h1 {
+  font-size: clamp(36px, 5vw, 62px);
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 3px double var(--ink);
+}
+.demo-document :is(ul, ol) {
+  padding-left: 24px;
+}
+.demo-document img {
+  display: block;
+  max-width: 100%;
+  max-height: 560px;
+  margin: 18px auto;
+}
+.demo-document :is(table, pre) {
+  display: block;
+  overflow: auto;
+  font-size: 15px;
+}
+.demo-document pre {
+  padding: 16px;
+  color: white;
+  background: var(--ink);
+}
+.demo-document :is(th, td) {
+  padding: 8px;
+  border: 1px solid #ccc;
+}
+.demo-document a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+:is(.insight-sources, .result-grid) h3:has(.preview-play),
+.metric-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.metric-preview a {
+  min-width: 0;
+}
+.metric-preview .preview-play,
+.result-grid .preview-play {
+  height: 30px;
+  flex-basis: 30px;
+}
+.metric-preview .preview-play svg {
+  width: 13px;
+}
+@media (max-width: 620px) {
+  .recent-work .metric-preview {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+}

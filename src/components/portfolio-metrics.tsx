@@ -7,6 +7,7 @@ import {
   GitCommitHorizontal,
   Star,
 } from "lucide-react";
+import { PreviewButton } from "./live-preview";
 import { profile } from "@/content/profile";
 import {
   type RoutingEvent,
@@ -18,7 +19,7 @@ import { useGuideLayout } from "./guide-layout";
 import "./portfolio-metrics.css";
 
 const num = (value: number) => value.toLocaleString("en-US");
-function Panel({
+export function Panel({
   id,
   title,
   children,
@@ -92,7 +93,10 @@ export function SourceCards() {
                   {fact.type}
                   <ArrowUpRight size={17} />
                 </a>
-                <h3>{fact.title}</h3>
+                <h3>
+                  {fact.title}
+                  {github && <PreviewButton repo={fact.title} />}
+                </h3>
                 {fact.detail && <small>{fact.detail}</small>}
                 <p>{fact.text}</p>
                 {project && (
@@ -224,10 +228,15 @@ export function RecentActivity() {
               {data.recent.slice(0, 10).map((row) => (
                 <tr key={row.repo}>
                   <th scope="row">
-                    <a href={"https://github.com/" + row.repo}>
-                      {row.repo}
-                      <ArrowUpRight size={16} />
-                    </a>
+                    <div className="metric-preview">
+                      <a href={"https://github.com/" + row.repo}>
+                        {row.repo}
+                        <ArrowUpRight size={16} />
+                      </a>
+                      {/^AngKS\//i.test(row.repo) && (
+                        <PreviewButton repo={row.repo.split("/")[1]} />
+                      )}
+                    </div>
                   </th>
                   <td>{row.pushes}</td>
                   <td>{row.pullRequests}</td>
@@ -292,10 +301,15 @@ export function Languages() {
                 <div key={name}>
                   <dt>
                     {stars ? (
-                      <a href={profile.github + "/" + encodeURIComponent(name)}>
-                        {name}
-                        <ArrowUpRight size={14} />
-                      </a>
+                      <div className="metric-preview">
+                        <a
+                          href={profile.github + "/" + encodeURIComponent(name)}
+                        >
+                          {name}
+                          <ArrowUpRight size={14} />
+                        </a>
+                        <PreviewButton repo={name} />
+                      </div>
                     ) : (
                       name
                     )}

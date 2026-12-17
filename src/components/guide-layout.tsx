@@ -6,7 +6,6 @@ export type Sections = {
   work: ReactNode;
   about: ReactNode;
   writing: ReactNode;
-  career: ReactNode;
 };
 export const GuideLayout = createContext({
   ...original,

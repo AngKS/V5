@@ -24,6 +24,12 @@ export function projectWebsite(value: unknown): string | null {
 export const initialHeight = 72;
 export const minimumHeight = 32;
 
+// Streamlit needs third-party storage that is unavailable in the preview
+// sandbox. Keep its original link usable while reading the project in place.
+export function standaloneDemo(url: string | null) {
+  return !!url && new URL(url).hostname.endsWith(".streamlit.app");
+}
+
 // Retain the chosen height on slow drags. Only a deliberate flick or
 // dragging well below the minimum should dismiss the sheet.
 export function settleSheet(height: number, travel: number, velocity: number) {

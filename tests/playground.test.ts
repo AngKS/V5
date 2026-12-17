@@ -101,7 +101,11 @@ test("every typed message waits for Needle and only an uncertain decision reques
           ? ["infer", "llm_handoff", "request", "llm_success"]
           : ["infer", "needle_unavailable"],
     );
-    assert.equal(blocks(response.view)[0], result === sure ? "Career" : "Work");
+    assert.equal(
+      blocks(response.view)[0],
+      result === sure ? "Career" : result === null ? "CaseStudy" : "Work",
+    );
+    if (result === null) assert.equal(response.view.spotlight, "sundown");
   }
 });
 

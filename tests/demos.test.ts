@@ -1,7 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { projectWebsite, settleSheet } from "../src/lib/demos";
+import { projectWebsite, settleSheet, standaloneDemo } from "../src/lib/demos";
 import { repoIndex, sources } from "../src/lib/view-plan";
+
+test("the Streamlit launch link is limited to Streamlit hosts", () => {
+  assert.ok(standaloneDemo("https://angks-sutd-ctd.streamlit.app/"));
+  assert.equal(standaloneDemo("https://angks.github.io/DSAA_CA1/"), false);
+  assert.equal(
+    standaloneDemo("https://demo.streamlit.app.example.org/"),
+    false,
+  );
+  assert.equal(standaloneDemo(null), false);
+});
 
 test("use GitHub Website values, normalizing bare hostnames and HTTP to HTTPS", () => {
   assert.equal(

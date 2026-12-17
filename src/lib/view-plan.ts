@@ -1,3 +1,4 @@
+import { spotlights, type Spotlight } from "./resume-stories";
 import type { UIMessage } from "ai";
 
 export const sources = [
@@ -49,7 +50,7 @@ export const sources = [
     summary: "A bounty wall for SUTD’s version control workshop.",
     detail:
       "Each poster on the wall came from a participant’s GitHub pull request.",
-    keywords: /\bgit[ -]?gud\b|bounty wall|live demos?/i,
+    keywords: /\bgit[ -]?gud\b|bounty wall/i,
   },
   {
     repo: "SUTD-ReQuest",
@@ -90,6 +91,12 @@ export const catalog = [
   "Recent",
   "Languages",
   "Metrics",
+  "Leadership",
+  "Achievements",
+  "Education",
+  "Skills",
+  "CaseStudy",
+  "Archive",
 ] as const;
 export const factID = /^(?:cv\.\d{1,4}|repo\.[\w.-]{1,100})$/;
 export type Block = (typeof catalog)[number];
@@ -97,6 +104,7 @@ export type View = {
   layout: number;
   project: number;
   focus: number;
+  spotlight?: Spotlight;
   pinned?: boolean;
   order?: Block[];
   stories?: number[];
@@ -119,6 +127,7 @@ export function restoreView(saved: string | null): View {
         layout: v.layout,
         project: v.project,
         focus: v.focus,
+        ...(spotlights.includes(v.spotlight) ? { spotlight: v.spotlight } : {}),
         ...(v.pinned === true ? { pinned: true } : {}),
         ...(v.starred === true ? { starred: true } : {}),
         ...(Array.isArray(v.matches) &&
@@ -143,19 +152,43 @@ export function restoreView(saved: string | null): View {
   return original;
 }
 const plans = [
-  ["Career", "Metrics", "Evidence", "Work", "Repos", "Bio", "Writing"],
+  [
+    "Career",
+    "Metrics",
+    "Leadership",
+    "Achievements",
+    "Education",
+    "Skills",
+    "Work",
+    "Repos",
+    "Bio",
+    "Writing",
+  ],
   [
     "Repos",
     "Contributions",
     "Languages",
+    "CaseStudy",
+    "Archive",
+    "Skills",
     "Work",
     "Evidence",
     "Writing",
     "Career",
     "Bio",
   ],
-  ["Evidence", "Metrics", "Work", "Repos", "Bio", "Career", "Writing"],
-  ["Writing", "Repos", "Bio", "Work", "Career"],
+  [
+    "Evidence",
+    "Metrics",
+    "CaseStudy",
+    "Leadership",
+    "Work",
+    "Repos",
+    "Bio",
+    "Career",
+    "Writing",
+  ],
+  ["Writing", "Archive", "Repos", "Bio", "Work", "Career"],
 ] as const;
 
 export function blocks(view: View): Block[] {

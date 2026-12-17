@@ -19,6 +19,7 @@ export type ProjectPage = {
 };
 type Repo = {
   name: string;
+  has_pages?: boolean;
   topics?: string[];
   homepage?: string | null;
   description: string | null;
@@ -86,10 +87,25 @@ async function fetchCatalog() {
   return repos;
 }
 
+export async function publicRepository(name: string) {
+  return (await fetchCatalog()).some((repo) => repo.name === name);
+}
+
+function homepage(repo: Repo) {
+  const website = projectWebsite(repo.homepage);
+  if (website && !/(^|\.)github\.com$/i.test(new URL(website).hostname))
+    return website;
+  if (!repo.has_pages || !/^([\w-][\w.-]{0,99})$/.test(repo.name)) return null;
+  return (
+    "https://angks.github.io/" +
+    (repo.name.toLowerCase() === "angks.github.io" ? "" : repo.name + "/")
+  );
+}
+
 export async function fetchProjectHomepages() {
   const homepages: Record<string, string> = Object.create(null);
   for (const repo of await fetchCatalog()) {
-    const website = projectWebsite(repo.homepage);
+    const website = homepage(repo);
     if (website) homepages[repo.name] = website;
   }
   return homepages;
@@ -135,7 +151,7 @@ export async function fetchRankedProjects() {
         }
         result.push({
           repo: repo.name,
-          homepage: projectWebsite(repo.homepage),
+          homepage: homepage(repo),
           url: `https://github.com/AngKS/${encodeURIComponent(repo.name)}`,
           description:
             repo.description ||

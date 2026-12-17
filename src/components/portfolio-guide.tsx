@@ -69,7 +69,7 @@ const labels: Record<RoutingEvent, string> = {
 };
 const quickReads = [
   ["GitHub activity", "How active is Kah Shin on GitHub?"],
-  ["Compare projects", "Compare the repositories Layer and MelonSpeak"],
+  ["Live demos", "Show live demos and READMEs"],
   ["Leadership", "What does the résumé say about leadership?"],
 ] as const;
 

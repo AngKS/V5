@@ -8,6 +8,7 @@ import {
   type Block,
   type View,
 } from "./view-plan";
+import { spotlights, resumeStory, storyAnswer } from "./resume-stories";
 import { match, projectMatch, routes } from "./guide";
 
 export const profiles = [
@@ -56,6 +57,7 @@ export function updateSurface(view: View, answer: string) {
           component: "Page",
           children,
           layout: view.layout,
+          ...(view.spotlight ? { spotlight: view.spotlight } : {}),
           project: view.project,
           focus: view.focus,
           stories: view.stories ?? [],
@@ -74,6 +76,7 @@ const root = z.strictObject({
   children: z.array(block).min(1).max(catalog.length),
   layout: z.number().int().min(0).max(3),
   project: z.number().int().min(0).max(2),
+  spotlight: z.enum(spotlights).optional(),
   focus: z
     .number()
     .int()
@@ -110,6 +113,7 @@ export function readSurface(data: unknown) {
       focus,
       order,
       stories,
+      ...(page.spotlight ? { spotlight: page.spotlight } : {}),
       ...(page.matches?.length ? { matches: page.matches } : {}),
       ...(page.starred ? { starred: true } : {}),
     },
@@ -131,7 +135,8 @@ export function localView(text: string, previous: View, explicit = -1): View {
         : layout === 2
           ? 2
           : 0;
-  const order: Block[] = [];
+  const story = resumeStory(text);
+  const order: Block[] = story ? [story.block] : [];
   if (text) {
     if (
       /\b(push(?:es|ed)?|pull requests?|prs|contributed|recent (?:work|github|activity|contributions?))\b/i.test(
@@ -181,12 +186,15 @@ export function localView(text: string, previous: View, explicit = -1): View {
     layout,
     project,
     focus,
-    order,
+    order: [...new Set(order)],
+    ...(story?.spotlight ? { spotlight: story.spotlight } : {}),
     ...(/\b(stars?|starred)\b/i.test(text) ? { starred: true } : {}),
   };
 }
 export function localAnswer(view: View) {
   const first = blocks(view)[0];
+  const lead = storyAnswer(view, first);
+  if (lead) return lead;
   if (first === "Recent")
     return "Recent public pushes and pull request events from GitHub.";
   if (first === "Contributions")

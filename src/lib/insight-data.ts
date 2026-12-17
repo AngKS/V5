@@ -140,8 +140,9 @@ export function publicFacts(projects: Repository[]) {
     const project = projects.find((p) => p.name === name);
     const curated = sources.find((s) => s.repo === name);
     const text =
-      readmes.get(name) ??
-      (curated ? curated.summary + " " + curated.detail : project?.description);
+      project?.description ||
+      readmes.get(name) ||
+      (curated ? curated.summary + " " + curated.detail : "");
     facts.push({
       id: "repo." + name,
       title: name,

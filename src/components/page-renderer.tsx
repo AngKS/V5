@@ -21,6 +21,15 @@ import {
   Newspaper,
   Braces,
 } from "lucide-react";
+import {
+  CareerPanel,
+  LeadershipPanel,
+  AchievementsPanel,
+  EducationPanel,
+  SkillsPanel,
+  CasePanel,
+  ArchivePanel,
+} from "./resume-panels";
 import { PreviewButton } from "./live-preview";
 import { type Sections, useGuideLayout } from "./guide-layout";
 import { selectedWork } from "@/content/profile";
@@ -248,7 +257,12 @@ function Outcomes() {
             const item = selectedWork[i];
             return (
               <article key={item.id}>
-                <h3>{item.name}</h3>
+                <h3>
+                  {item.name}
+                  {item.repo && (
+                    <PreviewButton repo={item.repo} name={item.name} />
+                  )}
+                </h3>
                 <strong>
                   {layout === 1 ? item.contribution : item.outcome}
                 </strong>
@@ -291,9 +305,7 @@ const Career = defineComponent({
   name: "Career",
   description: "Employment history",
   props: z.object({}),
-  component: () => (
-    <section className="wrap guide-career">{useContext(Slots)?.career}</section>
-  ),
+  component: CareerPanel,
 });
 const Repos = defineComponent({
   name: "Repos",
@@ -337,6 +349,42 @@ const Metrics = defineComponent({
   props: z.object({}),
   component: KeyFigures,
 });
+const Leadership = defineComponent({
+  name: "Leadership",
+  description: "Team leadership and responsibilities",
+  props: z.object({}),
+  component: LeadershipPanel,
+});
+const Education = defineComponent({
+  name: "Education",
+  description: "Education and qualifications",
+  props: z.object({}),
+  component: EducationPanel,
+});
+const Skills = defineComponent({
+  name: "Skills",
+  description: "Skills listed on the résumé",
+  props: z.object({}),
+  component: SkillsPanel,
+});
+const Achievements = defineComponent({
+  name: "Achievements",
+  description: "Grants, nominations and competitions",
+  props: z.object({}),
+  component: AchievementsPanel,
+});
+const CaseStudy = defineComponent({
+  name: "CaseStudy",
+  description: "Project implementation and outcomes",
+  props: z.object({}),
+  component: CasePanel,
+});
+const Archive = defineComponent({
+  name: "Archive",
+  description: "Searchable public GitHub catalog",
+  props: z.object({}),
+  component: ArchivePanel,
+});
 const Page = defineComponent({
   name: "Page",
   description: "Portfolio sections in reading order",
@@ -354,6 +402,12 @@ const Page = defineComponent({
         Recent.ref,
         Languages.ref,
         Metrics.ref,
+        Leadership.ref,
+        Education.ref,
+        Skills.ref,
+        Achievements.ref,
+        CaseStudy.ref,
+        Archive.ref,
       ]),
     ),
   }),
@@ -376,6 +430,12 @@ const library = createLibrary({
     Recent,
     Languages,
     Metrics,
+    Leadership,
+    Education,
+    Skills,
+    Achievements,
+    CaseStudy,
+    Archive,
   ],
   root: "Page",
 });

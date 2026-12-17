@@ -24,19 +24,69 @@ import {
   initialHeight,
   minimumHeight,
   projectWebsite,
+  standaloneDemo,
   settleSheet,
 } from "@/lib/demos";
 import {
   analyticsAttributes,
   trackPortfolioEvent,
 } from "@/lib/portfolio-analytics";
+import dynamic from "next/dynamic";
 import "./live-preview.css";
 
-type Website = { repo: string; name: string; url: string };
+const ProjectDocument = dynamic(() => import("./project-document"), {
+  loading: () => <p role="status">Opening README…</p>,
+});
+const documents = new Map<
+  string,
+  { expires: number; data: Promise<string | null> }
+>();
+function loadDocument(repo: string) {
+  const active = documents.get(repo);
+  if (active && active.expires > Date.now()) return active.data;
+  const data = fetch("/api/projects/readme?repo=" + encodeURIComponent(repo), {
+    signal: AbortSignal.timeout(12000),
+  })
+    .then(async (response) =>
+      response.ok &&
+      response.headers.get("content-type")?.startsWith("text/plain")
+        ? (await response.text()).trim() || null
+        : null,
+    )
+    .catch(() => null);
+  documents.set(repo, { expires: Date.now() + 300000, data });
+  return data;
+}
+function useDocument(repo: string, enabled: boolean) {
+  const [document, setDocument] = useState<{
+    repo: string;
+    data: string | null;
+  }>();
+  useEffect(() => {
+    if (!enabled) return;
+    let current = true;
+    void loadDocument(repo).then((data) => {
+      if (current) setDocument({ repo, data });
+    });
+    return () => {
+      current = false;
+    };
+  }, [repo, enabled]);
+  return enabled && document?.repo === repo ? document.data : null;
+}
+
+type Website = {
+  repo: string;
+  name: string;
+  url: string | null;
+  readme: string | null;
+  playground: boolean;
+};
 const Preview = createContext<{
   websites: Record<string, string>;
+  playground: boolean;
   show: (site: Website) => void;
-}>({ websites: {}, show: () => {} });
+}>({ websites: {}, playground: false, show: () => {} });
 
 export function PreviewProvider({
   children,
@@ -65,11 +115,23 @@ export function PreviewProvider({
     );
   }
   return (
-    <Preview.Provider value={{ websites, show }}>
+    <Preview.Provider value={{ websites, show, playground: view >= 0 }}>
       {children}
-      {site && <PreviewDialog site={site} close={() => setSite(null)} />}
+      {site && (
+        <PreviewDialog
+          site={{
+            ...site,
+            url: site.url ?? projectWebsite(websites[site.repo]),
+          }}
+          close={() => setSite(null)}
+        />
+      )}
     </Preview.Provider>
   );
+}
+
+export function useWebsites() {
+  return useContext(Preview).websites;
 }
 
 export function PreviewButton({
@@ -81,26 +143,25 @@ export function PreviewButton({
   name?: string;
   homepage?: string | null;
 }) {
-  const { websites, show } = useContext(Preview);
-  const url = projectWebsite(
-    homepage === undefined ? websites[repo] : homepage,
-  );
-  if (!url) return null;
+  const { websites, show, playground } = useContext(Preview);
+  const readme = useDocument(repo, playground);
+  const url = projectWebsite(homepage ?? websites[repo]);
+  if (!url && !readme) return null;
   return (
     <button
       type="button"
       className="preview-play"
       aria-label={`Preview ${name}`}
-      title={`Preview ${name}`}
+      title={url ? `Preview ${name}` : `Read ${name} README`}
       aria-haspopup="dialog"
-      onClick={() => show({ repo, name, url })}
+      onClick={() => show({ repo, name, url, readme, playground })}
     >
       <Play size={16} fill="currentColor" aria-hidden />
     </button>
   );
 }
 
-function Frame({ site }: { site: Website }) {
+function Frame({ site }: { site: Website & { url: string } }) {
   const [state, setState] = useState<"loading" | "slow" | "loaded">("loading");
   useEffect(() => {
     if (state !== "loading") return;
@@ -155,6 +216,13 @@ function PreviewDialog({ site, close }: { site: Website; close: () => void }) {
   const [height, setHeight] = useState(initialHeight);
   const [compact, setCompact] = useState(false);
   const [revision, reload] = useState(0);
+  const external = site.playground && standaloneDemo(site.url);
+  const [reading, setReading] = useState(!site.url || external);
+  const document = useDocument(site.repo, site.playground) ?? site.readme;
+  const href =
+    reading || !site.url
+      ? "https://github.com/AngKS/" + site.repo + "#readme"
+      : site.url;
   const full = height === 100;
   useLayoutEffect(() => {
     const dialog = panel.current!;
@@ -223,7 +291,9 @@ function PreviewDialog({ site, close }: { site: Website; close: () => void }) {
   }
   const toggleLabel = full ? "Restore preview" : "Expand preview";
   const widthLabel = compact ? "Full width" : "Mobile width";
-  const linkLabel = "Open site in a new tab";
+  const linkLabel = reading
+    ? "Open README on GitHub"
+    : "Open site in a new tab";
   return (
     <dialog
       ref={panel}
@@ -271,23 +341,28 @@ function PreviewDialog({ site, close }: { site: Website; close: () => void }) {
       <div className="demo-toolbar">
         <div>
           <strong>{site.name}</strong>
-          <small>{new URL(site.url).hostname}</small>
+          <small>{reading ? "GitHub · README" : new URL(href).hostname}</small>
         </div>
-        <button
-          className="demo-size"
-          aria-label={widthLabel}
-          title={widthLabel}
-          onClick={() => setCompact(!compact)}
-        >
-          {compact ? <Monitor /> : <Smartphone />}
-        </button>
-        <button
-          aria-label="Reload preview"
-          title="Reload"
-          onClick={() => reload((n) => n + 1)}
-        >
-          <RotateCw />
-        </button>
+        {!reading && (
+          <>
+            {" "}
+            <button
+              className="demo-size"
+              aria-label={widthLabel}
+              title={widthLabel}
+              onClick={() => setCompact(!compact)}
+            >
+              {compact ? <Monitor /> : <Smartphone />}
+            </button>
+            <button
+              aria-label="Reload preview"
+              title="Reload"
+              onClick={() => reload((n) => n + 1)}
+            >
+              <RotateCw />
+            </button>{" "}
+          </>
+        )}
         <button
           aria-label={toggleLabel}
           title={toggleLabel}
@@ -303,7 +378,7 @@ function PreviewDialog({ site, close }: { site: Website; close: () => void }) {
           {full ? <Minimize2 /> : <Maximize2 />}
         </button>
         <a
-          href={site.url}
+          href={href}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={linkLabel}
@@ -324,7 +399,63 @@ function PreviewDialog({ site, close }: { site: Website; close: () => void }) {
           <X />
         </button>
       </div>
-      <Frame key={revision} site={site} />
+      {external && site.url ? (
+        <div className="demo-switch">
+          <a
+            href={site.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            {...analyticsAttributes(
+              "outbound_clicked",
+              site.repo.toLowerCase(),
+              "preview",
+            )}
+          >
+            Open app on Streamlit <ArrowUpRight size={16} />
+          </a>
+        </div>
+      ) : (
+        site.url &&
+        document && (
+          <div
+            role="group"
+            className="demo-switch"
+            aria-label="Preview content"
+          >
+            <button
+              aria-pressed={!reading}
+              onClick={() => setReading(false)}
+              {...analyticsAttributes(
+                "interface_action",
+                "preview_site",
+                "preview",
+              )}
+            >
+              Live site
+            </button>
+            <button
+              aria-pressed={reading}
+              onClick={() => setReading(true)}
+              {...analyticsAttributes(
+                "interface_action",
+                "preview_readme",
+                "preview",
+              )}
+            >
+              README
+            </button>
+          </div>
+        )
+      )}
+      {reading && document ? (
+        <ProjectDocument repo={site.repo} markdown={document} />
+      ) : external ? (
+        <p className="demo-document">
+          {site.name} needs a separate tab to use browser storage.
+        </p>
+      ) : site.url ? (
+        <Frame key={revision} site={{ ...site, url: site.url }} />
+      ) : null}
     </dialog>
   );
 }

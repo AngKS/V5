@@ -1,6 +1,7 @@
 import type { Encoder } from "./embeddings";
 import { languageStats, type Fact, type Insights } from "./insight-data";
 import { type Block, type View, sources } from "./view-plan";
+import { resumeStory } from "./resume-stories";
 import { localAnswer } from "./playground";
 
 const stop = new Set(
@@ -50,18 +51,32 @@ function terms(text: string) {
 function compact(text: string) {
   return text.toLowerCase().replace(/[^\da-z]/g, "");
 }
+// Presentation words don't identify a repository. Keep the distinguishing
+// terms (e.g. "Morse") for both keyword coverage and the embedding.
+function queryTerms(query: string) {
+  const words = terms(query);
+  return /\b(readmes?|demos?|github pages|project archive)\b/i.test(query)
+    ? words.filter(
+        (word) =>
+          !/^(live|demos?|readmes?|pages|archive|all|older|open|view|play|try)$/.test(
+            word,
+          ),
+      )
+    : words;
+}
 // Hybrid retrieval: dense similarity for paraphrases, token coverage and
 // identity matches for uncommon repository names and technical acronyms.
 export function searchFacts(query: string, facts: Fact[], encode?: Encoder) {
-  const tokens = [...new Set(terms(query))];
+  const tokens = [...new Set(queryTerms(query))];
   const expanded = concepts
     .filter(([pattern]) => pattern.test(query))
     .flatMap(([, words]) => words.split(" "));
   const needle = compact(query);
   const vector = encode?.([...tokens, ...expanded]);
-  const github = /\b(github|repos?|repositor(?:y|ies)|open source)\b/i.test(
-    query,
-  );
+  const github =
+    /\b(github|repos?|repositor(?:y|ies)|open source|readmes?|live demos?)\b/i.test(
+      query,
+    );
   const resume = /résumé|\b(resume|cv|job|career|employment|employer)\b/i.test(
     query,
   );
@@ -306,6 +321,20 @@ export function localInsight(
   const first = view.order?.[0];
   const matches = searchFacts(query, data.facts, encoder);
   const lead = matches[0];
+  // A named demo should lead with its own play button even if the question
+  // also contains the words that ordinarily open the whole archive.
+  const showProject =
+    first === "Archive" &&
+    lead?.type === "GitHub" &&
+    (compact(query).includes(compact(lead.title)) ||
+      queryTerms(query).some((word) =>
+        terms(lead.title + " " + lead.text).includes(word),
+      ));
+  if (first && resumeStory(query)?.block === first && !showProject)
+    return {
+      view: { ...view, matches: matches.map((f) => f.id) },
+      answer: localAnswer(view),
+    };
   let answer = localAnswer(view);
   const order: Block[] = [...(view.order ?? [])];
   if (first === "Contributions") answer = activityAnswer(query, data);

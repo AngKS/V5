@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PortfolioGuide } from "@/components/portfolio-guide";
-import { CareerOverview } from "@/components/career-overview";
 import {
   WorkSection,
   WritingSection,
@@ -20,7 +19,6 @@ export default function Playground() {
       remoteEnabled={process.env.VERCEL === "1"}
       work={<WorkSection />}
       writing={<WritingSection />}
-      career={<CareerOverview />}
       about={
         <AboutSection>
           <div className="play-lens">
