@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useState } from "react";
+import { memo, createContext, useContext, useEffect, useState } from "react";
 import {
   createLibrary,
   defineComponent,
@@ -36,6 +36,7 @@ import { PreviewButton } from "./live-preview";
 import { type Sections, useGuideLayout } from "./guide-layout";
 import { selectedWork } from "@/content/profile";
 import {
+  type Block,
   type RepoMessage,
   defaultSource,
   sources,
@@ -441,6 +442,21 @@ const library = createLibrary({
   ],
   root: "Page",
 });
+// OpenUI programs are constant. Context still delivers changes to the panel
+// inside the renderer, without reparsing its program on a grid move.
+const Section = memo(function Section({ name }: { name: Block }) {
+  return (
+    <Renderer
+      response={`root = Page([${name}()])`}
+      library={library}
+      isStreaming={false}
+      onError={(errors) => {
+        if (errors.length) trackPortfolioEvent("guide_step", "renderer_error");
+      }}
+    />
+  );
+});
+
 export default function PageRenderer({
   sections,
   puzzle,
@@ -478,6 +494,8 @@ export default function PageRenderer({
             tabIndex={-1}
             data-span={widths[i]}
             data-number={String(i + 1).padStart(2, "0")}
+            // Shuffles animate their own tiles. Measure only new answers.
+            layoutDependency={view.intentId}
             layout={reduced || puzzle ? false : "position"}
             initial={reduced || puzzle ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
@@ -487,15 +505,7 @@ export default function PageRenderer({
               layout: { duration: timing.reveal, ease: [0.22, 1, 0.36, 1] },
             }}
           >
-            <Renderer
-              response={`root = Page([${name}()])`}
-              library={library}
-              isStreaming={false}
-              onError={(errors) => {
-                if (errors.length)
-                  trackPortfolioEvent("guide_step", "renderer_error");
-              }}
-            />
+            <Section name={name} />
           </motion.div>
         ))}
       </div>

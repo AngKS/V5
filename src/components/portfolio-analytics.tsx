@@ -64,28 +64,35 @@ function observeViews() {
     if (!document.hidden)
       remaining.forEach((element) => observer.observe(element));
   };
+  const addTarget = (element: HTMLElement) => {
+    const id = element.dataset.portfolioView;
+    if (!id || seen.has(id) || remaining.has(element)) return;
+    remaining.add(element);
+    if (!document.hidden) observer.observe(element);
+  };
   const addTargets = (root: Document | Element) => {
-    for (const element of root.querySelectorAll<HTMLElement>(
-      "[data-portfolio-view]",
-    )) {
-      const id = element.dataset.portfolioView;
-      if (!id || seen.has(id) || remaining.has(element)) continue;
-      remaining.add(element);
-      if (!document.hidden) observer.observe(element);
-    }
+    if (root instanceof HTMLElement) addTarget(root);
+    root
+      .querySelectorAll<HTMLElement>("[data-portfolio-view]")
+      .forEach(addTarget);
   };
   addTargets(document);
   const content = document.querySelector("#main");
   const contentObserver =
     content &&
-    new MutationObserver(() => {
+    new MutationObserver((changes) => {
       for (const element of remaining) {
         if (element.isConnected) continue;
         observer.unobserve(element);
         cancel(element);
         remaining.delete(element);
       }
-      addTargets(content);
+      // Text updates and animation changes need no full-page DOM scan.
+      for (const change of changes) {
+        for (const node of change.addedNodes) {
+          if (node instanceof Element && node.isConnected) addTargets(node);
+        }
+      }
     });
   if (content && contentObserver)
     contentObserver.observe(content, { childList: true, subtree: true });

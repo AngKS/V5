@@ -12,7 +12,7 @@
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
-  color: #263c3e;
+  color: var(--control-ink, #263c3e);
   transition:
     background-color 120ms,
     color 120ms,
@@ -29,7 +29,7 @@
 }
 .ui-button--outline {
   border-color: #263c3e30;
-  background: #f8f6ed;
+  background: var(--breach-panel, #f8f6ed);
   box-shadow: 0 1px 2px #263c3e0d;
 }
 .ui-button--ghost {
@@ -37,10 +37,10 @@
 }
 .ui-button:hover,
 .ui-button[data-state="open"] {
-  background: #e5e9df;
+  background: var(--breach-hover, #e5e9df);
 }
 .ui-button[aria-pressed="true"] {
-  background: #dce7f6;
+  background: var(--breach-hover, #dce7f6);
   color: var(--accent);
 }
 .ui-button:focus-visible {
@@ -69,8 +69,8 @@
   border: 1px solid #263c3e26;
   border-radius: 10px;
   padding: 5px;
-  background: #f8f6ed;
-  color: #263c3e;
+  background: var(--breach-panel, #f8f6ed);
+  color: var(--control-ink, #263c3e);
   box-shadow:
     0 12px 32px #263c3e24,
     0 2px 6px #263c3e0d;
@@ -92,7 +92,7 @@
   outline: none;
 }
 .ui-dropdown-item[data-highlighted] {
-  background: #e5e9df;
+  background: var(--breach-hover, #e5e9df);
 }
 .ui-dropdown-item[data-state="checked"] {
   color: var(--accent);

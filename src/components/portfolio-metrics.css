@@ -50,8 +50,8 @@
 .insight-sources article,
 .insight-graph,
 .insight-measures {
-  background: white;
-  border: 2px solid var(--ink);
+  background: var(--breach-panel, white);
+  border: 2px solid var(--frame, var(--ink));
   box-shadow: 5px 5px var(--ink);
 }
 .insight-sources article,
@@ -69,7 +69,7 @@
   margin: 20px 0 10px;
 }
 .insight-sources small {
-  color: #4b4c51;
+  color: var(--breach-muted, #4b4c51);
   line-height: 1.45;
 }
 .insight-sources p {
@@ -79,7 +79,7 @@
   margin: 16px 0 0;
 }
 .insight-sources article > span {
-  border-top: 1px solid #d2d2d2;
+  border-top: 1px solid var(--breach-rule, #d2d2d2);
   margin-top: 22px;
   padding-top: 14px;
   font-weight: 600;
@@ -113,13 +113,13 @@
   grid-template-columns: minmax(245px, 0.9fr) minmax(0, 2fr);
 }
 .graph-summary {
-  background: var(--accent);
+  background: var(--feature-panel);
   color: white;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  border-right: 2px solid var(--ink);
+  border-right: 2px solid var(--frame, var(--ink));
 }
 .graph-summary strong {
   color: white;
@@ -162,7 +162,7 @@
   margin: 30px 4% 48px 56px;
   background: repeating-linear-gradient(
     0deg,
-    #ccd2df 0 1px,
+    var(--breach-rule, #ccd2df) 0 1px,
     transparent 1px 25%
   );
   border-bottom: 2px solid;
@@ -178,7 +178,7 @@
   text-align: right;
 }
 .recent-work {
-  background: #fff;
+  background: var(--breach-panel, #fff);
   border: 2px solid;
   box-shadow: 5px 5px var(--ink);
   font-variant-numeric: tabular-nums;
@@ -196,11 +196,11 @@
 }
 .recent-work thead {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 .recent-work :is(th, td) {
   padding: 16px;
-  border-bottom: 1px solid #aaa;
+  border-bottom: 1px solid var(--breach-rule, #aaa);
 }
 .recent-work th:first-child {
   text-align: left;
@@ -245,7 +245,7 @@
 }
 .month-chart i {
   width: 68%;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--frame, var(--ink));
   min-height: 1px;
 }
 .month-chart button:hover i,
@@ -273,7 +273,7 @@
   font-size: 14px;
 }
 .language-chart button[aria-pressed="true"] {
-  color: white;
+  color: var(--on-accent);
   background: var(--ink);
   border-color: var(--ink);
 }
@@ -358,7 +358,7 @@
   }
   .graph-summary {
     border-right: none;
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 2px solid var(--frame, var(--ink));
   }
   .graph-summary strong {
     font-size: 58px;

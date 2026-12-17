@@ -1,6 +1,6 @@
 .cv-frame {
   background: var(--sheet);
-  border: 2px solid var(--ink);
+  border: 2px solid var(--frame, var(--ink));
   box-shadow: var(--shadow);
   min-width: 0;
   overflow-wrap: anywhere;
@@ -46,7 +46,7 @@
 }
 .cv-frame .ui-button[aria-pressed="true"],
 .cv-filters .ui-button[aria-pressed="true"] {
-  color: white;
+  color: var(--on-accent);
   background: var(--accent);
 }
 .cv-jobs,
@@ -126,18 +126,18 @@
 .cv-prize {
   background:
     radial-gradient(circle, #ffffff2b 1px, transparent 1.3px) 0 0/6px 6px,
-    var(--accent);
+    var(--feature-panel);
   color: white;
 }
 .cv-leads article:first-child :is(small, div, strong),
 .cv-prize small,
 .cv-prize svg {
-  color: var(--yellow);
+  color: var(--feature-label);
   border-color: #fff8;
 }
 .cv-leads article:first-child p,
 .cv-prize p {
-  background: var(--accent);
+  background: var(--feature-panel);
   color: white;
 }
 .ui-button.cv-toggle {
@@ -159,7 +159,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  border-right: 2px solid var(--ink);
+  border-right: 2px solid var(--frame, var(--ink));
 }
 .cv-prize h3 {
   font-size: clamp(38px, 4.3vw, 66px);
@@ -193,12 +193,12 @@
 }
 .cv-awards article small {
   display: block;
-  color: #515249;
+  color: var(--breach-muted, #515249);
 }
 .cv-choices {
   display: flex;
   flex-wrap: wrap;
-  border-bottom: 2px solid var(--ink);
+  border-bottom: 2px solid var(--frame, var(--ink));
 }
 .cv-choices .ui-button {
   flex: 1 1 auto;
@@ -267,7 +267,7 @@
   padding: 0 12px;
   flex: 1;
   min-width: 0;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--frame, var(--ink));
   background: var(--sheet);
 }
 .cv-filters input {
@@ -307,7 +307,7 @@
 }
 .cv-pages .ui-button,
 .cv-filters .ui-button {
-  border: 1px solid var(--ink);
+  border: 1px solid var(--frame, var(--ink));
 }
 @media (max-width: 960px) {
   .cv-archive {
@@ -358,7 +358,7 @@
   }
   .cv-prize {
     border-right: 0;
-    border-bottom: 2px solid var(--ink);
+    border-bottom: 2px solid var(--frame, var(--ink));
     position: relative;
   }
   .cv-prize h3 {

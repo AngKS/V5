@@ -2,7 +2,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import {
+  lazy,
+  memo,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
+import { setBreachMode, useBreachMode } from "@/lib/breach-mode";
+import "@fontsource-variable/oxanium";
+import { PanelLoader } from "./panel-loader";
 import { Icon } from "./icon";
 import { AgreementArt, Contents, CoverArt, LeadStory } from "./story-cover";
 import {
@@ -17,6 +29,7 @@ import {
   Compass,
   RotateCcw,
   Send,
+  Sun,
   X,
 } from "lucide-react";
 import { pandaPaths } from "@/content/panda";
@@ -47,11 +60,17 @@ import { useNeedle } from "./use-needle";
 import { answerLocally, InsightData, useInsights } from "./use-insights";
 import { UsageChart } from "./portfolio-metrics";
 import { useSuggestions } from "./use-suggestions";
-import PageRenderer from "./page-renderer";
+
 import type { Puzzle } from "./use-puzzle";
 import { planShuffle } from "@/lib/shuffle";
 
 import "./portfolio-guide.css";
+
+// Keep OpenUI and the panel components out of the initial navigation.
+const loadPanels = () => import("./page-renderer");
+const PageRenderer = memo(lazy(loadPanels));
+const Story = memo(LeadStory);
+const StoryContents = memo(Contents);
 
 // v1 promised local-only search. Ask once about the new optional network path.
 const consentKey = "portfolio.playground.ack.v2";
@@ -137,9 +156,17 @@ function Panda({
 export function PortfolioGuide({
   preview,
   remoteEnabled = false,
-  ...sections
+  work,
+  writing,
+  about,
 }: Sections & { preview?: boolean; remoteEnabled?: boolean }) {
   const router = useRouter();
+  const breached = useBreachMode();
+  const [arranging, startLayout] = useTransition();
+  const sections = useMemo(
+    () => ({ work, writing, about }),
+    [work, writing, about],
+  );
   const [routing] = useState(() => new RoutingSession(remoteEnabled));
   const [promptTokens, setPromptTokens] = useState<PromptUsage>();
   const [failureCounts, setFailureCounts] = useState<
@@ -156,7 +183,7 @@ export function PortfolioGuide({
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState("");
   const [puzzle, setPuzzle] = useState<Puzzle | null>(null);
-  const locked = !!busy || !!puzzle;
+  const locked = !!busy || !!puzzle || arranging;
   const [diagnostic, setDiagnostic] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const [modal, setModal] = useState<"terms" | "profiles" | "usage" | null>(
@@ -171,6 +198,26 @@ export function PortfolioGuide({
   const insights = useInsights(!!accepted);
   const { suggested, enabled, toggleSuggestions } = useSuggestions(!!accepted);
   const { layout } = view;
+  // A keystroke or model download tick must not invalidate every A2UI panel.
+  const layoutContext = useMemo(
+    () => ({
+      ...view,
+      intentId,
+      pick: (project: number) => save({ ...view, project }),
+    }),
+    [view, intentId],
+  );
+  useEffect(() => {
+    if (accepted) void loadPanels().catch(() => {});
+  }, [accepted]);
+  const layoutStart = useRef<number | null>(null);
+  useEffect(() => {
+    const start = layoutStart.current;
+    if (start === null) return;
+    layoutStart.current = null;
+    const frame = requestAnimationFrame(() => guideTiming("layout", start));
+    return () => cancelAnimationFrame(frame);
+  }, [view]);
   useEffect(() => {
     let agreed = false;
     try {
@@ -262,7 +309,7 @@ export function PortfolioGuide({
     source: string,
     prompt = "",
   ) {
-    const start = performance.now();
+    layoutStart.current = performance.now();
     // A shuffle changes the reading order, not the visitor's work inside each panel.
     if (source !== "surprise") setIntentId((value) => value + 1);
     setLeadQuestion(prompt);
@@ -278,20 +325,19 @@ export function PortfolioGuide({
     save(next);
     track("guide_layout", routes[next.layout].name, source);
     window.scrollTo({ top: 0, behavior: "instant" });
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => guideTiming("layout", start)),
-    );
   }
   function choose(i: number) {
     routing.cache.clear();
     setModal(null);
-    show(
-      localSurface({ layout: i, project: i === 2 ? 2 : 0, focus: -1 }),
-      "button",
+    startLayout(() =>
+      show(
+        localSurface({ layout: i, project: i === 2 ? 2 : 0, focus: -1 }),
+        "button",
+      ),
     );
   }
   function surprise() {
-    if (!accepted || job.current || puzzle) return;
+    if (!accepted || job.current || locked) return;
     const plan = planShuffle(view, window.innerWidth, window.innerHeight);
     const result = localSurface(plan.next);
     const complete = () => {
@@ -302,12 +348,14 @@ export function PortfolioGuide({
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
       !Element.prototype.animate
     ) {
-      complete();
+      startLayout(complete);
       return;
     }
     setNotice("");
-    if (layout < 0) setView(plan.start);
-    setPuzzle({ ...plan, complete });
+    startLayout(() => {
+      if (layout < 0) setView(plan.start);
+      setPuzzle({ ...plan, complete });
+    });
     window.scrollTo({ top: 0, behavior: "instant" });
   }
   function reset() {
@@ -344,7 +392,7 @@ export function PortfolioGuide({
   }
   async function ask() {
     const q = question.trim();
-    if (!q || !accepted || job.current || puzzle) return;
+    if (!q || !accepted || job.current || locked) return;
     const controller = new AbortController();
     job.current = controller;
     setQuestion("");
@@ -385,7 +433,7 @@ export function PortfolioGuide({
           sessionStorage.setItem(promptUsageKey, JSON.stringify(next));
         } catch {}
       }
-      show(result, source, q);
+      startLayout(() => show(result, source, q));
     } catch {
       if (!controller.signal.aborted) {
         setNotice("The view didn't update. Try again.");
@@ -406,7 +454,7 @@ export function PortfolioGuide({
           <Button
             key={label}
             aria-pressed={layout === i}
-            disabled={!accepted || !!busy}
+            disabled={!accepted || locked}
             onClick={() => choose(i)}
           >
             <Icon />
@@ -440,13 +488,7 @@ export function PortfolioGuide({
     />
   );
   return (
-    <GuideLayout.Provider
-      value={{
-        ...view,
-        intentId,
-        pick: (project) => save({ ...view, project }),
-      }}
-    >
+    <GuideLayout.Provider value={layoutContext}>
       <PreviewProvider view={layout}>
         <main
           className="playground"
@@ -468,7 +510,9 @@ export function PortfolioGuide({
                 Back to home
               </Link>
             </Button>
-            {layout >= 0 && <Contents view={view} disabled={!!puzzle} />}
+            {layout >= 0 && (
+              <StoryContents view={view} disabled={!!puzzle || arranging} />
+            )}
             <a
               href="#main"
               className="wordmark"
@@ -503,11 +547,27 @@ export function PortfolioGuide({
                 </Button>
               </>
             )}
+            {breached && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="restore-theme"
+                title="Exit breach mode"
+                aria-label="Exit breach mode"
+                disabled={locked}
+                onClick={() => {
+                  setBreachMode(false);
+                  track("interface_action", "restore", "appearance");
+                }}
+              >
+                <Sun />
+              </Button>
+            )}
             <Button
               variant="ghost"
               size="icon"
               onClick={() => setModal("usage")}
-              disabled={!accepted || !!puzzle}
+              disabled={!accepted || !!puzzle || arranging}
               className="usage-trigger"
               aria-label="Model usage"
               title="Model usage"
@@ -539,7 +599,7 @@ export function PortfolioGuide({
                     <button
                       key={label}
                       type="button"
-                      disabled={!accepted || !!busy}
+                      disabled={!accepted || locked}
                       title={prompt}
                       onClick={() => {
                         setQuestion(prompt);
@@ -560,9 +620,11 @@ export function PortfolioGuide({
             </section>
           ) : (
             <div className="play-surface" inert={!!puzzle} aria-busy={!!puzzle}>
-              <LeadStory view={view} reply={reply} question={leadQuestion} />
+              <Story view={view} reply={reply} question={leadQuestion} />
               <InsightData.Provider value={insights}>
-                <PageRenderer sections={sections} puzzle={puzzle} />
+                <Suspense fallback={<PanelLoader />}>
+                  <PageRenderer sections={sections} puzzle={puzzle} />
+                </Suspense>
               </InsightData.Provider>
               <div className="play-contact" id="contact">
                 <a
@@ -583,7 +645,7 @@ export function PortfolioGuide({
           )}
           <div className="play-dock">
             <div className="play-status" role="status">
-              {busy || notice}
+              {busy || (arranging ? "Updating layout…" : notice)}
             </div>
             <form
               className="play-composer"
@@ -595,7 +657,7 @@ export function PortfolioGuide({
               <Panda
                 onClick={surprise}
                 disabled={!accepted || !!busy}
-                shuffling={!!puzzle}
+                shuffling={!!puzzle || arranging}
               />
               <input
                 ref={input}

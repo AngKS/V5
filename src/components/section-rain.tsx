@@ -28,22 +28,34 @@ export function SectionRain() {
     };
     const paint = (now: number) => {
       frame = requestAnimationFrame(paint);
-      if (now - last < 85) return;
+      if (!width || !height || now - last < 85) return;
       last = now;
       // Fade to transparency so section colours remain intact.
+      ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = "rgba(0,0,0,.13)";
       ctx.fillRect(0, 0, width, height);
       ctx.globalCompositeOperation = "source-over";
       ctx.font = "13px monospace";
       drops.forEach((y, i) => {
+        const top = y * 20;
+        if (top > height) {
+          if (Math.random() > 0.96) drops[i] = 0;
+          return;
+        }
+        // Fade each glyph at the edges instead of masking the entire canvas
+        // every time the browser composites the hero.
+        ctx.globalAlpha = Math.min(
+          1,
+          Math.min(top, height - top) / (height * 0.08),
+        );
         ctx.fillStyle = i % 7 === 0 ? "#ed73ff" : "#55e8fa";
         ctx.fillText(
           CHARACTERS[Math.floor(Math.random() * CHARACTERS.length)],
           i * 28,
-          y * 20,
+          top,
         );
-        drops[i] = y * 20 > height && Math.random() > 0.96 ? 0 : y + 0.6;
+        drops[i] = y + 0.6;
       });
     };
     const sync = () => {

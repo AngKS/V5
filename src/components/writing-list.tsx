@@ -16,10 +16,12 @@ export function WritingList({ articles }: { articles: Article[] }) {
       : [...new Set([...stories, ...articles.keys()])]
           .map((i) => articles[i])
           .filter(Boolean);
+  const order = stories.join(",");
   return (
     <div className="writing-list">
       {ranked.map(({ date, title, url, excerpt, cover }) => (
         <motion.article
+          layoutDependency={order}
           layout={layout >= 0 && !reduced ? "position" : false}
           transition={{ layout: { duration: timing.reveal } }}
           className="writing-card"

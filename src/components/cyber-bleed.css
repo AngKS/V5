@@ -1,10 +1,4 @@
 /* The easter egg is opt-in, scoped, and reversible. */
-html.cyber-breach {
-  --paper: #080e1b;
-  --ink: #e3eafa;
-  --accent: #69e4ff;
-  --line: #3b5373;
-}
 .cyber-breach body {
   background:
     radial-gradient(ellipse at 15% 4%, #173455 0, transparent 35%), #080e1b;
@@ -28,13 +22,6 @@ html.cyber-breach {
   z-index: -1;
   pointer-events: none;
   opacity: 0.2;
-  mask-image: linear-gradient(
-    180deg,
-    transparent,
-    #000 8%,
-    #000 92%,
-    transparent
-  );
 }
 .cyber-circuits {
   position: absolute;
@@ -423,10 +410,6 @@ html.cyber-breach {
 }
 
 /* Terminal body copy with a separate cybernetic display face. */
-html.cyber-breach {
-  --terminal-font: "Courier New", Courier, "Liberation Mono", monospace;
-  --font-cyber-display: "Oxanium Variable", var(--font-display), sans-serif;
-}
 .cyber-breach body,
 .cyber-breach
   body
@@ -575,7 +558,7 @@ html.cyber-breach {
   white-space: nowrap;
 }
 
-/* Two offset colour channels tear and drift behind the content. */
+/* Keep the two colour channels static. The smaller text and portrait layers animate. */
 .cyber-breach body {
   isolation: isolate;
 }
@@ -613,77 +596,13 @@ html.cyber-breach {
     radial-gradient(ellipse at 12% 26%, currentColor, transparent 48%);
   opacity: 0.12;
   color: #42dcff;
-  animation: backdrop-cyan 11s linear infinite;
+  transform: translateX(-5px);
 }
 .cyber-backdrop::after {
   color: #f05aff;
   opacity: 0.09;
   background-position: 18px -8px;
-  animation: backdrop-magenta 13s linear infinite;
-}
-@keyframes backdrop-cyan {
-  0%,
-  72%,
-  100% {
-    transform: translate(-5px, 0);
-    clip-path: inset(0);
-  }
-  74% {
-    transform: translate(14px, -3px);
-    clip-path: polygon(
-      0 0,
-      100% 0,
-      100% 31%,
-      0 31%,
-      0 34%,
-      100% 34%,
-      100% 76%,
-      0 76%,
-      0 78%,
-      100% 78%,
-      100% 100%,
-      0 100%
-    );
-  }
-  77% {
-    transform: translate(-10px, 2px);
-    clip-path: inset(0);
-  }
-  82% {
-    transform: translate(4px, 0);
-  }
-}
-@keyframes backdrop-magenta {
-  0%,
-  70%,
-  100% {
-    transform: translate(6px, 2px);
-    clip-path: inset(0);
-  }
-  73% {
-    transform: translate(-17px, 4px);
-    clip-path: polygon(
-      0 0,
-      100% 0,
-      100% 42%,
-      0 42%,
-      0 45%,
-      100% 45%,
-      100% 83%,
-      0 83%,
-      0 85%,
-      100% 85%,
-      100% 100%,
-      0 100%
-    );
-  }
-  77% {
-    transform: translate(12px, -2px);
-    clip-path: inset(0);
-  }
-  83% {
-    transform: translate(-3px, 1px);
-  }
+  transform: translate(6px, 2px);
 }
 @media (max-width: 700px) {
   .cyber-breach .intro-copy h1 {
@@ -697,12 +616,6 @@ html.cyber-breach {
   }
   .cyber-breach .repo-details h3 {
     font-size: 28px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .cyber-backdrop::before,
-  .cyber-backdrop::after {
-    animation: none;
   }
 }
 
@@ -791,7 +704,9 @@ html.cyber-breach {
   display: grid;
   place-items: center;
   opacity: 0.27;
-  animation: panda-neon-breathe 7s ease-in-out infinite;
+  contain: paint;
+  /* A slow glow needs only a few opacity changes per second. */
+  animation: panda-neon-breathe 7s steps(14, end) infinite;
 }
 .cyber-panda > svg {
   display: block;
@@ -799,8 +714,6 @@ html.cyber-breach {
   height: 100%;
   max-height: 660px;
   overflow: visible;
-  filter: drop-shadow(0 0 3px var(--panda-neon-cyan))
-    drop-shadow(0 0 10px var(--panda-neon-blue));
 }
 .panda-glitch-channel {
   opacity: 0;
@@ -809,7 +722,7 @@ html.cyber-breach {
 .panda-paint-drips {
   transform-box: fill-box;
   transform-origin: center top;
-  animation: panda-paint-settle 3s ease-out both;
+  animation: panda-paint-settle 3s steps(36, end) both;
 }
 @keyframes panda-neon-breathe {
   0%,
@@ -901,8 +814,6 @@ html.cyber-breach {
     min-height: 0;
     max-height: 100%;
     overflow: hidden;
-    filter: drop-shadow(0 0 2px var(--panda-neon-cyan))
-      drop-shadow(0 0 5px var(--panda-neon-blue));
   }
   .cyber-breach .about-title {
     min-height: clamp(210px, 58vw, 280px);

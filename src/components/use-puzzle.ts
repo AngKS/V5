@@ -39,14 +39,19 @@ export function usePuzzle(puzzle: Puzzle | null) {
     }
     previous.current = true;
     const { frames, complete } = puzzle;
-    const positions = tiles.map((tile) => [tile.offsetLeft, tile.offsetTop]);
+    // Every slot has the same size. CSS resolves the tile dimensions and gap,
+    // so a shuffle never forces synchronous layout to read each offset.
+    const { columns } = puzzle;
+    const step = (n: number) =>
+      n ? `calc(${n} * (100% + var(--tile-gap)))` : "0px";
     const animations = tiles.map((tile, index) => {
       const name = frames[0][index];
       const points = frames.map((order) => {
-        const [x, y] = positions[order.indexOf(name)];
+        const slot = order.indexOf(name);
+        const x = (slot % columns) - (index % columns);
+        const y = Math.floor(slot / columns) - Math.floor(index / columns);
         return {
-          translate:
-            x - positions[index][0] + "px " + (y - positions[index][1]) + "px",
+          translate: step(x) + " " + step(y),
           easing: "cubic-bezier(.3,.03,.15,1)",
         };
       });
@@ -80,7 +85,7 @@ export function usePuzzle(puzzle: Puzzle | null) {
         complete();
       }
     };
-    // A change of viewport invalidates the measured tile positions.
+    // A change of viewport can change the number of columns.
     window.addEventListener("resize", finish);
     void Promise.allSettled(animations.map((a) => a.finished)).then(finish);
     return () => {

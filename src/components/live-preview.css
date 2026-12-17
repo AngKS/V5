@@ -12,7 +12,7 @@
   place-items: center;
   border: 0;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   border-radius: 50%;
   cursor: pointer;
   padding: 0 0 0 2px;
@@ -74,12 +74,12 @@ body:has(.demo-panel[open]) {
 }
 .demo-toolbar strong {
   font:
-    700 23px/1.1 var(--font-display),
+    700 23px/1.1 var(--font-cyber-display, var(--font-display)),
     sans-serif;
 }
 .demo-toolbar small {
   font-size: 12px;
-  color: #535353;
+  color: var(--breach-muted, #535353);
 }
 .demo-toolbar :is(button, a) {
   flex: none;
@@ -100,7 +100,7 @@ body:has(.demo-panel[open]) {
 }
 .demo-toolbar :is(button, a):hover {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 .demo-window {
   position: relative;
@@ -201,7 +201,7 @@ body:has(.demo-panel[open]) {
 .demo-switch {
   display: flex;
   align-items: center;
-  background: #fffef9;
+  background: var(--breach-panel, #fffef9);
   border-bottom: 2px solid var(--ink);
 }
 .demo-switch button {
@@ -215,7 +215,7 @@ body:has(.demo-panel[open]) {
 }
 .demo-switch button[aria-pressed="true"] {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 .demo-switch a {
   display: flex;
@@ -225,25 +225,25 @@ body:has(.demo-panel[open]) {
   width: 100%;
   padding: 12px;
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
   font-weight: 700;
 }
 .demo-document {
   flex: 1;
   overflow: auto;
   overscroll-behavior: contain;
-  background: #fffef9;
+  background: var(--breach-panel, #fffef9);
   color: var(--ink);
   padding: clamp(18px, 4vw, 56px) max(20px, calc((100% - 760px) / 2)) 64px;
   font:
-    18px/1.6 Georgia,
+    18px/1.6 var(--terminal-font, Georgia),
     serif;
   overflow-wrap: anywhere;
   scroll-padding: 20px;
 }
 .demo-document :is(h1, h2, h3, h4) {
   font:
-    700 30px/1.05 var(--font-display),
+    700 30px/1.05 var(--font-cyber-display, var(--font-display)),
     sans-serif;
   margin: 1.2em 0 0.5em;
 }
@@ -269,12 +269,12 @@ body:has(.demo-panel[open]) {
 }
 .demo-document pre {
   padding: 16px;
-  color: white;
-  background: var(--ink);
+  color: var(--breach-muted, white);
+  background: var(--terminal-background, var(--ink));
 }
 .demo-document :is(th, td) {
   padding: 8px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--breach-rule, #ccc);
 }
 .demo-document a {
   color: var(--accent);

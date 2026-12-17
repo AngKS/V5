@@ -362,8 +362,10 @@ export function UsageChart({
       <div
         style={{
           background: inferences
-            ? "conic-gradient(var(--accent) " + fraction + "%, var(--ink) 0)"
-            : "#dadbd8",
+            ? "conic-gradient(var(--accent) " +
+              fraction +
+              "%, var(--breach-rule, var(--ink)) 0)"
+            : "var(--breach-rule, #dadbd8)",
         }}
       >
         <strong>{inferences ? Math.round(fraction) + "%" : "No runs"}</strong>

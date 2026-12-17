@@ -5,6 +5,7 @@ import {
   useContext,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent,
@@ -106,16 +107,24 @@ export function PreviewProvider({
     return () => controller.abort();
   }, []);
   useEffect(() => setSite(null), [view]);
-  function show(next: Website) {
-    setSite(next);
-    trackPortfolioEvent(
-      "interface_action",
-      "preview_open",
-      next.repo.toLowerCase(),
-    );
-  }
+  const playground = view >= 0;
+  const preview = useMemo(
+    () => ({
+      websites,
+      playground,
+      show(next: Website) {
+        setSite(next);
+        trackPortfolioEvent(
+          "interface_action",
+          "preview_open",
+          next.repo.toLowerCase(),
+        );
+      },
+    }),
+    [websites, playground],
+  );
   return (
-    <Preview.Provider value={{ websites, show, playground: view >= 0 }}>
+    <Preview.Provider value={preview}>
       {children}
       {site && (
         <PreviewDialog

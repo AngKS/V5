@@ -3,6 +3,22 @@
   --ink: #191919;
   --accent: #0047ab;
   --line: #292929;
+  --on-accent: white;
+}
+html.cyber-breach {
+  --paper: #080e1b;
+  --ink: #e3eafa;
+  --accent: #69e4ff;
+  --line: #3b5373;
+  --on-accent: #061421;
+  --control-ink: var(--ink);
+  --breach-panel: #101e32;
+  --breach-muted: #b3c7e1;
+  --breach-hover: #1a344c;
+  --breach-rule: #3b5571;
+  --terminal-background: #060d19;
+  --terminal-font: "Courier New", Courier, "Liberation Mono", monospace;
+  --font-cyber-display: "Oxanium Variable", var(--font-display), sans-serif;
 }
 * {
   box-sizing: border-box;
