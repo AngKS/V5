@@ -67,25 +67,31 @@ test("every puzzle frame is a permutation, and the saved A2UI order always has a
     }
   }
 });
-test("even a full catalog can shuffle again with every other component as a possible lead", () => {
-  const view: View = {
-    layout: 0,
-    project: 0,
-    focus: -1,
-    order: [...catalog],
-    matches: ["cv.1"],
-  };
-  const leads = new Set<string>();
-  for (let i = 0; i < catalog.length - 1; i++) {
-    const { next } = planShuffle(
-      view,
-      1280,
-      900,
-      () => (i + 0.5) / (catalog.length - 1),
-    );
-    const result = localSurface(next);
-    assert.ok(result.answer.length);
-    leads.add(blocks(result.view)[0]);
+test("the full set of eligible panels can shuffle with each other component as a lead", () => {
+  for (const matches of [
+    ["cv.1"],
+    ["note.lychee-storage", "note.service-forms", "note.snap-and-solve"],
+  ]) {
+    const view: View = {
+      layout: 0,
+      project: 0,
+      focus: -1,
+      order: [...catalog],
+      matches,
+    };
+    const eligible = blocks(view);
+    const leads = new Set<string>();
+    for (let i = 0; i < eligible.length - 1; i++) {
+      const { next } = planShuffle(
+        view,
+        1280,
+        900,
+        () => (i + 0.5) / (eligible.length - 1),
+      );
+      const result = localSurface(next);
+      assert.ok(result.answer.length);
+      leads.add(blocks(result.view)[0]);
+    }
+    assert.deepEqual(leads, new Set(eligible.slice(1)));
   }
-  assert.deepEqual(leads, new Set(catalog.slice(1)));
 });

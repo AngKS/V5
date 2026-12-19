@@ -1,4 +1,4 @@
-import { focusedNoteSlugs, noteById } from "../content/knowledge";
+import { fieldLead, focusedNoteSlugs, noteById } from "../content/knowledge";
 import type { Encoder } from "./embeddings";
 import { languageStats, type Fact, type Insights } from "./insight-data";
 import { type Block, type View, sources } from "./view-plan";
@@ -337,6 +337,7 @@ export function localInsight(
     !topic.slug.startsWith("fwd-") &&
     focusedNoteSlugs(query)[0] === topic.slug
   ) {
+    const ids = matches.map((f) => f.id);
     const order = (view.order ?? []).filter(
       (block) =>
         block !== "Contributions" && block !== "Recent" && block !== "Metrics",
@@ -345,9 +346,9 @@ export function localInsight(
       view: {
         ...view,
         order: [...new Set<Block>(["Sources", ...order])],
-        matches: matches.map((f) => f.id),
+        matches: ids,
       },
-      answer: topic.summary,
+      answer: (topic.panel && fieldLead(topic.panel, ids)) ?? topic.summary,
     };
   }
   // A named demo should lead with its own play button even if the question

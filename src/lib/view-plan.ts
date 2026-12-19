@@ -1,4 +1,4 @@
-import { noteById } from "../content/knowledge";
+import { noteById, fieldPanels, type FieldPanel } from "../content/knowledge";
 import { spotlights, type Spotlight } from "./resume-stories";
 import type { UIMessage } from "ai";
 
@@ -90,6 +90,7 @@ export const catalog = [
   "Bio",
   "Writing",
   "Sources",
+  ...fieldPanels,
   "Contributions",
   "Recent",
   "Languages",
@@ -196,6 +197,32 @@ const plans = [
   ["Writing", "Archive", "Repos", "Bio", "Work", "Career"],
 ] as const;
 
+export function isFieldPanel(block: Block): block is FieldPanel {
+  return fieldPanels.some((panel) => panel === block);
+}
+
+// Resolve the same evidence slots for model output, local answers and saved
+// layouts. Only a reviewed citation can supply a visual. The model can't
+// invent a chart, its values or a destination URL.
+function evidenceOrder({ order = [], matches = [] }: View): Block[] {
+  if (!order.some((b) => b === "Sources" || isFieldPanel(b))) return order;
+  const available = new Set<Block>(
+    matches.map((id) => noteById(id)?.panel ?? "Sources"),
+  );
+  const result: Block[] = [];
+  for (const block of order) {
+    if (block === "Sources") {
+      for (const panel of available) {
+        if (panel === "Sources" || !order.includes(panel)) result.push(panel);
+      }
+    } else if (!isFieldPanel(block) || available.has(block)) result.push(block);
+  }
+  // An explicit component may be the only evidence slot in an A2UI plan.
+  for (const panel of available)
+    if (!result.includes(panel)) result.push(panel);
+  return result;
+}
+
 export function blocks(view: View): Block[] {
   const base: Block[] = [...(plans[view.layout] ?? [])];
   if (!base.length) return [];
@@ -205,7 +232,7 @@ export function blocks(view: View): Block[] {
       : view.layout === 1 && view.project !== 0
         ? "Work"
         : base[0];
-  return [...new Set([...(view.order ?? []), priority, ...base])];
+  return [...new Set([...evidenceOrder(view), priority, ...base])];
 }
 
 // The project can set the lead section for a new answer. A change inside an

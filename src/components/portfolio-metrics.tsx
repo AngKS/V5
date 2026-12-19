@@ -72,8 +72,8 @@ function Missing({ loading }: { loading: boolean }) {
 export function SourceCards() {
   const data = useContext(InsightData);
   const { matches } = useGuideLayout();
-  const results = (matches ?? []).flatMap(
-    (id) => data?.facts.filter((f) => f.id === id) ?? [],
+  const results = (matches ?? []).flatMap((id) =>
+    noteById(id)?.panel ? [] : (data?.facts.filter((f) => f.id === id) ?? []),
   );
   return (
     <Panel title="Sources" id="sources" source={null}>

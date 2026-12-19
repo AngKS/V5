@@ -630,6 +630,27 @@ test("playground keeps the same public prefix for different questions and report
         ],
       ],
     );
+
+    // A generic provider layout cannot hide or invent a measured result.
+    decision.priorities = ["Work", "Sources", "Lessons"];
+    decision.project = "Lychee AI";
+    decision.answer = "Both models chose the right element in 50 of 54 cases.";
+    const chart = questionRequest("Chart the Lychee WebGPU benchmarks");
+    chart.headers.set(
+      "x-playground-view",
+      JSON.stringify({ layout: 1, project: 0, focus: -1 }),
+    );
+    const result = await POST(chart);
+    assert.equal(result.status, 200);
+    const { components } = (await result.json()).updateComponents;
+    assert.deepEqual(components[0].matches, ["note.lychee-webgpu"]);
+    assert.equal(components[1].component, "Benchmarks");
+    assert.ok(!components[0].children.includes("Lessons"));
+    assert.ok(!components[0].children.includes("Sources"));
+    assert.match(
+      assertCacheBoundary(sent, true)[2].text,
+      /"panel":"Benchmarks"/,
+    );
   } finally {
     globalThis.fetch = old;
     restore();

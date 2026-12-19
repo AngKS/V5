@@ -7,7 +7,7 @@ import { Item } from "@radix-ui/react-dropdown-menu";
 import { noteById } from "@/content/knowledge";
 import { profile } from "@/content/profile";
 import { jobs, cases, skillAreas } from "@/lib/resume-stories";
-import { blocks, type Block, type View } from "@/lib/view-plan";
+import { isFieldPanel, blocks, type Block, type View } from "@/lib/view-plan";
 import { analyticsAttributes } from "@/lib/portfolio-analytics";
 import { Button } from "./ui/button";
 import {
@@ -20,6 +20,14 @@ import { timing } from "./motion";
 // The art, destinations and default headlines always come from the portfolio.
 // Only the selection and sequence come from the A2UI surface.
 const stories = {
+  Benchmarks: ["Benchmarks", "benchmarks", "Benchmarks", "experiment"],
+  Implementation: [
+    "Implementation",
+    "implementation",
+    "How it works",
+    "create",
+  ],
+  Lessons: ["Lessons", "lessons", "What I learnt", "collaborate"],
   Sources: ["Sources", "sources", "Sources", "focus"],
   Contributions: [
     "Contributions",
@@ -191,6 +199,13 @@ function headline(view: View, first: Block, question: string) {
     if (first === "CaseStudy" && project) return "Inside " + project.name;
     const skill = skillAreas.find((s) => s.id === view.spotlight);
     if (first === "Skills" && skill) return skill.heading;
+  }
+  if (isFieldPanel(first)) {
+    const notes = view.matches?.map(noteById);
+    if (new Set(notes?.filter((n) => n?.panel).map((n) => n?.subject)).size > 1)
+      return "Field notes";
+    const note = notes?.find((n) => n?.panel === first);
+    if (note) return note.subject;
   }
   if (first === "Sources" && view.matches?.length) {
     const note = noteById(view.matches[0]);

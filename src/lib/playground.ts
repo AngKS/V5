@@ -1,7 +1,9 @@
+import { fieldLead, noteById } from "../content/knowledge";
 import { z } from "zod/v4";
 import {
   blocks,
   catalog,
+  isFieldPanel,
   defaultSource,
   validFactId,
   sources,
@@ -104,6 +106,11 @@ export function readSurface(data: unknown) {
   if (
     sections.length !== order.length ||
     new Set(order).size !== order.length ||
+    order.some(
+      (block) =>
+        isFieldPanel(block) &&
+        !page.matches?.some((id) => noteById(id)?.panel === block),
+    ) ||
     sections.some(({ id, component }, i) => id !== component || id !== order[i])
   )
     throw new Error("Unknown portfolio component");
@@ -204,6 +211,10 @@ export function localAnswer(view: View) {
     return "GitHub lists a primary language for each repository where it can identify one.";
   if (first === "Metrics")
     return "Kah Shin's résumé describes how his team of eight digitised over 60% of the unit's paper records and workflows at MINDEF. At Mocha Docs, a three-month pilot led to an acquisition.";
+  if (isFieldPanel(first)) {
+    const lead = fieldLead(first, view.matches);
+    if (lead) return lead;
+  }
   if (first === "Sources")
     return "These excerpts match your question about Kah Shin's work.";
   if (first === "Repos")

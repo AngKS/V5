@@ -1,3 +1,11 @@
+import {
+  browserTrial,
+  gpuTrial,
+  routingTrial,
+  storageTrial,
+  startupTrial,
+  traffic,
+} from "./lychee-benchmarks";
 import { profile } from "./profile";
 
 // Public, manually edited copy only. These records ship to browsers as well as agents.
@@ -5,7 +13,11 @@ export const knowledgeDate = "2026-12-18";
 export const knowledgeAttribution =
   "Kah Shin Ang described this work in his research and project notes. He reported the results.";
 
+export const fieldPanels = ["Benchmarks", "Implementation", "Lessons"] as const;
+export type FieldPanel = (typeof fieldPanels)[number];
+
 type FieldNote = {
+  panel?: FieldPanel;
   slug: string;
   subject: string;
   title: string;
@@ -32,6 +44,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "fwd-whatsapp",
+    panel: "Implementation",
     subject: "FWD internship",
     title: "Live support on WhatsApp",
     kind: "WhatsApp prototype",
@@ -43,6 +56,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "fwd-voicebot",
+    panel: "Implementation",
     subject: "FWD internship",
     title: "VoiceBot recordings and transcripts",
     kind: "VoiceBot testing tool",
@@ -54,6 +68,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "fwd-inference",
+    panel: "Implementation",
     subject: "FWD internship",
     title: "Packaging a model for AWS Lambda",
     kind: "Model deployment experiment",
@@ -87,6 +102,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "service-forms",
+    panel: "Implementation",
     subject: "National Service",
     title: "One dashboard for several forms",
     kind: "Full stack development",
@@ -98,6 +114,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "service-cloud",
+    panel: "Implementation",
     subject: "National Service",
     title: "Which jobs suit AWS Lambda?",
     kind: "Cloud engineering",
@@ -109,6 +126,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "service-vision",
+    panel: "Implementation",
     subject: "National Service",
     title: "Choosing a photo segmentation model",
     kind: "Computer vision",
@@ -120,6 +138,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "service-pdf",
+    panel: "Implementation",
     subject: "National Service",
     title: "Filling an existing PDF",
     kind: "Document automation",
@@ -131,6 +150,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "ndp-robotics",
+    panel: "Implementation",
     subject: "National Service",
     title: "Robotics for National Day Parade packs",
     kind: "Packing automation",
@@ -154,61 +174,59 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "lychee-decisions",
+    panel: "Benchmarks",
     subject: "Lychee AI",
     title: "Do faster decisions finish a task sooner?",
     kind: "Browser benchmark",
-    summary:
-      "Kah Shin tested how well Lychee AI could choose the next action in a browser. He scored 173 steps. The on-device model gave 141 steps a confidence score of at least 0.6 and got 137 of those right. Its median decision time after warmup was 168 milliseconds.",
-    detail:
-      "He also timed whole tasks. In a separate test with Gemma, the model made no wrong moves in 37 steps, yet the median task took 0.7 seconds longer. Measuring individual actions alone would have missed that delay.",
+    summary: `Kah Shin tested how well Lychee AI could choose the next action in a browser. He scored ${browserTrial.total} steps. The on-device model gave ${browserTrial.selected} steps a confidence score of at least ${browserTrial.threshold} and got ${browserTrial.correct} of those right. Its median decision time after warmup was ${browserTrial.warmMedianMs} milliseconds.`,
+    detail: `He also timed whole tasks. In a separate test with Gemma, the model made no wrong moves in ${browserTrial.gemmaSteps} steps, yet the median task took ${browserTrial.taskDeltaSeconds} seconds longer. Measuring individual actions alone would have missed that delay.`,
     basis: "Browser action evaluation and timed task trials",
   },
   {
     slug: "lychee-webgpu",
+    panel: "Benchmarks",
     subject: "Lychee AI",
     title: "When eight bits took longer",
     kind: "WebGPU experiment",
-    summary:
-      "Kah Shin tested two versions of an earlier browser model with ONNX Runtime Web. Both picked the right page element in 50 of 54 cases. The fused 16-bit version took a median of 98 milliseconds per decision. The 8-bit version took 400 milliseconds.",
+    summary: `Kah Shin tested two versions of an earlier browser model with ONNX Runtime Web. Both picked the right page element in ${gpuTrial.correct} of ${gpuTrial.total} cases. The fused 16-bit version took a median of ${gpuTrial.fp16Ms} milliseconds per decision. The 8-bit version took ${gpuTrial.int8Ms} milliseconds.`,
     detail:
       "On longer pages, an intermediate calculation in the 8-bit version still used 32-bit values and exceeded the GPU's buffer limit. The model file size alone couldn't predict how much memory a page would need.",
     basis: "WebGPU timing and page length tests",
   },
   {
     slug: "lychee-routing",
+    panel: "Benchmarks",
     subject: "Lychee AI",
     title: "Getting the model to call the right tool",
     kind: "Prompt routing experiment",
-    summary:
-      "Kah Shin tested Gemma on 18 browser scenarios. Gemma got 7 right with the original instructions. Specifying which tools to try first raised that to 16.",
-    detail:
-      "When asked for a document, the model sometimes wrote markup in chat. Kah Shin explained that only a call to CreateArtifact could create one. Gemma then passed all 18 scenarios in that test set.",
+    summary: `Kah Shin tested Gemma on ${routingTrial.total} browser scenarios. Gemma got ${routingTrial.original} right with the original instructions. Specifying which tools to try first raised that to ${routingTrial.ordered}.`,
+    detail: `When asked for a document, the model sometimes wrote markup in chat. Kah Shin explained that only a call to CreateArtifact could create one. Gemma then passed all ${routingTrial.explicit} scenarios in that test set.`,
     basis: "Gemma browser evaluation with three prompt versions",
   },
   {
     slug: "lychee-storage",
+    panel: "Benchmarks",
     subject: "Lychee AI",
     title: "Why a chat kept rewriting the same data",
     kind: "IndexedDB performance",
-    summary:
-      "Kah Shin measured IndexedDB traffic during a 23-turn chat. Splitting the task instructions from the changing progress record cut writes from 2.3 MB per second to 7.5 KB per second in that test.",
-    detail:
-      "The instructions only needed saving once. With a separate record for progress, each update could save just the part that changed. Reads also fell from 7.6 MB per second to 25 KB per second.",
+    summary: `Kah Shin measured IndexedDB traffic during a ${storageTrial.turns}-turn chat. Splitting the task instructions from the changing progress record cut writes from ${traffic(storageTrial.writes[0])} per second to ${traffic(storageTrial.writes[1])} per second in that test.`,
+    detail: `The instructions only needed saving once. With a separate record for progress, each update could save just the part that changed. Reads also fell from ${traffic(storageTrial.reads[0])} per second to ${traffic(storageTrial.reads[1])} per second.`,
     basis: "IndexedDB traffic measurements for a 23-turn chat",
   },
   {
     slug: "lychee-startup",
+    panel: "Benchmarks",
     subject: "Lychee AI",
     title: "What loads when the panel opens?",
     kind: "Extension performance",
     summary:
       "Kah Shin traced the JavaScript that Chrome loaded when the side panel opened. Counting every imported module revealed costs that the entry file alone didn't show.",
-    detail:
-      "He deferred the maths renderer, HTML parser and Model Context Protocol client until a task needed them. In that audit, the panel's startup JavaScript fell from 2,237 KB to 1,649 KB.",
+    detail: `He deferred the maths renderer, HTML parser and Model Context Protocol client until a task needed them. In that audit, the panel's startup JavaScript fell from ${startupTrial.beforeKB.toLocaleString("en-GB")} KB to ${startupTrial.afterKB.toLocaleString("en-GB")} KB.`,
     basis: "Side panel bundle analysis and source maps",
   },
   {
     slug: "lychee-background",
+    panel: "Implementation",
     subject: "Lychee AI",
     title: "Keeping long tasks alive in Chrome",
     kind: "Manifest V3 experiment",
@@ -220,6 +238,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "snap-and-solve",
+    panel: "Lessons",
     subject: "SUTD AI",
     title: "Pinch controls in Snap & Solve",
     kind: "Computer vision demo",
@@ -232,6 +251,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "vision-workshop",
+    panel: "Lessons",
     subject: "SUTD AI",
     title: "Testing a computer vision workshop",
     kind: "Python teaching materials",
@@ -244,6 +264,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "deep-learning-workshop",
+    panel: "Lessons",
     subject: "SUTD AI",
     title: "Which model checkpoint should you keep?",
     kind: "Deep learning workshop",
@@ -256,6 +277,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "mcp-workshop",
+    panel: "Lessons",
     subject: "SUTD AI",
     title: "What makes an agent choose a tool?",
     kind: "Model Context Protocol workshop",
@@ -267,6 +289,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "agents-workshop",
+    panel: "Implementation",
     subject: "SUTD AI",
     title: "Five agents on a shared canvas",
     kind: "AI agents workshop",
@@ -279,6 +302,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "builders-lodge",
+    panel: "Lessons",
     subject: "SUTD AI",
     title: "How students tested each other's projects",
     kind: "Builder's Lodge",
@@ -290,6 +314,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "webmcp",
+    panel: "Implementation",
     subject: "SUTD AI",
     title: "Checking permissions when an agent acts",
     kind: "WebMCP browser tests",
@@ -301,6 +326,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "project-publishing",
+    panel: "Implementation",
     subject: "SUTD AI",
     title: "Publishing only the version reviewers saw",
     kind: "Student project platform",
@@ -312,6 +338,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "pose-controls",
+    panel: "Implementation",
     subject: "SUTD AI",
     title: "Keeping webcam input local",
     kind: "Pose tracking prototype",
@@ -380,6 +407,7 @@ export const fieldNotes: readonly FieldNote[] = [
   },
   {
     slug: "git-gud",
+    panel: "Implementation",
     subject: "Git Gud",
     title: "Publishing a poster with a pull request",
     kind: "SUTD workshop",
@@ -427,6 +455,17 @@ const notesById = new Map(
 );
 export function noteById(id: string) {
   return notesById.get(id);
+}
+
+// The Field notes overview pairs two experiments with opposite timing goals.
+export function fieldLead(panel: FieldPanel, matches: string[] = []) {
+  if (
+    panel === "Benchmarks" &&
+    matches[0] === "note.lychee-decisions" &&
+    matches.includes("note.snap-and-solve")
+  )
+    return "When should software wait? Kah Shin timed whole browser tasks to see whether a faster decision saved time in Lychee AI. In Snap & Solve, he added a short delay so a shaky hand wouldn't pick up a puzzle tile by mistake.";
+  return matches.map(noteById).find((n) => n?.panel === panel)?.summary;
 }
 
 // A company name alone cannot distinguish the internship from the later job.
@@ -485,7 +524,7 @@ export function focusedNoteSlugs(query: string): string[] {
       return [];
     return fwdNoteSlugs(q);
   }
-  if (/\b(lychee|lycheeai)\b/.test(q)) {
+  if (/\b(lychee|lycheeai|webgpu|indexeddb|createartifact)\b/.test(q)) {
     if (/\b(mocha|sundown|dothi|mindef|melonspeak|layer)\b/.test(q)) return [];
     if (/\b(indexeddb|storage|database|writes?|i\/o)\b/.test(q))
       return ["lychee-storage"];
@@ -520,6 +559,10 @@ export function focusedNoteSlugs(query: string): string[] {
     )
       return ["lychee-decisions", "lychee-webgpu"];
     if (/\b(origins?|prototype|started|workshop)\b/.test(q)) return ["lychee"];
+    if (/\b(implementation|system diagram)\b/.test(q))
+      return ["lychee-background"];
+    if (/\b(field notes?|lessons?|learnings)\b/.test(q))
+      return ["lychee-decisions", "lychee-background"];
   }
   if (
     /\b(ndp|national day parade|robotics|robotic arms?|packing line)\b/.test(q)
@@ -567,5 +610,39 @@ export function focusedNoteSlugs(query: string): string[] {
     if (/\bsutd\b/.test(q) && /\b(workshops?|teaching|taught)\b/.test(q))
       return ["vision-workshop", "deep-learning-workshop", "agents-workshop"];
   }
-  return [];
+  // Only offer a sampler for open requests. Leave questions with a specific
+  // subject to the search index so "lessons from Sundown" stays on Sundown.
+  const categories = [
+    {
+      pattern: /\bbenchmarks?(?: results)?\b/,
+      slugs: ["lychee-decisions", "lychee-webgpu", "lychee-routing"],
+    },
+    {
+      pattern:
+        /\b((?:technical )?implementations?(?: diagrams?)?|system diagrams?)\b/,
+      slugs: ["service-vision", "agents-workshop", "lychee-background"],
+    },
+    {
+      pattern:
+        /\b((?:workshop )?lessons?(?: learned| learnt)?|learnings|what did (?:he|you) learn)\b/,
+      slugs: ["snap-and-solve", "deep-learning-workshop", "mcp-workshop"],
+    },
+  ];
+  const notes = /\b(field notes?|engineering notes?)\b/;
+  const requested = categories.filter(({ pattern }) => pattern.test(q));
+  if (!requested.length && !notes.test(q)) return [];
+  const subject = requested
+    .reduce(
+      (text, { pattern }) => text.replace(pattern, ""),
+      q.replace(notes, ""),
+    )
+    .replace(
+      /\b(?:show|me|can|you|his|your|kah shin's|the|a|any|some|new|latest|please|all|about|give|see|explore|compare|explain|chart|visuali[sz]e|and|in|from|with|on|especially|these|examples?|of)\b/g,
+      "",
+    );
+  if (/[a-z0-9]/.test(subject)) return [];
+  if (requested.length === 1) return requested[0].slugs;
+  return (requested.length ? requested : categories).map(
+    ({ slugs }) => slugs[0],
+  );
 }

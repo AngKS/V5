@@ -5,6 +5,7 @@ import { GET as index } from "../src/app/api/agent/route";
 import { GET as directory } from "../src/app/llms.txt/route";
 import {
   fieldNotes,
+  focusedNoteSlugs,
   knowledgeDate,
   noteRepository,
 } from "../src/content/knowledge";
@@ -82,7 +83,12 @@ test("on-device evidence and the terminal WebMCP adapter identify the right FWD 
     assert.match(text, answer, query);
     assert.equal(view.matches[0], id);
     assert.equal(view.spotlight, slug === "fwd-contract" ? "fwd" : "intern");
-    assert.deepEqual(blocks(view).slice(0, 2), ["Career", "Sources"]);
+    assert.deepEqual(blocks(view).slice(0, 2), [
+      "Career",
+      ["fwd-inference", "fwd-voicebot", "fwd-whatsapp"].includes(slug)
+        ? "Implementation"
+        : "Sources",
+    ]);
     const surface = readSurface(updateSurface(view, text));
     assert.deepEqual(restoreView(JSON.stringify(surface.view)), surface.view);
     const result = (await search.execute({ query, limit: 1 })) as {
@@ -180,7 +186,10 @@ test("engineering questions find the same specific account on device and through
         updateSurface(result.view, result.answer),
       );
       assert.equal(view.matches?.[0], id, query);
-      assert.equal(blocks(view)[0], "Sources", query);
+      const visual = fieldNotes.find((note) => note.slug === slug)?.panel;
+      assert.ok(visual, query);
+      assert.equal(blocks(view)[0], visual, query);
+      assert.ok(!blocks(view).includes("Sources"), query);
       assert.match(answer, expected, query);
     }
   }
@@ -230,6 +239,84 @@ test("leading a technical team stays distinct from leading a student programme",
     data,
     encoder,
   );
-  assert.deepEqual(blocks(view).slice(0, 2), ["Leadership", "Sources"]);
+  assert.deepEqual(blocks(view).slice(0, 2), ["Leadership", "Lessons"]);
   assert.equal(view.matches?.[0], "note.builders-lodge");
+});
+
+test("visual sections stay bound to their evidence through A2UI, shuffle order and restore", () => {
+  const matches = [
+    "note.lychee-routing",
+    "note.service-cloud",
+    "note.builders-lodge",
+  ];
+  const oldView = {
+    layout: 1,
+    project: 0,
+    focus: -1,
+    matches,
+    order: ["Sources"] as const,
+  };
+  const view = restoreView(JSON.stringify(oldView));
+  const updated = updateSurface(view, "Example");
+  const order = ["Benchmarks", "Implementation", "Lessons"];
+  assert.deepEqual(
+    updated.updateComponents.components.slice(1, 4).map((n) => n.component),
+    order,
+  );
+  const restored = readSurface(updated).view;
+  assert.deepEqual(blocks(restored).slice(0, 3), order);
+  assert.deepEqual(restoreView(JSON.stringify(restored)), restored);
+  const forged = structuredClone(updated);
+  Object.assign(forged.updateComponents.components[0], { matches: ["cv.1"] });
+  assert.throws(() => readSurface(forged));
+  assert.ok(
+    !blocks({
+      ...view,
+      order: ["Benchmarks"],
+      matches: ["note.fwd-identity"],
+    }).includes("Benchmarks"),
+  );
+  const mixed = {
+    ...restored,
+    matches: ["note.lychee-webgpu", "repo.Layer", "note.lychee-routing"],
+  };
+  assert.deepEqual(
+    blocks(mixed).filter((b) => order.includes(b) || b === "Sources"),
+    ["Benchmarks", "Sources"],
+  );
+});
+
+test("the Field notes shortcut opens each visual once and still respects named subjects", () => {
+  for (const [query, expected] of [
+    ["Show field notes", ["Benchmarks", "Implementation", "Lessons"]],
+    [
+      "Show these new field notes, especially the benchmarks, technical implementations and learnings",
+      ["Benchmarks", "Implementation", "Lessons"],
+    ],
+    [
+      "Show benchmarks, technical implementations and learnings",
+      ["Benchmarks", "Implementation", "Lessons"],
+    ],
+    ["Show me technical implementations", ["Implementation"]],
+    ["What did he learn?", ["Lessons"]],
+    ["Show Lychee field notes", ["Benchmarks", "Implementation"]],
+    ["Chart the Lychee AI benchmarks", ["Benchmarks"]],
+  ] as const) {
+    assert.equal(questionRefusal(query, true), null, query);
+    const { view } = localInsight(query, localView(query, original), data);
+    assert.deepEqual(blocks(view).slice(0, expected.length), expected, query);
+    assert.ok(!blocks(view).includes("Sources"));
+  }
+  for (const q of [
+    "What did he learn at school?",
+    "Sundown benchmarks",
+    "Needle benchmarks",
+    "Show field notes on Mocha Docs",
+    "lessons from Sundown",
+  ])
+    assert.deepEqual(focusedNoteSlugs(q), [], q);
+  assert.equal(
+    focusedNoteSlugs("What did he learn at SUTD AI workshops?")[0],
+    "vision-workshop",
+  );
 });

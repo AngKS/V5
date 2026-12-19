@@ -31,6 +31,11 @@ import {
   CasePanel,
   ArchivePanel,
 } from "./resume-panels";
+import {
+  BenchmarkPanel,
+  ImplementationPanel,
+  LessonsPanel,
+} from "./field-panels";
 import { AboutPanel } from "./about-panel";
 import { SkillsPanel } from "./skills-panel";
 import { PreviewButton } from "./live-preview";
@@ -328,6 +333,24 @@ const Evidence = defineComponent({
   props: z.object({}),
   component: Outcomes,
 });
+const Benchmarks = defineComponent({
+  name: "Benchmarks",
+  description: "Measured Lychee AI trials with sample sizes and units",
+  props: z.object({}),
+  component: BenchmarkPanel,
+});
+const Implementation = defineComponent({
+  name: "Implementation",
+  description: "Interactive implementation diagrams for cited field notes",
+  props: z.object({}),
+  component: ImplementationPanel,
+});
+const Lessons = defineComponent({
+  name: "Lessons",
+  description: "Interactive workshop examples and engineering trade-offs",
+  props: z.object({}),
+  component: LessonsPanel,
+});
 const Sources = defineComponent({
   name: "Sources",
   description: "Résumé and repository excerpts",
@@ -407,6 +430,9 @@ const Page = defineComponent({
         Repos.ref,
         Evidence.ref,
         Sources.ref,
+        Benchmarks.ref,
+        Implementation.ref,
+        Lessons.ref,
         Contributions.ref,
         Recent.ref,
         Languages.ref,
@@ -435,6 +461,9 @@ const library = createLibrary({
     Repos,
     Evidence,
     Sources,
+    Benchmarks,
+    Implementation,
+    Lessons,
     Contributions,
     Recent,
     Languages,

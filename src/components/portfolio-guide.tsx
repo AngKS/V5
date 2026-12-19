@@ -94,6 +94,7 @@ const labels: Record<RoutingEvent, string> = {
   needle_unavailable: "Needle unavailable",
 };
 const quickReads = [
+  ["Field notes", "Show field notes"],
   ["GitHub activity", "How active is Kah Shin on GitHub?"],
   ["Live demos", "Show live demos and READMEs"],
   ["Leadership", "What does the résumé say about leadership?"],
